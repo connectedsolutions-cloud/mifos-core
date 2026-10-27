@@ -45,4 +45,32 @@ describe('Final migration metric native readback', () => {
     expect(component.listOfData[0]).toMatchObject({ period: 1, principalPaid: 80, interestPaid: 40 });
     expect(component.totalRepaymentExpected).toBe(312);
   });
+  it('retains the future forecast separately without adding it to current collectible totals', () => {
+    const component = Object.create(RepaymentScheduleTabComponent.prototype) as RepaymentScheduleTabComponent;
+    component.editCache = {};
+    component.repaymentScheduleDetails = {
+      periods: [
+        {
+          period: 1,
+          principalDue: 100,
+          interestDue: 6.03,
+          interestOriginalDue: 5.6,
+          interestForecast: 0,
+          totalDueForPeriod: 106.03
+        },
+        {
+          period: 2,
+          principalDue: 90,
+          interestDue: 0,
+          interestOriginalDue: 0,
+          interestForecast: 7.63,
+          totalDueForPeriod: 90
+        }
+      ]
+    } as any;
+    component.updateEditCache();
+    expect(component.listOfData[1]).toMatchObject({ interestDue: 0, interestForecast: 7.63 });
+    expect(component.editCache[2].data.interestForecast).toBe(7.63);
+    expect(component.totalRepaymentExpected).toBeCloseTo(196.03);
+  });
 });

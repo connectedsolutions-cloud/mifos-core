@@ -73,7 +73,10 @@
         {{ 'labels.inputs.Interest' | translate }}
       </th>
       <td mat-cell class="r-amount" *matCellDef="let item" [ngClass]="installmentStyle(item)">
-        {{ item.interestOriginalDue | formatNumber }}
+        {{ item.interestDue ?? item.interestOriginalDue | formatNumber }}
+        <small *ngIf="item.interestForecast > 0" class="d-block">
+          {{ 'labels.inputs.Forecast Interest' | translate }}: {{ item.interestForecast | formatNumber }}
+        </small>
       </td>
       <td mat-footer-cell class="r-amount" *matFooterCellDef>
         <b>
@@ -262,7 +265,12 @@
       <th mat-header-cell class="r-amount mat-header-cell" *matHeaderCellDef>
         {{ 'labels.inputs.Interest' | translate }}
       </th>
-      <td mat-cell class="r-amount" *matCellDef="let item">{{ item.interestOriginalDue | formatNumber }}</td>
+      <td mat-cell class="r-amount" *matCellDef="let item">
+        {{ item.interestDue ?? item.interestOriginalDue | formatNumber }}
+        <small *ngIf="item.interestForecast > 0" class="d-block">
+          {{ 'labels.inputs.Forecast Interest' | translate }}: {{ item.interestForecast | formatNumber }}
+        </small>
+      </td>
     </ng-container>
 
     <ng-container matColumnDef="fees">

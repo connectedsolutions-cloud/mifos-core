@@ -99,6 +99,7 @@ export interface RepaymentSchedulePeriod {
   principalOutstanding?: number;
   interestOriginalDue?: number;
   interestDue?: number;
+  interestForecast?: number;
   interestPaid?: number;
   interestWaived?: number;
   interestWrittenOff?: number;
