@@ -1,0 +1,22 @@
+.slip-actions {
+  margin-bottom: 12px;
+}
+
+.slip-viewport {
+  overflow: hidden;
+  background: white;
+}
+
+.slip-canvas {
+  position: relative;
+  transform-origin: top left;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.slip-field {
+  position: absolute;
+  overflow: hidden;
+  white-space: pre-wrap;
+}

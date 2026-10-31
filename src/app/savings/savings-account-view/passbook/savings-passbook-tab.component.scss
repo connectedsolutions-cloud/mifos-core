@@ -1,0 +1,31 @@
+.passbook-row,
+.passbook-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 16px 0;
+}
+
+.passbook-message {
+  color: #b00020;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 8px;
+}
+
+.selected {
+  background: #e3f2fd;
+}
+
+.passbook-identification {
+  margin: 16px 0;
+}

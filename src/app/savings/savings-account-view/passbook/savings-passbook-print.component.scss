@@ -1,0 +1,23 @@
+.cursor-form {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.passbook-lines {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 5.61px;
+  line-height: 1.15;
+  margin: 16px 0;
+}
+
+.blank {
+  height: 1.15em;
+}
+
+pre {
+  margin: 0;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}

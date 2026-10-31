@@ -1,0 +1,36 @@
+<a mat-button routerLink="../..">{{ 'labels.buttons.Back' | translate }}</a>
+<h3>{{ 'labels.inputs.Passbook' | translate }}</h3>
+<p>{{ 'labels.text.Passbook print confirm' | translate }}</p>
+<p *ngIf="message">{{ message }}</p>
+
+<form *ngIf="plan && !plan.cursorInitialized" [formGroup]="cursorForm" (ngSubmit)="load()" class="cursor-form">
+  <mat-form-field>
+    <mat-label>{{ 'labels.inputs.Next Page' | translate }}</mat-label>
+    <input matInput type="number" formControlName="startPage" />
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>{{ 'labels.inputs.Next Line' | translate }}</mat-label>
+    <input matInput type="number" formControlName="startLine" />
+  </mat-form-field>
+  <button mat-stroked-button type="submit">{{ 'labels.buttons.Preview' | translate }}</button>
+</form>
+
+<section class="passbook-lines" *ngIf="plan">
+  <div class="blank" *ngFor="let blank of blanks"></div>
+  <pre *ngFor="let line of plan.lines">{{ line.renderedText }}</pre>
+  <p *ngIf="!plan.lines?.length">{{ 'labels.text.No passbook lines' | translate }}</p>
+</section>
+
+<button mat-stroked-button type="button" (click)="printLines()" [disabled]="!plan?.lines?.length">
+  {{ 'labels.buttons.Print' | translate }}
+</button>
+<button
+  mat-raised-button
+  color="primary"
+  type="button"
+  *mifosxHasPermission="'PRINT_SAVINGSPASSBOOK'"
+  (click)="confirm()"
+  [disabled]="!plan?.lines?.length"
+>
+  {{ 'labels.buttons.Confirm Passbook Print' | translate }}
+</button>

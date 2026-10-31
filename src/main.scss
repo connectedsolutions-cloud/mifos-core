@@ -803,3 +803,20 @@ mat-label {
     color: rgb(255 255 255 / 87%) !important;
   }
 }
+
+/* stylelint-disable selector-max-universal */
+@media print {
+  body.credesal-passbook-print * {
+    visibility: hidden;
+  }
+
+  body.credesal-passbook-print-identification .passbook-identification,
+  body.credesal-passbook-print-identification .passbook-identification *,
+  body.credesal-passbook-print-lines .passbook-lines,
+  body.credesal-passbook-print-lines .passbook-lines *,
+  body.credesal-passbook-print-slip .slip-viewport,
+  body.credesal-passbook-print-slip .slip-viewport * {
+    visibility: visible;
+  }
+}
+/* stylelint-enable selector-max-universal */

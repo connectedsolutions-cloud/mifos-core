@@ -44,6 +44,9 @@ import { SavingDocumentsResolver } from './common-resolvers/saving-documents.res
 import { SavingsTransactionGeneralTabComponent } from './savings-account-view/transactions/view-transaction/savings-transaction-general-tab/savings-transaction-general-tab.component';
 import { GeneralTabComponent } from './savings-account-view/general-tab/general-tab.component';
 import { AccountPartiesTabComponent } from './savings-account-view/account-parties-tab/account-parties-tab.component';
+import { SavingsPassbookTabComponent } from './savings-account-view/passbook/savings-passbook-tab.component';
+import { SavingsPassbookPrintComponent } from './savings-account-view/passbook/savings-passbook-print.component';
+import { SavingsMovementSlipComponent } from './savings-account-view/passbook/savings-movement-slip.component';
 
 /** Savings Routes */
 const routes: Routes = [
@@ -96,6 +99,16 @@ const routes: Routes = [
                 component: ExportTransactionsComponent
               }
             ]
+          },
+          {
+            path: 'passbooks',
+            component: SavingsPassbookTabComponent,
+            data: { title: 'Savings Passbook', breadcrumb: 'Passbook', routeParamBreadcrumb: false }
+          },
+          {
+            path: 'passbooks/:passbookId/print',
+            component: SavingsPassbookPrintComponent,
+            data: { title: 'Print Passbook', breadcrumb: 'Print', routeParamBreadcrumb: false }
           },
           {
             path: 'charges',
@@ -170,6 +183,11 @@ const routes: Routes = [
                 path: '',
                 redirectTo: 'general',
                 pathMatch: 'full'
+              },
+              {
+                path: 'movement-slip',
+                component: SavingsMovementSlipComponent,
+                data: { title: 'Movement Slip', breadcrumb: 'Slip', routeParamBreadcrumb: false }
               },
               {
                 path: 'general',

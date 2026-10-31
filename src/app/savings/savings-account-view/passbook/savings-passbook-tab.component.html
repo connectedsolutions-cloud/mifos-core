@@ -1,0 +1,117 @@
+<h3 #heading tabindex="-1">{{ 'labels.inputs.Passbook' | translate }}</h3>
+<p *ngIf="message" class="passbook-message">{{ message }}</p>
+
+<form [formGroup]="lookupForm" (ngSubmit)="lookup()" class="passbook-row">
+  <mat-form-field>
+    <mat-label>{{ 'labels.inputs.Passbook Number' | translate }}</mat-label>
+    <input matInput formControlName="passbookNumber" maxlength="3" />
+  </mat-form-field>
+  <button mat-stroked-button color="primary" type="submit" [disabled]="lookupForm.invalid">
+    {{ 'labels.buttons.Find Passbook' | translate }}
+  </button>
+</form>
+
+<table class="mat-elevation-z1" *ngIf="passbooks.length">
+  <tr>
+    <th>{{ 'labels.inputs.Passbook Number' | translate }}</th>
+    <th>{{ 'labels.inputs.Status' | translate }}</th>
+    <th>{{ 'labels.inputs.Assigned On' | translate }}</th>
+    <th>{{ 'labels.inputs.Next Page' | translate }}</th>
+    <th>{{ 'labels.inputs.Next Line' | translate }}</th>
+    <th>{{ 'labels.inputs.Unprinted' | translate }}</th>
+  </tr>
+  <tr *ngFor="let book of passbooks" (click)="open(book.id)" [class.selected]="selected?.id === book.id">
+    <td>{{ book.passbookNumber }}</td>
+    <td>{{ book.status }}</td>
+    <td>{{ book.assignedDate }}</td>
+    <td>{{ book.nextPageNumber }}</td>
+    <td>{{ book.nextLineInPage }}</td>
+    <td>{{ book.unprintedCount }}</td>
+  </tr>
+</table>
+
+<section class="passbook-identification" *ngIf="selected">
+  <h4>{{ 'labels.inputs.Interior Identification' | translate }}</h4>
+  <p>{{ accountNo }}</p>
+  <p>{{ selected.assignedDate }}</p>
+  <p>{{ holderName }}</p>
+  <button mat-stroked-button type="button" (click)="printIdentification()">
+    {{ 'labels.buttons.Print Identification' | translate }}
+  </button>
+  <ng-container *ngIf="selected.status === 'ACTIVE'">
+    <a mat-stroked-button *mifosxHasPermission="'PRINT_SAVINGSPASSBOOK'" [routerLink]="[selected.id, 'print']">
+      {{ 'labels.buttons.Print Passbook' | translate }}
+    </a>
+  </ng-container>
+</section>
+
+<ng-container *mifosxHasPermission="'ISSUE_SAVINGSPASSBOOK'">
+  <form *ngIf="!hasActivePassbook" [formGroup]="issueForm" (ngSubmit)="issue()" class="passbook-row">
+    <h4>{{ 'labels.buttons.Issue Passbook' | translate }}</h4>
+    <mat-form-field>
+      <mat-label>{{ 'labels.inputs.Passbook Number' | translate }}</mat-label>
+      <input matInput formControlName="passbookNumber" maxlength="3" />
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>{{ 'labels.inputs.Assigned On' | translate }}</mat-label>
+      <input matInput [matDatepicker]="picker" formControlName="assignedDate" />
+      <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+    </mat-form-field>
+    <button mat-raised-button color="primary" type="submit" [disabled]="issueForm.invalid">
+      {{ 'labels.buttons.Issue Passbook' | translate }}
+    </button>
+  </form>
+</ng-container>
+
+<form *ngIf="selected?.status === 'ACTIVE'" [formGroup]="actionForm" class="passbook-actions">
+  <mat-form-field>
+    <mat-label>{{ 'labels.inputs.Reason' | translate }}</mat-label>
+    <input matInput formControlName="reason" />
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>{{ 'labels.inputs.Status' | translate }}</mat-label>
+    <mat-select formControlName="status">
+      <mat-option value="REPLACED">REPLACED</mat-option>
+      <mat-option value="FULL">FULL</mat-option>
+      <mat-option value="LOST">LOST</mat-option>
+      <mat-option value="DAMAGED">DAMAGED</mat-option>
+      <mat-option value="INACTIVE">INACTIVE</mat-option>
+      <mat-option value="CANCELLED">CANCELLED</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>{{ 'labels.inputs.Passbook Number' | translate }}</mat-label>
+    <input matInput formControlName="passbookNumber" maxlength="3" />
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>{{ 'labels.inputs.Next Page' | translate }}</mat-label>
+    <input matInput type="number" formControlName="pageNumber" />
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>{{ 'labels.inputs.Next Line' | translate }}</mat-label>
+    <input matInput type="number" formControlName="lineInPage" />
+  </mat-form-field>
+  <button mat-stroked-button type="button" *mifosxHasPermission="'REPLACE_SAVINGSPASSBOOK'" (click)="replace()">
+    {{ 'labels.buttons.Replace Passbook' | translate }}
+  </button>
+  <button mat-stroked-button type="button" *mifosxHasPermission="'MARKFULL_SAVINGSPASSBOOK'" (click)="markFull()">
+    {{ 'labels.buttons.Mark Passbook Full' | translate }}
+  </button>
+  <button mat-stroked-button type="button" *mifosxHasPermission="'DEACTIVATE_SAVINGSPASSBOOK'" (click)="deactivate()">
+    {{ 'labels.buttons.Deactivate Passbook' | translate }}
+  </button>
+  <button
+    mat-stroked-button
+    type="button"
+    *mifosxHasPermission="'CORRECTCURSOR_SAVINGSPASSBOOK'"
+    (click)="correctCursor()"
+  >
+    {{ 'labels.buttons.Correct Cursor' | translate }}
+  </button>
+</form>
+
+<section *ngIf="selected?.lines?.length">
+  <h4>{{ 'labels.inputs.Printed Lines' | translate }}</h4>
+  <pre *ngFor="let line of selected.lines">{{ line.pageNumber }}:{{ line.lineInPage }} {{ line.renderedText }}</pre>
+</section>

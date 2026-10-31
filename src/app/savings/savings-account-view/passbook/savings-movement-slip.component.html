@@ -1,0 +1,23 @@
+<div class="slip-actions">
+  <button mat-stroked-button type="button" (click)="print()" [disabled]="!slip">
+    {{ 'labels.buttons.Print' | translate }}
+  </button>
+</div>
+<div class="slip-viewport" *ngIf="slip" [style.height.px]="canvasHeight * scale" [style.width.px]="nativeWidth * scale">
+  <div
+    class="slip-canvas"
+    [style.width.px]="nativeWidth"
+    [style.height.px]="canvasHeight"
+    [style.transform]="'scale(' + scale + ')'"
+  >
+    <span
+      *ngFor="let field of fields"
+      class="slip-field"
+      [style.left.px]="field.x"
+      [style.top.px]="field.y"
+      [style.width.px]="field.width"
+      [style.height.px]="field.height"
+      >{{ text(field) }}</span
+    >
+  </div>
+</div>

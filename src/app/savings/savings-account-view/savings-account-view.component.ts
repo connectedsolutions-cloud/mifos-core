@@ -75,6 +75,7 @@ export class SavingsAccountViewComponent implements OnInit {
   entityType: string;
 
   isActive = false;
+  showPassbookTab = false;
   currency: Currency;
 
   /**
@@ -111,9 +112,28 @@ export class SavingsAccountViewComponent implements OnInit {
   /**
    * Adds options to button config. conditionaly.
    */
+  loadPassbookTab() {
+    const account = this.savingsAccountData;
+    const individualVista = account?.clientId && account?.depositType?.id === 100 && account?.accountType?.id === 1;
+    if (!individualVista) {
+      this.showPassbookTab = false;
+      return;
+    }
+    const accountId = this.route.snapshot.params['savingAccountId'];
+    this.savingsService.getSavingsPassbookTemplate(accountId).subscribe({
+      next: (template) => {
+        this.showPassbookTab = !!template?.eligible;
+      },
+      error: () => {
+        this.showPassbookTab = false;
+      }
+    });
+  }
+
   setConditionalButtons() {
     const status = this.savingsAccountData.status.value;
     this.isActive = status === 'Active';
+    this.loadPassbookTab();
     const subStatus = this.savingsAccountData.subStatus;
     this.buttonConfig = new SavingsButtonsConfiguration(status, subStatus);
     if (this.savingsAccountData.clientId) {

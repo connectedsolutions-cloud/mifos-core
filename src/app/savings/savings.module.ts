@@ -55,6 +55,9 @@ import { SavingsTransactionDatatableTabComponent } from './savings-account-view/
 import { GeneralTabComponent } from './savings-account-view/general-tab/general-tab.component';
 import { SavingsActiveClientMembersComponent } from './savings-account-stepper/savings-active-client-members/savings-active-client-members.component';
 import { AccountPartiesTabComponent } from './savings-account-view/account-parties-tab/account-parties-tab.component';
+import { SavingsPassbookTabComponent } from './savings-account-view/passbook/savings-passbook-tab.component';
+import { SavingsPassbookPrintComponent } from './savings-account-view/passbook/savings-passbook-print.component';
+import { SavingsMovementSlipComponent } from './savings-account-view/passbook/savings-movement-slip.component';
 
 /**
  * Savings Module
@@ -113,7 +116,10 @@ import { AccountPartiesTabComponent } from './savings-account-view/account-parti
     SavingsTransactionDatatableTabComponent,
     GeneralTabComponent,
     SavingsActiveClientMembersComponent,
-    AccountPartiesTabComponent
+    AccountPartiesTabComponent,
+    SavingsPassbookTabComponent,
+    SavingsPassbookPrintComponent,
+    SavingsMovementSlipComponent
   ],
   providers: []
 })

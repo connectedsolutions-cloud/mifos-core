@@ -140,6 +140,18 @@
       >
         {{ 'labels.inputs.General' | translate }}
       </a>
+      <ng-container *ngIf="showPassbookTab">
+        <a
+          mat-tab-link
+          *mifosxHasPermission="'READ_SAVINGSPASSBOOK'"
+          [routerLink]="['./passbooks']"
+          routerLinkActive
+          #passbooks="routerLinkActive"
+          [active]="passbooks.isActive"
+        >
+          {{ 'labels.inputs.Passbook' | translate }}
+        </a>
+      </ng-container>
       <a
         mat-tab-link
         [routerLink]="['./transactions']"

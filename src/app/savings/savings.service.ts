@@ -384,4 +384,40 @@ export class SavingsService {
   loadSavingsDocument(savingAccountId: any, data: any): Observable<any> {
     return this.http.post(`/savings/${savingAccountId}/documents`, data);
   }
+
+  getSavingsPassbookTemplate(accountId: string): Observable<any> {
+    return this.http.get(`/savingsaccounts/${accountId}/passbooks/template`);
+  }
+
+  listSavingsPassbooks(accountId: string): Observable<any> {
+    return this.http.get(`/savingsaccounts/${accountId}/passbooks`);
+  }
+
+  getSavingsPassbook(accountId: string, passbookId: number | string): Observable<any> {
+    return this.http.get(`/savingsaccounts/${accountId}/passbooks/${passbookId}`);
+  }
+
+  findSavingsPassbook(passbookNumber: string): Observable<any> {
+    const params = new HttpParams().set('passbookNumber', passbookNumber);
+    return this.http.get(`/savingspassbooks`, { params });
+  }
+
+  issueSavingsPassbook(accountId: string, data: any): Observable<any> {
+    const params = new HttpParams().set('command', 'issue');
+    return this.http.post(`/savingsaccounts/${accountId}/passbooks`, data, { params });
+  }
+
+  savingsPassbookCommand(accountId: string, passbookId: number | string, command: string, data: any): Observable<any> {
+    const params = new HttpParams().set('command', command);
+    return this.http.post(`/savingsaccounts/${accountId}/passbooks/${passbookId}`, data, { params });
+  }
+
+  previewSavingsPassbook(accountId: string, passbookId: string, startPage: number, startLine: number): Observable<any> {
+    const params = new HttpParams().set('startPage', startPage).set('startLine', startLine);
+    return this.http.get(`/savingsaccounts/${accountId}/passbooks/${passbookId}/printable-transactions`, { params });
+  }
+
+  getSavingsMovementSlip(accountId: string, transactionId: string): Observable<any> {
+    return this.http.get(`/savingsaccounts/${accountId}/transactions/${transactionId}/movement-slip`);
+  }
 }
