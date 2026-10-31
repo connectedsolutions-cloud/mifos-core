@@ -1,6 +1,16 @@
 <div class="container mat-elevation-z8">
   <mat-card>
     <mat-card-content>
+      <p *ngIf="loadFailed">{{ 'refinancing.loadFailed' | translate }}</p>
+      <ng-container *ngIf="refinancing">
+        <h3>{{ 'refinancing.reverse' | translate }}</h3>
+        <p>{{ 'refinancing.reverseExplanation' | translate }}</p>
+        <mifosx-refinancing [loanId]="loanId" [reviewOnly]="true"></mifosx-refinancing>
+        <mat-form-field
+          ><mat-label>{{ 'labels.inputs.Transaction Date' | translate }}</mat-label
+          ><input matInput type="date" [readonly]="true" [formControl]="transactionDate"
+        /></mat-form-field>
+      </ng-container>
       <div class="layout-column">
         <mat-form-field class="flex-fill">
           <mat-label>{{ 'labels.inputs.Note' | translate }}</mat-label>
@@ -12,7 +22,19 @@
         <button type="button" mat-raised-button [routerLink]="['../../general']">
           {{ 'labels.buttons.Cancel' | translate }}
         </button>
-        <button mat-raised-button color="primary" (click)="submit()" *mifosxHasPermission="'DISBURSALUNDO_LOAN'">
+        <button
+          mat-raised-button
+          color="primary"
+          [disabled]="
+            loading ||
+            loadFailed ||
+            submitting ||
+            note?.invalid ||
+            (refinancing && (!refinancing.canReverse || transactionDate.invalid))
+          "
+          (click)="submit()"
+          *mifosxHasPermission="'DISBURSALUNDO_LOAN'"
+        >
           {{ 'labels.buttons.Submit' | translate }}
         </button>
       </mat-card-actions>

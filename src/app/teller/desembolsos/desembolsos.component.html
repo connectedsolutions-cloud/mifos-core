@@ -1,4 +1,13 @@
 <div class="tab-container mat-typography">
+  <h3>{{ 'refinancing.pendingCash' | translate }}</h3>
+  <p>{{ 'refinancing.pendingExplanation' | translate }}</p>
+  <p *ngIf="refinancingLoadFailed">{{ 'refinancing.loadFailed' | translate }}</p>
+  <p *ngFor="let op of filteredRefinancingPayouts">
+    <a [routerLink]="['/clients', op.clientId, 'loans-accounts', op.loanId, 'general']"
+      >{{ op.clientName }} · {{ op.loanId }}</a
+    >
+    · {{ op.undeliveredAmount | number: '1.2-2' }} {{ op.currencyCode }} · {{ op.operationDate }}
+  </p>
   <!-- Date selection bar -->
   <div class="disbursements-date-bar layout-row align-items-center">
     <button mat-icon-button (click)="onPrevDate()" [attr.aria-label]="'labels.teller.Previous day' | translate">

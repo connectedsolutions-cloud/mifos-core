@@ -1,0 +1,105 @@
+<mat-card *ngIf="operation || failed">
+  <mat-card-content>
+    <h3>{{ 'refinancing.title' | translate }}</h3>
+    <p *ngIf="failed">{{ 'refinancing.loadFailed' | translate }}</p>
+    <ng-container *ngIf="operation as op">
+      <p *ngIf="!op.available">
+        {{ (op.legacy ? 'refinancing.legacyReview' : 'refinancing.notOriginated') | translate }}
+      </p>
+      <ng-container *ngIf="op.available">
+        <p>
+          {{ 'refinancing.mode' | translate }}: {{ 'refinancing.' + op.proceedsMode | translate }} ·
+          {{ op.operationDate }}
+        </p>
+        <p *ngIf="op.proceedsMode === 'RETAINED'">
+          {{ 'refinancing.retained' | translate }}: {{ op.retainedRepaymentAmount | number: '1.2-2' }}
+          {{ op.currencyCode }}
+        </p>
+        <p *ngIf="op.reversed">{{ 'refinancing.reversed' | translate }} {{ op.reversalDate }}</p>
+        <table>
+          <thead>
+            <tr>
+              <th>{{ 'refinancing.oldLoan' | translate }}</th>
+              <th>{{ 'refinancing.principal' | translate }}</th>
+              <th>{{ 'refinancing.interest' | translate }}</th>
+              <th>{{ 'refinancing.fees' | translate }}</th>
+              <th>{{ 'refinancing.penalties' | translate }}</th>
+              <th>{{ 'refinancing.payoff' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let old of op.predecessors">
+              <td>{{ old.loanId }}</td>
+              <td>{{ old.principal | number: '1.2-2' }}</td>
+              <td>{{ old.interest | number: '1.2-2' }}</td>
+              <td>{{ old.fees | number: '1.2-2' }}</td>
+              <td>{{ old.penalties | number: '1.2-2' }}</td>
+              <td>{{ old.amount | number: '1.2-2' }} {{ op.currencyCode }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          {{ 'refinancing.entitlement' | translate }}: {{ op.payoutEntitlement | number: '1.2-2' }} ·
+          {{ 'refinancing.undelivered' | translate }}: {{ op.undeliveredAmount | number: '1.2-2' }} ·
+          {{ 'refinancing.delivered' | translate }}: {{ op.deliveredAmount | number: '1.2-2' }} ·
+          {{ 'refinancing.returned' | translate }}: {{ op.returnedAmount | number: '1.2-2' }} {{ op.currencyCode }}
+        </p>
+        <p *ngIf="op.outstandingCash > 0">
+          {{ 'refinancing.returnRequired' | translate }}: {{ op.outstandingCash | number: '1.2-2' }}
+          {{ op.currencyCode }}
+        </p>
+        <p *ngFor="let blocker of op.blockers">
+          {{ 'refinancing.blocker' | translate }}: {{ blockerMessage(blocker) | translate }}
+          {{ blockerAccount(blocker) }}
+        </p>
+        <ul>
+          <li *ngFor="let movement of op.cashMovements">
+            {{ 'refinancing.' + movement.type | translate }} · {{ movement.date }} ·
+            {{ movement.amount | number: '1.2-2' }} · {{ movement.externalId }} · {{ movement.note }}
+          </li>
+        </ul>
+        <ng-container *ngIf="!reviewOnly && !op.reversed && op.proceedsMode === 'CASH'">
+          <form [formGroup]="form">
+            <mat-form-field
+              ><mat-label>{{ 'labels.inputs.Amount' | translate }}</mat-label
+              ><input matInput type="number" formControlName="transactionAmount"
+            /></mat-form-field>
+            <mat-form-field
+              ><mat-label>{{ 'labels.inputs.Transaction Date' | translate }}</mat-label
+              ><input matInput type="date" [readonly]="true" formControlName="transactionDate"
+            /></mat-form-field>
+            <mat-form-field
+              ><mat-label>{{ 'refinancing.reason' | translate }}</mat-label
+              ><textarea matInput formControlName="note"></textarea>
+            </mat-form-field>
+            <ng-container *mifosxHasPermission="'PAYOUTREFINANCE_LOAN'"
+              ><button
+                mat-raised-button
+                type="button"
+                (click)="move(false)"
+                [disabled]="busy || form.invalid || op.undeliveredAmount <= 0 || op.returnedAmount > 0"
+              >
+                {{ 'refinancing.payout' | translate }}
+              </button></ng-container
+            >
+            <ng-container *mifosxHasPermission="'RETURNREFINANCE_LOAN'"
+              ><button
+                mat-raised-button
+                type="button"
+                (click)="move(true)"
+                [disabled]="busy || form.invalid || op.outstandingCash <= 0"
+              >
+                {{ 'refinancing.return' | translate }}
+              </button></ng-container
+            >
+          </form>
+        </ng-container>
+        <ng-container *mifosxHasPermission="'DISBURSALUNDO_LOAN'"
+          ><a mat-button *ngIf="!reviewOnly && !op.reversed" [routerLink]="['actions', 'Undo Disbursal']">{{
+            'refinancing.reverse' | translate
+          }}</a></ng-container
+        >
+      </ng-container>
+    </ng-container>
+  </mat-card-content>
+</mat-card>

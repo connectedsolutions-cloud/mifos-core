@@ -29,6 +29,15 @@
           >
           </mifosx-input-amount>
 
+          <ng-container *ngIf="dataObject.canApplyRefinancingSurplusAsRepayment">
+            <mat-checkbox formControlName="applyRefinancingSurplusAsRepayment">
+              {{ 'labels.inputs.Apply remaining refinance proceeds as a repayment' | translate }}
+            </mat-checkbox>
+            <p *ngIf="disbursementForm.controls.applyRefinancingSurplusAsRepayment.value">
+              {{ 'tooltips.Refinancing surplus repayment explanation' | translate }}
+            </p>
+          </ng-container>
+
           <!-- Display Available Disbursement Amount with Over Applied if available -->
           <mat-form-field>
             <mat-label>{{ 'labels.inputs.Available Disbursement Amount (with Over Applied)' | translate }}</mat-label>

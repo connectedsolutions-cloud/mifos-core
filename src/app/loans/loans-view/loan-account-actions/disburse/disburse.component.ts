@@ -13,6 +13,7 @@ import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { FormatNumberPipe } from '../../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { MatCheckbox } from '@angular/material/checkbox';
 
 /**
  * Disburse Loan Option
@@ -23,6 +24,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   styleUrls: ['./disburse.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
+    MatCheckbox,
     InputAmountComponent,
     MatSlideToggle,
     CdkTextareaAutosize,
@@ -104,7 +106,8 @@ export class DisburseComponent implements OnInit {
       ],
       externalId: '',
       paymentTypeId: '',
-      note: ''
+      note: '',
+      applyRefinancingSurplusAsRepayment: [false]
     });
   }
 
@@ -153,9 +156,12 @@ export class DisburseComponent implements OnInit {
       dateFormat,
       locale
     };
+    if (!this.dataObject.canApplyRefinancingSurplusAsRepayment || !data.applyRefinancingSurplusAsRepayment) {
+      delete data.applyRefinancingSurplusAsRepayment;
+    }
     data['transactionAmount'] = data['transactionAmount'] * 1;
     this.loanService.loanActionButtons(this.loanId, 'disburse', data).subscribe((response: any) => {
-      this.router.navigate(['../../general'], { relativeTo: this.route });
+      this.router.navigate(['../../general'], { relativeTo: this.route, queryParams: { loanRefresh: Date.now() } });
     });
   }
 }

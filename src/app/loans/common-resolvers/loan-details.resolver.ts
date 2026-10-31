@@ -31,7 +31,7 @@ export class LoanDetailsResolver {
     const loanId = route.paramMap.get('loanId') || route.parent.paramMap.get('loanId');
     if (!isNaN(+loanId)) {
       // Peek (do not consume): parent + child routes may both resolve on one navigation.
-      const skipCache = this.loanViewRefreshService.isShouldRefresh();
+      const skipCache = this.loanViewRefreshService.isShouldRefresh() || route.queryParamMap.has('loanRefresh');
       return this.loansService.getLoanAccountAssociationDetails(loanId, { skipCache });
     }
   }

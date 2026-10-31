@@ -9,6 +9,7 @@ import { InputAmountComponent } from '../../../../shared/input-amount/input-amou
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { FormatNumberPipe } from '../../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { MatCheckbox } from '@angular/material/checkbox';
 
 @Component({
   selector: 'mifosx-disburse-to-savings-account',
@@ -16,6 +17,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   styleUrls: ['./disburse-to-savings-account.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
+    MatCheckbox,
     InputAmountComponent,
     CdkTextareaAutosize,
     FormatNumberPipe
@@ -84,7 +86,8 @@ export class DisburseToSavingsAccountComponent implements OnInit {
         this.dataObject.amount,
         Validators.required
       ],
-      note: ['']
+      note: [''],
+      applyRefinancingSurplusAsRepayment: [false]
     });
     if (this.dataObject.fixedEmiAmount) {
       this.disbursementForm.addControl(
@@ -114,9 +117,12 @@ export class DisburseToSavingsAccountComponent implements OnInit {
       locale
     };
     const loanId = this.route.snapshot.params['loanId'];
+    if (!this.dataObject.canApplyRefinancingSurplusAsRepayment || !data.applyRefinancingSurplusAsRepayment) {
+      delete data.applyRefinancingSurplusAsRepayment;
+    }
     data['transactionAmount'] = data['transactionAmount'] * 1;
     this.loanService.loanActionButtons(loanId, 'disbursetosavings', data).subscribe((response: any) => {
-      this.router.navigate(['../../general'], { relativeTo: this.route });
+      this.router.navigate(['../../general'], { relativeTo: this.route, queryParams: { loanRefresh: Date.now() } });
     });
   }
 }

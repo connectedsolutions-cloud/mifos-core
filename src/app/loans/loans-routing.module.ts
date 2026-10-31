@@ -1,5 +1,6 @@
 /** Angular Imports */
 import { NgModule } from '@angular/core';
+import { refreshLoanAfterMutation } from './loans-route-refresh';
 import { Routes, RouterModule } from '@angular/router';
 
 /** Custom Components */
@@ -85,6 +86,7 @@ const routes: Routes = [
         path: ':loanId',
         data: { title: 'Loan View', routeParamBreadcrumb: 'loanId' },
         component: LoansViewComponent,
+        runGuardsAndResolvers: refreshLoanAfterMutation,
         resolve: {
           loanDetailsData: LoanDetailsResolver,
           loanDatatables: LoanDatatablesResolver,

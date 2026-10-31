@@ -40,6 +40,7 @@ import { FormatNumberPipe } from '../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanProducts } from 'app/products/loan-products/loan-products';
 import { CREDESAL_LOAN_STAFF_ASSIGNMENT_DATATABLE } from './credesal-loan-staff-assignment';
+import { RefinancingComponent } from './refinancing/refinancing.component';
 
 @Component({
   selector: 'mifosx-loans-view',
@@ -47,6 +48,7 @@ import { CREDESAL_LOAN_STAFF_ASSIGNMENT_DATATABLE } from './credesal-loan-staff-
   styleUrls: ['./loans-view.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
+    RefinancingComponent,
     FormsModule,
     MatCardHeader,
     SvgIconComponent,
@@ -180,6 +182,7 @@ export class LoansViewComponent implements OnInit {
 
   private applyLoanDetailsData(loanDetailsData: any, loanDatatables?: any, loanArrearsDelinquencyConfig?: any): void {
     this.loanDetailsData = loanDetailsData;
+    this.status = loanDetailsData.status.value;
     if (loanDatatables !== undefined) {
       this.loanDatatables = (loanDatatables || []).filter(
         (datatable: any) => datatable.registeredTableName !== CREDESAL_LOAN_STAFF_ASSIGNMENT_DATATABLE

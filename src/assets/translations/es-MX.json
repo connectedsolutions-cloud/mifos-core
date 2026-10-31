@@ -1252,6 +1252,7 @@
       "No Funds On Hold": "Sin fondos retenidos"
     },
     "inputs": {
+      "Apply remaining refinance proceeds as a repayment": "Aplicar el remanente del refinanciamiento como abono a este préstamo",
       "accounting": {
         "ASSET": "ACTIVO",
         "LIABILITY": "PASIVO",
@@ -4084,6 +4085,7 @@
   },
   "not_found_subtitle": "Vaya... Parece que esta página no existe.",
   "tooltips": {
+    "Refinancing surplus repayment explanation": "Después de cancelar los préstamos seleccionados y descontar los cargos de desembolso, todo el remanente se aplicará como abono a este préstamo en la fecha de desembolso. No se entregará dinero al cliente ni se depositará en ahorros. Se aplicarán las reglas de distribución de pagos del préstamo.",
     "A borrower loan counter (cycle)": "Se utiliza un contador (ciclo) de Créditos del prestatario para rastrear cuántas veces el cliente ha tomado este producto en particular.",
     "A loan is in arrears once the number of days": "Un Crédito está en mora una vez que se excede el número de días ingresados ​​en este campo. Si este campo está en blanco, el Crédito estará en mora el día después de que no se realice un pago programado.",
     "A period of time during which a fixed deposit account": "Un período de tiempo durante el cual una cuenta de Depósito Fijo basada en este producto de Depósito Fijo quedará bloqueada después de su apertura.",
@@ -4415,5 +4417,43 @@
     "YE": "Yemen",
     "ZM": "Zambia",
     "ZW": "Zimbabue"
+  },
+  "refinancing": {
+    "title": "Operación de refinanciamiento",
+    "loadFailed": "No se pudo cargar el estado del refinanciamiento. Recargue antes de continuar.",
+    "legacyReview": "Este refinanciamiento histórico requiere revisión de sus vínculos antes de revertirse.",
+    "mode": "Destino del remanente",
+    "CASH": "Efectivo pendiente de entrega",
+    "SAVINGS": "Ahorro vinculado",
+    "RETAINED": "Pago al nuevo préstamo",
+    "LEGACY": "Operación histórica",
+    "PAYOUT": "Efectivo entregado",
+    "RETURN": "Efectivo devuelto",
+    "reversed": "El desembolso del refinanciamiento fue revertido.",
+    "oldLoan": "Préstamo anterior",
+    "payoff": "Pago aplicado",
+    "entitlement": "Efectivo original por entregar",
+    "undelivered": "Sin entregar",
+    "delivered": "Entregado",
+    "returned": "Devuelto",
+    "returnRequired": "Debe devolverse el efectivo antes de la reversión",
+    "blocker": "Resolver antes de revertir",
+    "reason": "Motivo",
+    "payout": "Registrar entrega real de efectivo",
+    "return": "Registrar devolución real de efectivo",
+    "reverse": "Revertir desembolso de refinanciamiento",
+    "reverseExplanation": "Se revierte el nuevo desembolso y su pago retenido, se restablecen las obligaciones anteriores y se cancela el efectivo sin entregar. El efectivo entregado debe devolverse primero.",
+    "pendingCash": "Efectivo de refinanciamientos por entregar",
+    "pendingExplanation": "Remanentes pendientes de todas las fechas de desembolso. Abra el préstamo para registrar la entrega real.",
+    "retained": "Pago retenido aplicado al nuevo préstamo",
+    "notOriginated": "Este refinanciamiento aún no ha sido desembolsado.",
+    "laterLoanActivity": "Resolver movimientos posteriores del préstamo",
+    "laterSavingsActivity": "Resolver movimientos posteriores de la cuenta de ahorro",
+    "changedJournals": "Los asientos contables han cambiado. Revise sus reversiones antes de revertir este refinanciamiento.",
+    "cashExplanation": "El remanente después de cancelar las deudas y cargos queda pendiente de entrega. Registre la entrega real desde la operación de refinanciamiento después del desembolso.",
+    "principal": "Capital",
+    "interest": "Interés",
+    "fees": "Cargos",
+    "penalties": "Mora"
   }
 }

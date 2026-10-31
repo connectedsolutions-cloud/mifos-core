@@ -7,6 +7,7 @@ import { MatIconButton } from '@angular/material/button';
 import { MatFormField, MatPrefix } from '@angular/material/form-field';
 import { MatNativeDateModule } from '@angular/material/core';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { RefinancingOperation } from 'app/loans/loans-view/refinancing/refinancing.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 export type DisbursementStatus = 'completado' | 'enviado' | 'pendiente';
@@ -82,6 +83,8 @@ export class DesembolsosComponent implements OnInit {
 
   /** Search filter. */
   searchFilter = '';
+  refinancingPayouts: RefinancingOperation[] = [];
+  refinancingLoadFailed = false;
 
   /** All disbursements loaded from API for selected date and office. */
   disbursements: DisbursementItem[] = [];
@@ -156,6 +159,23 @@ export class DesembolsosComponent implements OnInit {
       params = params.set('current_office_id', String(currentOfficeId));
     }
 
+    const refinancingParams = currentOfficeId
+      ? new HttpParams().set('officeId', String(currentOfficeId)).set('_', String(Date.now()))
+      : new HttpParams().set('_', String(Date.now()));
+    this.http.get<RefinancingOperation[]>('/loans/refinancing-payouts', { params: refinancingParams }).subscribe({
+      next: (items) => {
+        if (generation === this.disbursementsLoadGeneration) {
+          this.refinancingPayouts = items;
+          this.refinancingLoadFailed = false;
+        }
+      },
+      error: () => {
+        if (generation === this.disbursementsLoadGeneration) {
+          this.refinancingPayouts = [];
+          this.refinancingLoadFailed = true;
+        }
+      }
+    });
     this.http.get<{ pageItems?: LoanForDisbursement[] }>('/loans/pending-disbursements', { params }).subscribe({
       next: (response) => {
         if (generation !== this.disbursementsLoadGeneration) {
@@ -190,6 +210,22 @@ export class DesembolsosComponent implements OnInit {
     return `${y}-${m}-${d}`;
   }
 
+  get filteredRefinancingPayouts(): RefinancingOperation[] {
+    const q = this.searchFilter.trim().toLowerCase();
+    return this.refinancingPayouts.filter(
+      (op) =>
+        !q ||
+        [
+          op.clientName,
+          op.clientId,
+          op.loanId
+        ].some((value) =>
+          String(value ?? '')
+            .toLowerCase()
+            .includes(q)
+        )
+    );
+  }
   applyFilter(): void {
     const q = this.searchFilter.trim().toLowerCase();
     if (!q) {

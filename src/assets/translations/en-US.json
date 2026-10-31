@@ -1261,6 +1261,7 @@
       "No Funds On Hold": "No funds on hold"
     },
     "inputs": {
+      "Apply remaining refinance proceeds as a repayment": "Apply remaining refinance proceeds as a repayment on this loan",
       "accounting": {
         "ASSET": "ASSET",
         "LIABILITY": "LIABILITY",
@@ -4209,6 +4210,7 @@
   },
   "not_found_subtitle": "Oops.. Looks like this page doesn't exist.",
   "tooltips": {
+    "Refinancing surplus repayment explanation": "After paying off the selected loans and deducting disbursement charges, all remaining proceeds will be applied as a repayment on this loan on the disbursement date. No proceeds will be paid to the borrower or deposited into savings. The loan payment allocation rules apply.",
     "A borrower loan counter (cycle)": "A borrower loan counter (cycle) is used for tracking how many time the client has taken this particular product.",
     "A loan is in arrears once the number of days": "A loan is in arrears once the number of days entered into this field is exceeded. If this field is blank, the loan will be in arrears the day after a scheduled payment is missed.",
     "A period of time during which a fixed deposit account": "A period of time during which a fixed deposit account based on this fixed deposit product will be locked-in after it is opened.",
@@ -4541,5 +4543,43 @@
     "YE": "Yemen",
     "ZM": "Zambia",
     "ZW": "Zimbabwe"
+  },
+  "refinancing": {
+    "title": "Refinancing operation",
+    "loadFailed": "Unable to load refinancing status. Reload before proceeding.",
+    "legacyReview": "This historical refinancing requires reviewed transaction links before reversal.",
+    "mode": "Proceeds",
+    "CASH": "Cash payable",
+    "SAVINGS": "Linked savings",
+    "RETAINED": "Repayment on the new loan",
+    "LEGACY": "Historical operation",
+    "PAYOUT": "Cash delivered",
+    "RETURN": "Cash returned",
+    "reversed": "The refinancing disbursement has been reversed.",
+    "oldLoan": "Predecessor loan",
+    "payoff": "Payoff applied",
+    "entitlement": "Original cash payable",
+    "undelivered": "Undelivered",
+    "delivered": "Delivered",
+    "returned": "Returned",
+    "returnRequired": "Cash must be returned before reversal",
+    "blocker": "Resolve before reversal",
+    "reason": "Reason",
+    "payout": "Record actual cash delivery",
+    "return": "Record actual cash return",
+    "reverse": "Reverse refinance disbursement",
+    "reverseExplanation": "This reverses the new disbursement and its retained payment, restores the predecessor obligations, and cancels undelivered proceeds. Already delivered cash must first be returned.",
+    "pendingCash": "Refinance cash awaiting delivery",
+    "pendingExplanation": "Outstanding refinance proceeds across all origination dates. Open the loan to record actual delivery.",
+    "retained": "Retained payment on the new loan",
+    "notOriginated": "This refinancing has not been disbursed.",
+    "laterLoanActivity": "Resolve later activity on loan",
+    "laterSavingsActivity": "Resolve later activity on savings account",
+    "changedJournals": "Accounting entries have changed. Review the linked journal reversals before undoing this refinancing.",
+    "cashExplanation": "Cash remaining after payoffs and charges becomes payable. Record its actual delivery from the refinancing operation after disbursement.",
+    "principal": "Principal",
+    "interest": "Interest",
+    "fees": "Charges",
+    "penalties": "Penalties"
   }
 }
