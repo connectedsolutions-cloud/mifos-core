@@ -36,6 +36,26 @@
           >
           </mifosx-input-amount>
 
+          <mat-form-field *ngIf="transactionType.withdrawal">
+            <mat-label>{{ 'labels.inputs.Person Who Withdrew' | translate }}</mat-label>
+            <mat-select required formControlName="withdrawnBy">
+              <mat-option *ngFor="let option of withdrawerOptions" [value]="option.value">
+                <ng-container *ngIf="option.partyType === 'CLIENT'">{{
+                  'labels.inputs.Account owner' | translate
+                }}</ng-container>
+                <ng-container *ngIf="option.partyType === 'BENEFICIARY'">{{
+                  'labels.inputs.Beneficiary' | translate
+                }}</ng-container>
+                — {{ option.name
+                }}<ng-container *ngIf="option.identification"> ({{ option.identification }})</ng-container>
+              </mat-option>
+            </mat-select>
+            <mat-error *ngIf="savingAccountTransactionForm.controls.withdrawnBy.hasError('required')">
+              {{ 'labels.inputs.Person Who Withdrew' | translate }} {{ 'labels.commons.is' | translate }}
+              <strong>{{ 'labels.commons.required' | translate }}</strong>
+            </mat-error>
+          </mat-form-field>
+
           <mat-form-field>
             <mat-label>{{ 'labels.inputs.Payment Type' | translate }}</mat-label>
             <mat-select required formControlName="paymentTypeId">

@@ -68,6 +68,20 @@
         </td>
       </ng-container>
 
+      <ng-container matColumnDef="withdrawnBy">
+        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Person Who Withdrew' | translate }}</th>
+        <td
+          mat-cell
+          *matCellDef="let transaction"
+          [ngClass]="savingsTransactionColor(transaction)"
+          (click)="showTransactions(transaction)"
+        >
+          <ng-container *ngIf="transaction.transactionType.withdrawal && transaction.withdrawnBy">
+            {{ transaction.withdrawnBy.displayName }}
+          </ng-container>
+        </td>
+      </ng-container>
+
       <ng-container matColumnDef="debit">
         <th mat-header-cell class="r-amount" *matHeaderCellDef>{{ 'labels.inputs.Debit' | translate }}</th>
         <td

@@ -93,6 +93,17 @@
           {{ transactionData.amount | currency: transactionData.currency.code : 'symbol-narrow' : '1.2-2' }}
         </div>
 
+        <div class="flex-50 mat-body-strong" *ngIf="transactionData.withdrawnBy">
+          {{ 'labels.inputs.Person Who Withdrew' | translate }}
+        </div>
+
+        <div class="flex-50" *ngIf="transactionData.withdrawnBy">
+          {{ transactionData.withdrawnBy.displayName }}
+          <span *ngIf="transactionData.withdrawnBy.identification"
+            >({{ transactionData.withdrawnBy.identification }})</span
+          >
+        </div>
+
         <div class="flex-50 mat-body-strong" *ngIf="transactionData.note">
           {{ 'labels.inputs.Note' | translate }}
         </div>

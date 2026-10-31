@@ -2299,6 +2299,8 @@
       "Payment Details": "Payment Details",
       "Payment Type": "Payment Type",
       "Payment Type Id": "Payment Type Id",
+      "Person Who Withdrew": "Person who withdrew",
+      "Account owner": "Account owner",
       "Payment due as of": "Payment due as of",
       "Payment due at": "Payment due at",
       "Payments due on non working days": "Payments due on non working days",

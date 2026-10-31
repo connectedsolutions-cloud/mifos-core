@@ -21,6 +21,12 @@ export interface SavingsAccountTransaction {
   lienTransaction: boolean;
   releaseTransactionId: number;
   chargesPaidByData: any[];
+  withdrawnBy?: {
+    partyType: string;
+    partyId: number;
+    displayName: string;
+    identification?: string;
+  };
 }
 
 export interface SavingsAccountTransactionType {

@@ -2288,6 +2288,8 @@
       "Payment Details": "Detalles del pago",
       "Payment Type": "Tipo de pago",
       "Payment Type Id": "Id del tipo de pago",
+      "Person Who Withdrew": "Persona que retira",
+      "Account owner": "Titular de la cuenta",
       "Payment due as of": "Pago vencido en",
       "Payment due at": "Pago vencido en",
       "Payments due on non working days": "Pagos vencidos en días no laborables",

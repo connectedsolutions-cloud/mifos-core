@@ -54,6 +54,13 @@ export class SavingsAccountTransactionsComponent implements OnInit {
   addPaymentDetailsFlag: Boolean = false;
   /** transaction type flag to render required UI */
   transactionType: { deposit: boolean; withdrawal: boolean } = { deposit: false, withdrawal: false };
+  /** Account owner and active beneficiaries who may collect a withdrawal. */
+  withdrawerOptions: {
+    value: string;
+    partyType: 'CLIENT' | 'BENEFICIARY';
+    name: string;
+    identification?: string;
+  }[] = [];
   /** transaction command for submit request */
   transactionCommand: string;
   /** saving account's Id */
@@ -78,6 +85,9 @@ export class SavingsAccountTransactionsComponent implements OnInit {
     private savingsService: SavingsService,
     private settingsService: SettingsService
   ) {
+    this.transactionCommand = this.route.snapshot.params['name'].toLowerCase();
+    this.transactionType[this.transactionCommand as 'deposit' | 'withdrawal'] = true;
+    this.savingAccountId = this.route.snapshot.params['savingAccountId'];
     this.route.data.subscribe((data: { savingsAccountActionData: any }) => {
       this.paymentTypeOptions = data.savingsAccountActionData.paymentTypeOptions;
       if (data.savingsAccountActionData.currency) {
@@ -85,10 +95,10 @@ export class SavingsAccountTransactionsComponent implements OnInit {
       }
       this.savingsProductId =
         data.savingsAccountActionData.savingsProductId || data.savingsAccountActionData.productId || null;
+      if (this.transactionType.withdrawal) {
+        this.withdrawerOptions = this.buildWithdrawerOptions(data.savingsAccountActionData);
+      }
     });
-    this.transactionCommand = this.route.snapshot.params['name'].toLowerCase();
-    this.transactionType[this.transactionCommand as 'deposit' | 'withdrawal'] = true;
-    this.savingAccountId = this.route.snapshot.params['savingAccountId'];
   }
 
   /**
@@ -115,6 +125,35 @@ export class SavingsAccountTransactionsComponent implements OnInit {
       paymentTypeId: [''],
       note: ['']
     });
+    if (this.transactionType.withdrawal) {
+      this.savingAccountTransactionForm.addControl('withdrawnBy', new UntypedFormControl('', Validators.required));
+    }
+  }
+
+  private buildWithdrawerOptions(actionData: any) {
+    const options = [];
+    if (actionData.clientId && actionData.clientName) {
+      options.push({
+        value: `CLIENT:${actionData.clientId}`,
+        partyType: 'CLIENT' as const,
+        name: actionData.clientName
+      });
+    }
+    for (const beneficiary of actionData.beneficiaries || []) {
+      const name = [
+        beneficiary.givenName,
+        beneficiary.surname
+      ]
+        .filter(Boolean)
+        .join(' ');
+      options.push({
+        value: `BENEFICIARY:${beneficiary.id}`,
+        partyType: 'BENEFICIARY' as const,
+        name,
+        identification: beneficiary.dui || undefined
+      });
+    }
+    return options;
   }
 
   /**
@@ -154,6 +193,15 @@ export class SavingsAccountTransactionsComponent implements OnInit {
       locale
     };
     data['transactionAmount'] = data['transactionAmount'] * 1;
+    if (this.transactionType.withdrawal && data.withdrawnBy) {
+      const [
+        partyType,
+        partyId
+      ] = String(data.withdrawnBy).split(':');
+      data.withdrawnByPartyType = partyType;
+      data.withdrawnByPartyId = Number(partyId);
+      delete data.withdrawnBy;
+    }
     this.savingsService
       .executeSavingsAccountTransactionsCommand(this.savingAccountId, this.transactionCommand, data)
       .subscribe((res) => {

@@ -4,6 +4,7 @@ import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable, forkJoin } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 /** Custom Services */
 import { SavingsService } from '../savings.service';
@@ -33,6 +34,19 @@ export class SavingsAccountActionsResolver {
       case 'Add Charge':
         return this.savingsService.getSavingsChargeTemplateResource(savingAccountId);
       case 'Withdrawal':
+        return forkJoin({
+          template: this.savingsService.getSavingsTransactionTemplateResource(savingAccountId),
+          account: this.savingsService.getSavingsAccountAndTemplate(savingAccountId, false),
+          beneficiaries: this.savingsService.getSavingsBeneficiaries(savingAccountId)
+        }).pipe(
+          map(({ template, account, beneficiaries }) => ({
+            ...template,
+            clientId: account.clientId,
+            clientName: account.clientName,
+            externalId: account.externalId,
+            beneficiaries
+          }))
+        );
       case 'Deposit':
       case 'Hold Amount':
         return this.savingsService.getSavingsTransactionTemplateResource(savingAccountId);
