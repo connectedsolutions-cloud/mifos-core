@@ -22,6 +22,10 @@
       <th mat-header-cell class="center mat-header-cell" *matHeaderCellDef>{{ 'labels.inputs.Date' | translate }}</th>
       <td mat-cell class="m-r-5" *matCellDef="let item" [ngClass]="installmentStyle(item)">
         {{ item.dueDate | dateFormat }}
+        <small *ngIf="item.balloonOperationId"
+          >{{ 'balloon.balloon' | translate }} #{{ item.balloonOperationId }}</small
+        >
+        <small *ngIf="item.balloonRestructured">{{ 'balloon.restructured' | translate }}</small>
       </td>
       <td mat-footer-cell *matFooterCellDef></td>
     </ng-container>
@@ -31,7 +35,7 @@
         {{ 'labels.inputs.Paid Date' | translate }}
       </th>
       <td mat-cell class="center" *matCellDef="let item" [ngClass]="installmentStyle(item)">
-        {{ item.obligationsMetOnDate | dateFormat }}
+        {{ (item.balloonRestructured ? null : item.obligationsMetOnDate) | dateFormat }}
       </td>
       <td mat-footer-cell *matFooterCellDef></td>
     </ng-container>
@@ -39,7 +43,7 @@
     <ng-container matColumnDef="check">
       <th mat-header-cell *matHeaderCellDef>&nbsp;</th>
       <td mat-cell class="center" *matCellDef="let item" [ngClass]="installmentStyle(item)">
-        <span *ngIf="item.obligationsMetOnDate"> <i class="fa fa-check"></i> </span>
+        <span *ngIf="item.obligationsMetOnDate && !item.balloonRestructured"> <i class="fa fa-check"></i> </span>
       </td>
       <td mat-footer-cell *matFooterCellDef></td>
     </ng-container>

@@ -3,6 +3,17 @@
     <form [formGroup]="repaymentLoanForm" (ngSubmit)="submit()">
       <mat-card-content>
         <div class="layout-column">
+          <mat-form-field *ngIf="balloonOptions.length">
+            <mat-label>{{ 'balloon.paymentIntent' | translate }}</mat-label>
+            <mat-select formControlName="balloonId">
+              <mat-option [value]="null">{{ 'balloon.regularPayment' | translate }}</mat-option>
+              <mat-option *ngFor="let balloon of balloonOptions" [value]="balloon.id"
+                >{{ 'balloon.payBalloon' | translate }} #{{ balloon.id }} — {{ balloon.name }}</mat-option
+              >
+            </mat-select>
+            <mat-hint>{{ 'balloon.paymentPolicy' | translate }}</mat-hint>
+          </mat-form-field>
+
           <mat-form-field (click)="transactionDatePicker.open()">
             <mat-label>{{ 'labels.inputs.Transaction Date' | translate }}</mat-label>
             <input
@@ -21,6 +32,25 @@
             </mat-error>
           </mat-form-field>
 
+          <ng-container *ngIf="repaymentLoanForm.value.balloonId">
+            <button mat-stroked-button type="button" (click)="previewBalloonPayment()" [disabled]="balloonPreviewBusy">
+              {{ 'balloon.paymentPreview' | translate }}
+            </button>
+            <p role="alert" *ngIf="balloonPreviewError">{{ balloonPreviewError }}</p>
+            <div *ngIf="balloonPaymentPreview" role="status">
+              <p>{{ 'balloon.paymentAllocation' | translate }}:</p>
+              <p>
+                {{ 'balloon.principal' | translate }}: {{ balloonPaymentPreview.components.principal | formatNumber }} ·
+                {{ 'balloon.interest' | translate }}: {{ balloonPaymentPreview.components.interest | formatNumber }} ·
+                {{ 'balloon.fee' | translate }}: {{ balloonPaymentPreview.components.fee | formatNumber }} ·
+                {{ 'balloon.penalty' | translate }}: {{ balloonPaymentPreview.components.penalty | formatNumber }}
+              </p>
+              <p>
+                {{ 'balloon.days' | translate }}: {{ balloonPaymentPreview.before.delinquentDays }} →
+                {{ balloonPaymentPreview.after.delinquentDays }}
+              </p>
+            </div>
+          </ng-container>
           <div class="layout-row-wrap" *ngIf="showDetails()">
             <div class="flex-50 mat-body-strong">
               {{ 'labels.inputs.Penalties' | translate }}
@@ -146,7 +176,7 @@
           <button
             mat-raised-button
             color="primary"
-            [disabled]="!repaymentLoanForm.valid"
+            [disabled]="!repaymentLoanForm.valid || (repaymentLoanForm.value.balloonId && !balloonPaymentPreview)"
             *mifosxHasPermission="'REPAYMENT_LOAN'"
           >
             {{ 'labels.buttons.Submit' | translate }}

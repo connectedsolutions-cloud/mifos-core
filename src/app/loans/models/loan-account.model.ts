@@ -73,6 +73,8 @@ export interface RepaymentSchedule {
 }
 
 export interface RepaymentSchedulePeriod {
+  balloonOperationId?: number;
+  balloonRestructured?: boolean;
   dueDate: number[];
   principalDisbursed?: number;
   principalLoanBalanceOutstanding: number;

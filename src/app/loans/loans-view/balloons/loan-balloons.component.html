@@ -1,0 +1,345 @@
+<section
+  class="balloon-section"
+  [attr.aria-labelledby]="'balloon-heading-' + (loanId ? 'loan-' + loanId : 'client-' + clientId)"
+>
+  <div class="balloon-toolbar">
+    <h3 [id]="'balloon-heading-' + (loanId ? 'loan-' + loanId : 'client-' + clientId)">
+      {{ 'balloon.title' | translate }}
+    </h3>
+    <strong *ngIf="restructured">{{ 'balloon.restructured' | translate }}</strong>
+    <button mat-stroked-button type="button" (click)="open = !open" [attr.aria-expanded]="open">
+      {{ (open ? 'balloon.hide' : 'balloon.manage') | translate }}
+    </button>
+  </div>
+  <div *ngIf="open" class="balloon-content">
+    <p *ngIf="busy" role="status">{{ 'balloon.loading' | translate }}</p>
+    <p *ngIf="error" role="alert">{{ error }}</p>
+    <button *ngIf="error" mat-button type="button" (click)="load()">{{ 'balloon.refresh' | translate }}</button>
+    <ng-container *ngIf="data">
+      <p>
+        <strong>{{ data.clientName }}</strong> · {{ 'balloon.client' | translate }} #{{ data.clientId }}
+        <span *ngIf="loanId"> · {{ 'balloon.loan' | translate }} {{ data.accountNo }}</span> · {{ data.currency }}
+      </p>
+      <p class="balloon-policy">{{ 'balloon.policy' | translate }}</p>
+      <ul *ngIf="loanId && data.blockers?.length">
+        <li *ngFor="let blocker of data.blockers">{{ blocker }}</li>
+      </ul>
+      <form *ngIf="loanId && data.canPrepare && !data.blockers?.length" [formGroup]="form" (ngSubmit)="quote()">
+        <h4>{{ 'balloon.breakdown' | translate }}</h4>
+        <div class="balloon-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'balloon.component' | translate }}</th>
+                <th scope="col">{{ 'balloon.available' | translate }}</th>
+                <th scope="col">{{ 'balloon.move' | translate }} ({{ data.currency }})</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let key of components">
+                <th scope="row">
+                  <label [for]="'balloon-' + loanId + '-' + key">{{ 'balloon.' + key | translate }}</label>
+                </th>
+                <td>{{ data.availableOverdue[key] | currency: data.currency }}</td>
+                <td>
+                  <input
+                    matInput
+                    type="number"
+                    min="0"
+                    step="any"
+                    [id]="'balloon-' + loanId + '-' + key"
+                    [formControlName]="key"
+                    [attr.aria-invalid]="form.controls[key].invalid"
+                  />
+                  <span *ngIf="form.controls[key].invalid && form.controls[key].touched" class="balloon-error">{{
+                    'balloon.amountError' | translate
+                  }}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <button mat-button type="button" (click)="moveAll()" [disabled]="busy">
+          {{ 'balloon.moveAll' | translate }}
+        </button>
+        <div class="balloon-fields">
+          <mat-form-field
+            ><mat-label>{{ 'balloon.name' | translate }}</mat-label
+            ><input matInput formControlName="name" maxlength="100" required
+          /></mat-form-field>
+          <mat-form-field
+            ><mat-label>{{ 'balloon.dueDate' | translate }}</mat-label
+            ><input matInput type="date" formControlName="dueDate" required
+          /></mat-form-field>
+          <mat-form-field
+            ><mat-label>{{ 'balloon.reason' | translate }}</mat-label
+            ><textarea matInput formControlName="reason" maxlength="1000" required></textarea>
+          </mat-form-field>
+          <mat-form-field
+            ><mat-label>{{ 'balloon.repaymentSource' | translate }}</mat-label
+            ><textarea matInput formControlName="repaymentSource" maxlength="1000" required></textarea>
+          </mat-form-field>
+        </div>
+        <p>
+          {{ 'balloon.gl' | translate }}:
+          <strong>{{ data.configuration.accountCode }} — {{ data.configuration.accountName }}</strong>
+        </p>
+        <p>{{ 'balloon.maximumExtension' | translate }}: {{ data.configuration.maximumExtensionDays }}</p>
+        <button mat-raised-button color="primary" type="submit" [disabled]="busy || form.invalid">
+          {{ 'balloon.preview' | translate }}
+        </button>
+      </form>
+      <div *ngIf="preview" class="balloon-review">
+        <h4>{{ 'balloon.review' | translate }}</h4>
+        <ng-container *ngTemplateOutlet="review; context: { $implicit: preview }"></ng-container>
+        <button mat-raised-button color="primary" type="button" (click)="submit()" [disabled]="busy">
+          {{ 'balloon.submit' | translate }}
+        </button>
+      </div>
+      <div class="balloon-toolbar" *ngIf="data.operations.length">
+        <mat-form-field
+          ><mat-label>{{ 'balloon.search' | translate }}</mat-label
+          ><input matInput [(ngModel)]="filter" [ngModelOptions]="{ standalone: true }"
+        /></mat-form-field>
+        <button mat-stroked-button type="button" (click)="exportCsv()">{{ 'balloon.export' | translate }}</button>
+      </div>
+      <p *ngIf="!data.operations.length">{{ 'balloon.empty' | translate }}</p>
+      <details *ngFor="let operation of visibleOperations" class="balloon-operation">
+        <summary>
+          #{{ operation.id }} · {{ operation.name }} · {{ 'balloon.status.' + operation.status | translate }} ·
+          {{ operation.dueDate | date }} ·
+          {{ total(operation.outstanding) | currency: operation.currency || data.currency }}
+        </summary>
+        <p *ngIf="clientId">{{ 'balloon.loan' | translate }}: {{ operation.accountNo }}</p>
+        <p>{{ 'balloon.reason' | translate }}: {{ operation.reason }}</p>
+        <p>{{ 'balloon.repaymentSource' | translate }}: {{ operation.repaymentSource }}</p>
+        <p>
+          {{ 'balloon.preparedBy' | translate }} #{{ operation.preparedBy }}
+          <span *ngIf="operation.validatedBy">
+            · {{ 'balloon.validatedBy' | translate }} #{{ operation.validatedBy }}</span
+          >
+        </p>
+        <ng-container *ngIf="operation.review?.before"
+          ><ng-container *ngTemplateOutlet="review; context: { $implicit: operation.review }"></ng-container
+        ></ng-container>
+        <p *ngIf="operation.journalTransactionId">
+          {{ 'balloon.journal' | translate }}:
+          <a [routerLink]="['/', 'journal-entry', 'view', operation.journalTransactionId]">{{
+            operation.journalTransactionId
+          }}</a>
+        </p>
+        <div *ngIf="operation.repayments?.length" class="balloon-table-wrap">
+          <table>
+            <caption>
+              {{
+                'balloon.repayments' | translate
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th>{{ 'balloon.transaction' | translate }}</th>
+                <th>{{ 'balloon.date' | translate }}</th>
+                <th *ngFor="let key of components">{{ 'balloon.' + key | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let payment of operation.repayments">
+                <td>#{{ payment.transactionId }}</td>
+                <td>{{ payment.date | date }}</td>
+                <td *ngFor="let key of components">
+                  {{ payment.components[key] | currency: operation.currency || data.currency }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p *ngIf="operation.reversalReason">
+          {{ 'balloon.reversalReason' | translate }}: {{ operation.reversalReason }}
+        </p>
+        <div *ngIf="operation.canReverse">
+          <ul *ngIf="operation.reversalBlockers?.length">
+            <li *ngFor="let blocker of operation.reversalBlockers">{{ blocker }}</li>
+          </ul>
+          <ng-container *ngIf="!operation.reversalBlockers?.length">
+            <button mat-stroked-button type="button" [disabled]="busy" (click)="reversalReview = operation.id">
+              {{ 'balloon.reviewReversal' | translate }}
+            </button>
+            <div *ngIf="reversalReview === operation.id">
+              <p>{{ 'balloon.reversalExplanation' | translate }}</p>
+              <p>
+                #{{ operation.id }} · {{ operation.accountNo }} ·
+                {{ total(operation.components) | currency: operation.currency || data.currency }}
+              </p>
+              <mat-form-field
+                ><mat-label>{{ 'balloon.reversalReason' | translate }}</mat-label
+                ><textarea
+                  matInput
+                  [(ngModel)]="reversalReasons[operation.id]"
+                  [ngModelOptions]="{ standalone: true }"
+                  maxlength="1000"
+                  required
+                ></textarea>
+              </mat-form-field>
+              <button
+                mat-raised-button
+                color="warn"
+                type="button"
+                [disabled]="busy || !reversalReasons[operation.id]?.trim()"
+                (click)="reverse(operation)"
+              >
+                {{ 'balloon.confirmReversal' | translate }}
+              </button>
+            </div>
+          </ng-container>
+        </div>
+        <button
+          *ngIf="canValidate(operation)"
+          mat-raised-button
+          color="primary"
+          type="button"
+          [disabled]="busy"
+          (click)="validate(operation)"
+        >
+          {{ 'balloon.validate' | translate }}
+        </button>
+        <button
+          *ngIf="canValidate(operation)"
+          mat-button
+          type="button"
+          [disabled]="busy"
+          (click)="cancel(operation, true)"
+        >
+          {{ 'balloon.reject' | translate }}
+        </button>
+        <button
+          *ngIf="operation.status === 'SUBMITTED' && data.canPrepare && operation.preparedBy === data.currentUserId"
+          mat-button
+          type="button"
+          [disabled]="busy"
+          (click)="cancel(operation, false)"
+        >
+          {{ 'balloon.cancel' | translate }}
+        </button>
+      </details>
+    </ng-container>
+  </div>
+</section>
+
+<ng-template #review let-quote>
+  <p>
+    <strong>{{ total(quote.plan.components) | currency: quote.currency }}</strong> ·
+    {{ 'balloon.cashZero' | translate }}
+  </p>
+  <div class="balloon-table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'balloon.metric' | translate }}</th>
+          <th scope="col">{{ 'balloon.before' | translate }}</th>
+          <th scope="col">{{ 'balloon.after' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">{{ 'balloon.recognizedDebt' | translate }}</th>
+          <td>{{ quote.recognizedDebtBefore | currency: quote.currency }}</td>
+          <td>{{ quote.recognizedDebtAfter | currency: quote.currency }}</td>
+        </tr>
+        <tr>
+          <th scope="row">{{ 'balloon.overdue' | translate }}</th>
+          <td>{{ quote.before.delinquentAmount | currency: quote.currency }}</td>
+          <td>{{ quote.after.delinquentAmount | currency: quote.currency }}</td>
+        </tr>
+        <tr>
+          <th scope="row">{{ 'balloon.days' | translate }}</th>
+          <td>{{ quote.before.delinquentDays }}</td>
+          <td>{{ quote.after.delinquentDays }}</td>
+        </tr>
+        <tr>
+          <th scope="row">{{ 'balloon.category' | translate }}</th>
+          <td>{{ quote.categoryBefore }}</td>
+          <td>{{ quote.categoryAfter }}</td>
+        </tr>
+        <tr>
+          <th scope="row">{{ 'balloon.maturity' | translate }}</th>
+          <td>{{ quote.oldMaturity | date }}</td>
+          <td>{{ quote.newMaturity | date }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    {{ 'balloon.installmentsCleared' | translate }}: {{ quote.installmentsFullyCleared }} ·
+    {{ 'balloon.daysReduced' | translate }}: {{ quote.daysReduced }}
+  </p>
+  <details>
+    <summary>{{ 'balloon.sourceBreakdown' | translate }}</summary>
+    <div class="balloon-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>{{ 'balloon.installment' | translate }}</th>
+            <th>{{ 'balloon.dueDate' | translate }}</th>
+            <th *ngFor="let key of components">{{ 'balloon.' + key | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of quote.plan.allocations">
+            <td>{{ row.installment }}</td>
+            <td>{{ row.originalDueDate | date }}</td>
+            <td *ngFor="let key of components">{{ row.moved[key] | currency: quote.currency }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+  <details>
+    <summary>{{ 'balloon.revisedSchedule' | translate }}</summary>
+    <div class="balloon-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>{{ 'balloon.installment' | translate }}</th>
+            <th>{{ 'balloon.dueDate' | translate }}</th>
+            <th>{{ 'balloon.type' | translate }}</th>
+            <th>{{ 'balloon.outstanding' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of quote.schedule">
+            <td>{{ row.installment }}</td>
+            <td>{{ row.dueDate | date }}</td>
+            <td>
+              {{
+                (row.balloonId ? 'balloon.balloon' : row.restructured ? 'balloon.restructured' : 'balloon.regular')
+                  | translate
+              }}
+            </td>
+            <td>{{ total(row.outstanding) | currency: quote.currency }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+  <details>
+    <summary>{{ 'balloon.postingPreview' | translate }}</summary>
+    <div class="balloon-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>{{ 'balloon.gl' | translate }}</th>
+            <th>{{ 'balloon.type' | translate }}</th>
+            <th>{{ 'balloon.amount' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of quote.journal">
+            <td>{{ row.accountCode }} — {{ row.accountName }}</td>
+            <td>{{ row.type }}</td>
+            <td>{{ row.amount | currency: quote.currency }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</ng-template>

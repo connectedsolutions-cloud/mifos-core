@@ -211,6 +211,11 @@
   </mat-card-header>
 
   <mat-card-content>
+    <mifosx-loan-balloons
+      [loanId]="loanId"
+      [revision]="loanDetailsData"
+      (applied)="onBalloonApplied()"
+    ></mifosx-loan-balloons>
     <mifosx-refinancing
       *ngIf="loanDetailsData.isTopup"
       [loanId]="loanId"

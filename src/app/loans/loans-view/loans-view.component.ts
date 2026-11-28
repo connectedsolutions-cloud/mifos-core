@@ -41,6 +41,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanProducts } from 'app/products/loan-products/loan-products';
 import { CREDESAL_LOAN_STAFF_ASSIGNMENT_DATATABLE } from './credesal-loan-staff-assignment';
 import { RefinancingComponent } from './refinancing/refinancing.component';
+import { LoanBalloonsComponent } from './balloons/loan-balloons.component';
 
 @Component({
   selector: 'mifosx-loans-view',
@@ -49,6 +50,7 @@ import { RefinancingComponent } from './refinancing/refinancing.component';
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     RefinancingComponent,
+    LoanBalloonsComponent,
     FormsModule,
     MatCardHeader,
     SvgIconComponent,
@@ -166,6 +168,10 @@ export class LoansViewComponent implements OnInit {
   /**
    * Refetches loan details with cache-bust and updates view state after a loan action.
    */
+  onBalloonApplied(): void {
+    this.refreshLoanDetails();
+  }
+
   private refreshLoanDetails(): void {
     this.loansService.getLoanAccountAssociationDetails(String(this.loanId), { skipCache: true }).subscribe({
       next: (data) => {

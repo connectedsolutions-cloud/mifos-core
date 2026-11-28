@@ -22,6 +22,14 @@ export class LoansService {
     private settingsService: SettingsService,
     private dateUtils: Dates
   ) {}
+  previewBalloonPayment(loanId: string, balloonId: number, request: any): Observable<any> {
+    return this.http.post(`/loans/${loanId}/balloons/${balloonId}/payment-preview`, request);
+  }
+
+  getLoanBalloons(loanId: string): Observable<any> {
+    return this.http.get(`/loans/${loanId}/balloons`, { context: new HttpContext().set(SKIP_ERROR_HANDLER, true) });
+  }
+
   /**
    * @param {string} loanId loanId of the loan.
    * @returns {Observable<any>}

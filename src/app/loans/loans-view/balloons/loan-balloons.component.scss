@@ -1,0 +1,93 @@
+/* stylelint-disable unit-allowed-list -- Fractional grid tracks and character widths support this responsive form. */
+.balloon-section {
+  margin-block: 1rem;
+  padding-block: 0.75rem;
+  border-block: 1px solid currentcolor;
+}
+
+.balloon-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+h3,
+h4 {
+  margin-block: 0.75rem;
+}
+
+.balloon-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-block: 1rem;
+}
+
+.balloon-policy {
+  max-width: 75ch;
+}
+
+.balloon-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  margin-block: 0.75rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 0.65rem;
+  text-align: start;
+  border-bottom: 1px solid currentcolor;
+  vertical-align: top;
+}
+
+td:not(:first-child) {
+  text-align: end;
+}
+
+[type='number'] {
+  width: clamp(5rem, 20vw, 12rem);
+  min-width: 5rem;
+  max-width: 100%;
+  text-align: end;
+  font: inherit;
+}
+
+.balloon-operation,
+.balloon-review {
+  margin-block: 1rem;
+  padding-block: 0.5rem;
+}
+
+summary {
+  cursor: pointer;
+  padding-block: 0.5rem;
+}
+
+.balloon-error {
+  display: block;
+  max-width: 25ch;
+}
+
+button + button {
+  margin-inline-start: 0.5rem;
+}
+
+@media (width <= 640px) {
+  .balloon-fields {
+    grid-template-columns: 1fr;
+  }
+
+  th,
+  td {
+    padding: 0.5rem;
+  }
+}

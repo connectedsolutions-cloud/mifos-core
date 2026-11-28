@@ -1,5 +1,6 @@
 /** Angular Imports */
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -51,6 +52,12 @@ export class MakeRepaymentComponent implements OnInit {
   command: string | null = null;
 
   classificationOptions: any[] = [];
+  balloonOptions: any[] = [];
+  balloonPaymentPreview: any;
+  balloonPreviewError = '';
+  balloonPreviewBusy = false;
+  private balloonPreviewSerial = 0;
+  private destroyRef = inject(DestroyRef);
 
   /**
    * @param {FormBuilder} formBuilder Form Builder.
@@ -78,6 +85,24 @@ export class MakeRepaymentComponent implements OnInit {
    */
   ngOnInit() {
     this.command = this.dataObject.type.code.split('.')[1];
+    if (this.command === 'repayment') {
+      this.loanService.getLoanBalloons(this.loanId).subscribe({
+        next: (data: any) => {
+          this.balloonOptions = data.operations.filter(
+            (o: any) => o.status === 'EXECUTED' && [
+                'principal',
+                'interest',
+                'fee',
+                'penalty'
+              ].some((k) => Number(o.outstanding[k]) > 0)
+          );
+        },
+        error: () => {
+          this.balloonOptions = [];
+        }
+      });
+    }
+
     this.maxDate = this.settingsService.businessDate;
 
     // Check if loan is in simulation mode and adjust maxDate accordingly
@@ -152,6 +177,7 @@ export class MakeRepaymentComponent implements OnInit {
       externalId: '',
       paymentTypeId: '',
       note: '',
+      balloonId: [null],
       skipInterestRefund: [false]
     });
 
@@ -181,6 +207,10 @@ export class MakeRepaymentComponent implements OnInit {
     this.classificationOptions = this.dataObject.classificationOptions;
     this.repaymentLoanForm.patchValue({
       transactionAmount: this.dataObject.amount
+    });
+    this.repaymentLoanForm.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.balloonPaymentPreview = undefined;
+      this.balloonPreviewSerial++;
     });
   }
 
@@ -227,7 +257,32 @@ export class MakeRepaymentComponent implements OnInit {
   }
 
   /** Submits the repayment form */
+  previewBalloonPayment(): void {
+    const value = this.repaymentLoanForm.getRawValue();
+    if (!value.balloonId || !value.transactionAmount || this.balloonPreviewBusy) return;
+    const serial = ++this.balloonPreviewSerial;
+    const date =
+      value.transactionDate instanceof Date
+        ? this.dateUtils.formatDate(value.transactionDate, 'yyyy-MM-dd')
+        : value.transactionDate;
+    this.balloonPreviewBusy = true;
+    this.balloonPreviewError = '';
+    this.loanService
+      .previewBalloonPayment(this.loanId, value.balloonId, { transactionDate: date, amount: value.transactionAmount })
+      .subscribe({
+        next: (result: any) => {
+          this.balloonPreviewBusy = false;
+          if (serial === this.balloonPreviewSerial) this.balloonPaymentPreview = result;
+        },
+        error: (error: any) => {
+          this.balloonPreviewBusy = false;
+          this.balloonPreviewError = error?.error?.defaultUserMessage || 'Refresh the balloon payment preview.';
+        }
+      });
+  }
+
   submit() {
+    if (this.repaymentLoanForm.value.balloonId && !this.balloonPaymentPreview) return;
     const repaymentLoanFormData = this.repaymentLoanForm.value;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -245,6 +300,8 @@ export class MakeRepaymentComponent implements OnInit {
       data.interestRefundCalculation = false;
     }
     delete data.skipInterestRefund;
+    if (!data.balloonId) delete data.balloonId;
+    else data.balloonQuoteHash = this.balloonPaymentPreview.quoteHash;
     this.loanService.submitLoanActionButton(this.loanId, data, this.command).subscribe(() => {
       // Flag loan view to cache-bust GET on return (see docs/autorefresh_frontend.md).
       this.loanViewRefreshService.setShouldRefresh();
