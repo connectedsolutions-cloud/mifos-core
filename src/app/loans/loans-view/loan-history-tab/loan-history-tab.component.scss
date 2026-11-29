@@ -1,0 +1,157 @@
+.loan-history {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+  padding: 8px 16px 24px;
+}
+
+.loan-history-list {
+  flex: 1;
+  min-width: 0;
+}
+
+.loan-history-empty {
+  margin: 24px 0;
+  color: rgb(0 0 0 / 60%);
+}
+
+.month-label {
+  margin: 18px 0 8px;
+  color: rgb(0 0 0 / 60%);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.predecessor-chain {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+
+.predecessor-link {
+  color: #1565c0;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.history-row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgb(0 0 0 / 8%);
+  cursor: pointer;
+}
+
+.history-row.is-repayment {
+  background: #e5f6ea;
+}
+
+.history-row.is-selected {
+  background: #e8f1fb;
+}
+
+.history-row.is-repayment.is-selected {
+  background: #cfe8d6;
+}
+
+.day {
+  width: 28px;
+  flex-shrink: 0;
+  color: rgb(0 0 0 / 70%);
+}
+
+.event-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.event-name {
+  color: #1565c0;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.amount {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.is-alert .event-name,
+.is-alert .amount {
+  color: #c62828;
+}
+
+.amount.is-reversed {
+  text-decoration: line-through;
+}
+
+.portions,
+.detail {
+  display: block;
+  margin-top: 4px;
+  color: rgb(0 0 0 / 60%);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.history-rail {
+  width: 260px;
+  flex-shrink: 0;
+  padding: 16px;
+  border: 1px solid rgb(0 0 0 / 12%);
+  border-radius: 8px;
+}
+
+.rail-heading,
+.rail-excluded-heading {
+  margin: 0 0 12px;
+  color: rgb(0 0 0 / 55%);
+  font-size: 13px;
+}
+
+.rail-label {
+  margin: 0;
+  color: rgb(0 0 0 / 55%);
+  font-size: 13px;
+}
+
+.rail-value {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+
+.rail-amount {
+  margin-bottom: 12px;
+}
+
+.rail-link {
+  display: inline-block;
+  margin: 4px 0 16px;
+  color: #1565c0;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.rail-excluded {
+  margin: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid rgb(0 0 0 / 12%);
+}
+
+.rail-excluded li {
+  margin: 6px 0;
+  list-style: none;
+}
+
+@media (width <= 900px) {
+  .loan-history {
+    flex-direction: column;
+  }
+
+  .history-rail {
+    width: 100%;
+  }
+}

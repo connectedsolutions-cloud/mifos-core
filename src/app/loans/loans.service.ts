@@ -347,6 +347,10 @@ export class LoansService {
     return this.http.post(`/loans/${loanId}`, data, { params: httpParams });
   }
 
+  getLoanFreezeHistory(loanId: string): Observable<any> {
+    return this.http.get(`/loans/${loanId}/freezehistory`);
+  }
+
   addInterestPauseToLoan(loanId: any, data?: any): Observable<any> {
     return this.http.post(`/loans/${loanId}/interest-pauses`, data);
   }

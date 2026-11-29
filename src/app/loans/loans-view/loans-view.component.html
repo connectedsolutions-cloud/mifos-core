@@ -233,6 +233,15 @@
       </a>
       <a
         mat-tab-link
+        [routerLink]="['./history']"
+        routerLinkActive
+        #history="routerLinkActive"
+        [active]="history.isActive"
+      >
+        {{ 'labels.inputs.History' | translate }}
+      </a>
+      <a
+        mat-tab-link
         [routerLink]="['./accountdetail']"
         routerLinkActive
         #accountdetail="routerLinkActive"

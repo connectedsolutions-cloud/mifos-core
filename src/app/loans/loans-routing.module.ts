@@ -52,6 +52,7 @@ import { GLIMLoanTemplateResolver } from './common-resolvers/glim-loan-template.
 import { GroupViewResolver } from 'app/groups/common-resolvers/group-view.resolver';
 import { LoanDelinquencyTagsResolver } from './common-resolvers/loan-delinquency-tags.resolver';
 import { LoanDelinquencyTagsTabComponent } from './loans-view/loan-delinquency-tags-tab/loan-delinquency-tags-tab.component';
+import { LoanHistoryTabComponent } from './loans-view/loan-history-tab/loan-history-tab.component';
 import { LoanReschedulesResolver } from './common-resolvers/loan-reschedules.resolver';
 import { RescheduleLoanTabComponent } from './loans-view/reschedule-loan-tab/reschedule-loan-tab.component';
 import { AdjustLoanChargeComponent } from './loans-view/loan-account-actions/adjust-loan-charge/adjust-loan-charge.component';
@@ -105,6 +106,15 @@ const routes: Routes = [
             resolve: {
               loanDetailsData: LoanDetailsResolver,
               loanDatatables: LoanDatatablesResolver
+            }
+          },
+          {
+            path: 'history',
+            component: LoanHistoryTabComponent,
+            data: {
+              title: 'Vista historial crédito',
+              breadcrumb: 'Vista historial crédito',
+              routeParamBreadcrumb: false
             }
           },
           {

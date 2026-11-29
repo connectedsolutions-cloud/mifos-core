@@ -1,0 +1,78 @@
+<div class="loan-history">
+  <div class="loan-history-list">
+    <p *ngIf="!months.length && !predecessors.length" class="loan-history-empty">
+      {{ 'labels.inputs.Loan history empty' | translate }}
+    </p>
+    <section *ngIf="predecessors.length" class="predecessor-chain">
+      <h3 class="month-label">{{ 'labels.inputs.Loan history predecessors' | translate }}</h3>
+      <a
+        *ngFor="let loan of predecessors"
+        class="predecessor-link"
+        [routerLink]="['/clients', loan.clientId, 'loans-accounts', loan.loanId, 'history']"
+      >
+        {{ loan.accountNo }}
+      </a>
+    </section>
+    <section *ngFor="let month of months">
+      <h3 class="month-label">{{ month.label }}</h3>
+      <div
+        *ngFor="let event of month.events"
+        class="history-row"
+        [class.is-selected]="selectedId === event.id"
+        [class.is-repayment]="event.repayment"
+        [class.is-alert]="event.alert || event.reversed"
+        (click)="select(event)"
+      >
+        <span class="day">{{ event.date[2] }}</span>
+        <span class="event-body">
+          <a *ngIf="event.link" class="event-name" [routerLink]="event.link" (click)="$event.stopPropagation()">
+            <ng-container *ngTemplateOutlet="eventLabel; context: { $implicit: event }"></ng-container>
+          </a>
+          <span *ngIf="!event.link" class="event-name">
+            <ng-container *ngTemplateOutlet="eventLabel; context: { $implicit: event }"></ng-container>
+          </span>
+          <span *ngIf="selectedId === event.id && event.portions" class="portions">
+            {{ 'labels.inputs.Principal' | translate }} {{ event.portions.principal | formatNumber }} ·
+            {{ 'labels.inputs.Interest' | translate }} {{ event.portions.interest | formatNumber }} ·
+            {{ 'labels.inputs.Fees' | translate }} {{ event.portions.fee | formatNumber }} ·
+            {{ 'labels.inputs.Penalties' | translate }} {{ event.portions.penalty | formatNumber }}
+          </span>
+          <span *ngIf="selectedId === event.id && event.detail" class="detail">{{ event.detail }}</span>
+        </span>
+        <span class="amount" [class.is-reversed]="event.reversed">
+          {{ event.amount != null ? (event.amount | formatNumber) : '' }}
+        </span>
+      </div>
+    </section>
+  </div>
+
+  <aside class="history-rail">
+    <p class="rail-heading">{{ 'labels.inputs.Loan history current schedule' | translate }}</p>
+    <ng-container *ngIf="rail.nextDue">
+      <p class="rail-label">{{ 'labels.inputs.Loan history next installment' | translate }}</p>
+      <p class="rail-value">{{ rail.nextDue | dateFormat }}</p>
+      <p class="rail-value rail-amount">{{ rail.nextAmount | formatNumber }}</p>
+    </ng-container>
+    <ng-container *ngIf="rail.balloonAmount != null">
+      <p class="rail-label">{{ 'labels.inputs.Loan history outstanding balloon' | translate }}</p>
+      <p class="rail-value">{{ rail.balloonAmount | formatNumber }}</p>
+    </ng-container>
+    <a class="rail-link" [routerLink]="['../repayment-schedule']">{{
+      'labels.inputs.Loan history open schedule' | translate
+    }}</a>
+    <p class="rail-excluded-heading">{{ 'labels.inputs.Loan history outside' | translate }}</p>
+    <ul class="rail-excluded">
+      <li>{{ 'labels.inputs.Loan history excluded accruals' | translate }}</li>
+      <li>{{ 'labels.inputs.Loan history excluded drafts' | translate }}</li>
+      <li>{{ 'labels.inputs.Loan history excluded journals' | translate }}</li>
+    </ul>
+  </aside>
+</div>
+
+<ng-template #eventLabel let-event>
+  <ng-container *ngIf="event.catalogLabel; else namedEvent">{{
+    event.catalogLabel | translateKey: 'catalogs'
+  }}</ng-container>
+  <ng-template #namedEvent>{{ event.labelKey | translate: event.labelParams }}</ng-template>
+  <ng-container *ngIf="event.reversed"> ({{ 'labels.inputs.Loan history reversed' | translate }})</ng-container>
+</ng-template>
