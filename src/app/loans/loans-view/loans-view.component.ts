@@ -1,6 +1,6 @@
 /** Angular Imports */
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { ActivatedRoute, NavigationExtras, Router, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ActivatedRoute, NavigationExtras, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { FormsModule } from '@angular/forms';
 import { Dates } from 'app/core/utils/dates';
@@ -32,7 +32,6 @@ import { MatIconButton } from '@angular/material/button';
 import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
 import { MatIcon } from '@angular/material/icon';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { MatTabNav, MatTabLink, MatTabNavPanel } from '@angular/material/tabs';
 import { StatusLookupPipe } from '../../pipes/status-lookup.pipe';
 import { AccountStatusMarkComponent } from '../../shared/account-status-progress/account-status-mark.component';
 import { DateFormatPipe } from '../../pipes/date-format.pipe';
@@ -40,8 +39,7 @@ import { FormatNumberPipe } from '../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanProducts } from 'app/products/loan-products/loan-products';
 import { CREDESAL_LOAN_STAFF_ASSIGNMENT_DATATABLE } from './credesal-loan-staff-assignment';
-import { RefinancingComponent } from './refinancing/refinancing.component';
-import { LoanBalloonsComponent } from './balloons/loan-balloons.component';
+import { LoanNavigationComponent } from './navigation/loan-navigation.component';
 
 @Component({
   selector: 'mifosx-loans-view',
@@ -49,8 +47,7 @@ import { LoanBalloonsComponent } from './balloons/loan-balloons.component';
   styleUrls: ['./loans-view.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
-    RefinancingComponent,
-    LoanBalloonsComponent,
+    LoanNavigationComponent,
     FormsModule,
     MatCardHeader,
     SvgIconComponent,
@@ -64,11 +61,6 @@ import { LoanBalloonsComponent } from './balloons/loan-balloons.component';
     FaIconComponent,
     MatMenu,
     MatMenuItem,
-    MatTabNav,
-    MatTabLink,
-    RouterLinkActive,
-    MatTabNavPanel,
-    RouterOutlet,
     CurrencyPipe,
     StatusLookupPipe,
     AccountStatusMarkComponent,

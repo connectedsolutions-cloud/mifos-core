@@ -1,0 +1,40 @@
+<nav class="loan-primary-navigation" [attr.aria-label]="'loanNavigation.primaryNavigation' | translate">
+  <a
+    *ngFor="let group of groups"
+    [routerLink]="groupPath(group).split('/')"
+    [class.is-active]="activeGroup?.id === group.id"
+    [attr.aria-current]="activeGroup?.id === group.id ? 'page' : null"
+  >
+    {{ group.label | translate }}
+  </a>
+</nav>
+<div class="loan-section-layout" [class.has-sections]="activeGroup && activeGroup.sections.length > 1">
+  <nav
+    *ngIf="activeGroup && activeGroup.sections.length > 1"
+    class="loan-secondary-navigation"
+    [attr.aria-label]="'loanNavigation.sectionNavigation' | translate"
+  >
+    <a
+      *ngFor="let section of activeGroup.sections"
+      [routerLink]="section.path.split('/')"
+      [class.is-active]="isActive(section.path)"
+      [attr.aria-current]="isActive(section.path) ? 'page' : null"
+    >
+      {{ section.label | translate }}
+    </a>
+  </nav>
+  <div class="loan-section-content">
+    <mifosx-loan-balloons
+      *ngIf="isActive('balloons')"
+      [loanId]="loanId"
+      [revision]="loan"
+      (applied)="applied.emit()"
+    ></mifosx-loan-balloons>
+    <mifosx-refinancing
+      *ngIf="isActive('refinancing') && loan?.isTopup"
+      [loanId]="loanId"
+      [revision]="loan"
+    ></mifosx-refinancing>
+    <router-outlet></router-outlet>
+  </div>
+</div>

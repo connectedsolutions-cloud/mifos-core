@@ -54,6 +54,7 @@ import {
   ]
 })
 export class GeneralTabComponent implements OnInit {
+  readonly view = this.route.snapshot.data['loanNavigationView'] || 'all';
   /** Currency Code */
   currencyCode: string;
   loanDetails: any;
@@ -134,7 +135,9 @@ export class GeneralTabComponent implements OnInit {
     } else {
       this.setloanNonDetailsTableData();
     }
-    this.loadStaffAssignment();
+    if (this.view !== 'summary') {
+      this.loadStaffAssignment();
+    }
   }
 
   loadStaffAssignment() {

@@ -4743,5 +4743,32 @@
     "reviewReversal": "Review reversal",
     "reversalExplanation": "This restores the original overdue components and maturity, recalculates delinquency and reverses the original CxC posting. It creates no cash repayment.",
     "confirmReversal": "Confirm reversal"
+  },
+  "loanNavigation": {
+    "summary": "Summary",
+    "history": "History",
+    "schedule": "Schedule",
+    "charges": "Charges and income",
+    "file": "File",
+    "management": "Management",
+    "identity": "Identity, purpose and staff",
+    "conditions": "Terms and dates",
+    "moraTerms": "Mora terms",
+    "sourceHistory": "Arissto source history",
+    "chronology": "Timeline",
+    "delinquency": "Delinquency",
+    "currentSchedule": "Current schedule",
+    "collectionInstructions": "Collection instructions",
+    "primaryNavigation": "Loan navigation",
+    "sectionNavigation": "Loan subsections",
+    "accessDenied": "You do not have access to this information",
+    "accessDeniedDescription": "Your permissions do not allow you to view this subsection. Other authorized sections remain available.",
+    "paymentTerms": "Repayment terms",
+    "interestTerms": "Interest",
+    "graceTerms": "Grace and delinquency settings",
+    "dates": "Dates and term",
+    "accounting": "Accounting and income settings",
+    "refinancing": "Refinancing evidence",
+    "recalculation": "Recalculation and variable installments"
   }
 }

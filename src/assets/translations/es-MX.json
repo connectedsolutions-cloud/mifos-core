@@ -4617,5 +4617,32 @@
     "reviewReversal": "Revisar reversión",
     "reversalExplanation": "Se restauran los componentes vencidos y el vencimiento originales, se recalcula la mora y se revierte el asiento original de CxC. No se registra un pago en efectivo.",
     "confirmReversal": "Confirmar reversión"
+  },
+  "loanNavigation": {
+    "summary": "Resumen",
+    "history": "Historial",
+    "schedule": "Calendario",
+    "charges": "Cargos e ingresos",
+    "file": "Expediente",
+    "management": "Gestión",
+    "identity": "Identidad, propósito y responsables",
+    "conditions": "Condiciones y fechas",
+    "moraTerms": "Condiciones de mora",
+    "sourceHistory": "Origen Arissto",
+    "chronology": "Cronología",
+    "delinquency": "Morosidad",
+    "currentSchedule": "Plan vigente",
+    "collectionInstructions": "Instrucciones de cobro",
+    "primaryNavigation": "Navegación del crédito",
+    "sectionNavigation": "Subsecciones del crédito",
+    "accessDenied": "No tienes acceso a esta información",
+    "accessDeniedDescription": "Tus permisos no permiten consultar esta subsección. Las demás secciones autorizadas siguen disponibles.",
+    "paymentTerms": "Condiciones de pago",
+    "interestTerms": "Interés",
+    "graceTerms": "Gracia y configuración de morosidad",
+    "dates": "Fechas y plazo",
+    "accounting": "Contabilidad e ingresos",
+    "refinancing": "Evidencia de refinanciamiento",
+    "recalculation": "Recálculo y cuotas variables"
   }
 }

@@ -1,3 +1,8 @@
+import {
+  deniedLoanSection,
+  LoanSectionAccessComponent,
+  LoanOperationRouteComponent
+} from './loans-view/navigation/loan-section-access.component';
 /** Angular Imports */
 import { NgModule } from '@angular/core';
 import { refreshLoanAfterMutation } from './loans-route-refresh';
@@ -102,11 +107,36 @@ const routes: Routes = [
           {
             path: 'general',
             component: GeneralTabComponent,
-            data: { title: 'General', breadcrumb: 'General', routeParamBreadcrumb: false },
+            data: {
+              title: 'General',
+              breadcrumb: 'General',
+              routeParamBreadcrumb: false,
+              loanNavigationView: 'summary'
+            },
             resolve: {
               loanDetailsData: LoanDetailsResolver,
               loanDatatables: LoanDatatablesResolver
             }
+          },
+          {
+            path: 'identity',
+            component: GeneralTabComponent,
+            data: {
+              title: 'Account Detail',
+              breadcrumb: 'Account Detail',
+              routeParamBreadcrumb: false,
+              loanNavigationView: 'details'
+            }
+          },
+          {
+            path: 'balloons',
+            component: LoanOperationRouteComponent,
+            data: { title: 'Pago global CxC', breadcrumb: 'Pago global CxC', routeParamBreadcrumb: false }
+          },
+          {
+            path: 'refinancing',
+            component: LoanOperationRouteComponent,
+            data: { title: 'Refinancing operation', breadcrumb: 'Refinancing operation', routeParamBreadcrumb: false }
           },
           {
             path: 'history',
@@ -242,6 +272,17 @@ const routes: Routes = [
           },
           {
             path: 'notes',
+            component: LoanSectionAccessComponent,
+            canMatch: [deniedLoanSection],
+            data: {
+              sectionPermission: 'READ_LOANNOTE',
+              title: 'Notes',
+              breadcrumb: 'Notes',
+              routeParamBreadcrumb: false
+            }
+          },
+          {
+            path: 'notes',
             component: NotesTabComponent,
             data: { title: 'Notes', breadcrumb: 'Notes', routeParamBreadcrumb: false },
             resolve: {
@@ -265,6 +306,12 @@ const routes: Routes = [
           {
             path: 'datatables',
             children: [
+              {
+                path: ':datatableName',
+                component: LoanSectionAccessComponent,
+                canMatch: [deniedLoanSection],
+                data: { title: 'Data Table View', routeParamBreadcrumb: 'datatableName' }
+              },
               {
                 path: ':datatableName',
                 component: DatatableTabComponent,

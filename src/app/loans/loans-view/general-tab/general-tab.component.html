@@ -1,5 +1,5 @@
 <div class="tab-container mat-typography">
-  <section class="loan-staff-assignment">
+  <section class="loan-staff-assignment" *ngIf="view !== 'summary'">
     <h3>{{ 'labels.heading.Loan Staff Assignments' | translate }}</h3>
     <div class="layout-row-wrap responsive-column gap-16px">
       <mat-form-field *ngFor="let role of staffAssignmentRoles" class="staff-assignment-field">
@@ -19,7 +19,7 @@
     <mat-error *ngIf="staffAssignmentError">{{ staffAssignmentError | translate }}</mat-error>
   </section>
 
-  <ng-container *ngIf="loanDetails.summary">
+  <ng-container *ngIf="loanDetails.summary && view !== 'details'">
     <h3>{{ 'labels.heading.Performance History' | translate }}</h3>
     <div class="layout-row gap-32px performance-history-container">
       <table>
@@ -43,7 +43,7 @@
     </div>
   </ng-container>
 
-  <div *ngIf="loanDetails.summary">
+  <div *ngIf="loanDetails.summary && view !== 'details'">
     <h3>{{ 'labels.heading.Loan Summary' | translate }}</h3>
     <p class="loan-summary-explanation">{{ 'tooltips.Loan summary includes scheduled future interest' | translate }}</p>
     <table mat-table [dataSource]="dataSource">
@@ -106,165 +106,169 @@
     </table>
   </div>
 
-  <div *ngIf="loanDetails.summary">
-    <h3>{{ 'labels.heading.Loan Details' | translate }}</h3>
-    <table mat-table [dataSource]="detailsDataSource">
-      <ng-container matColumnDef="Key">
-        <td mat-cell *matCellDef="let ele">{{ 'labels.inputs.' + ele.key | translate }}</td>
-      </ng-container>
+  <ng-container *ngIf="view !== 'summary' || !loanDetails.summary">
+    <div *ngIf="loanDetails.summary">
+      <h3>{{ 'labels.heading.Loan Details' | translate }}</h3>
+      <table mat-table [dataSource]="detailsDataSource">
+        <ng-container matColumnDef="Key">
+          <td mat-cell *matCellDef="let ele">{{ 'labels.inputs.' + ele.key | translate }}</td>
+        </ng-container>
 
-      <ng-container matColumnDef="Value">
-        <td mat-cell *matCellDef="let ele">
-          <ng-container *ngIf="ele.key === 'Expected Disbursement Date'">
-            {{ loanDetails.timeline.expectedDisbursementDate | dateFormat }}
-          </ng-container>
-          <ng-container *ngIf="ele.key === 'Disbursement Date'">
-            <span *ngIf="loanDetails.timeline.actualDisbursementDate">
-              {{ loanDetails.timeline.actualDisbursementDate | dateFormat }}
+        <ng-container matColumnDef="Value">
+          <td mat-cell *matCellDef="let ele">
+            <ng-container *ngIf="ele.key === 'Expected Disbursement Date'">
+              {{ loanDetails.timeline.expectedDisbursementDate | dateFormat }}
+            </ng-container>
+            <ng-container *ngIf="ele.key === 'Disbursement Date'">
+              <span *ngIf="loanDetails.timeline.actualDisbursementDate">
+                {{ loanDetails.timeline.actualDisbursementDate | dateFormat }}
+              </span>
+              <span *ngIf="!loanDetails.timeline.actualDisbursementDate">
+                {{ 'labels.inputs.Not Available' | translate }}
+              </span>
+            </ng-container>
+
+            <ng-container *ngIf="ele.key === 'Loan Purpose'">
+              <span *ngIf="loanDetails.loanPurposeName"> {{ loanDetails.loanPurposeName }} </span>
+              <span *ngIf="!loanDetails.loanPurposeName"> {{ 'labels.inputs.Not Available' | translate }} </span>
+            </ng-container>
+
+            <ng-container *ngIf="ele.key === 'Loan Officer'">
+              <span *ngIf="!loanDetails.loanOfficerName"> {{ 'labels.inputs.Unassigned' | translate }} </span>
+              <span *ngIf="loanDetails.loanOfficerName">
+                {{ loanDetails.loanOfficerName }} &nbsp;
+                <span *ngIf="loanDetails.loanOfficerName"> </span>
+              </span>
+            </ng-container>
+
+            <ng-container *ngIf="ele.key === 'Currency'">
+              <span> {{ loanDetails.currency.name }} {{ loanDetails.currency.code }} </span>
+            </ng-container>
+
+            <ng-container *ngIf="ele.key === 'External Id'">
+              <span *ngIf="loanDetails.externalId">
+                <mifosx-external-identifier
+                  externalId="{{ loanDetails.externalId }}"
+                  completed="true"
+                ></mifosx-external-identifier>
+              </span>
+              <span *ngIf="!loanDetails.externalId"> {{ 'labels.inputs.Not Available' | translate }} </span>
+            </ng-container>
+
+            <ng-container *ngIf="ele.key === 'Write-off Reason'">
+              <span *ngIf="ele.value">{{ ele.value }}</span>
+              <span *ngIf="!ele.value">{{ 'labels.inputs.Not Available' | translate }}</span>
+            </ng-container>
+
+            <ng-container
+              *ngIf="ele.key === 'Proposed Amount' || ele.key === 'Approved Amount' || ele.key === 'Disburse Amount'"
+            >
+              {{ ele.value }}
+            </ng-container>
+          </td>
+        </ng-container>
+
+        <tr mat-row *matRowDef="let row; columns: loanDetailsColumns"></tr>
+      </table>
+    </div>
+
+    <div *ngIf="!loanDetails.summary">
+      <h3>{{ 'labels.heading.Loan Details' | translate }}</h3>
+      <table mat-table [dataSource]="detailsDataSource">
+        <ng-container matColumnDef="Key">
+          <td mat-cell *matCellDef="let ele">{{ 'labels.inputs.' + ele.key | translate }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="Value">
+          <td mat-cell *matCellDef="let ele">
+            <ng-container *ngIf="ele.key === 'Expected Disbursement Date'">
+              {{ loanDetails.timeline.expectedDisbursementDate | dateFormat }}
+            </ng-container>
+            <ng-container *ngIf="ele.key === 'Disbursement Date'">
+              <span *ngIf="loanDetails.timeline.actualDisbursementDate">
+                {{ loanDetails.timeline.actualDisbursementDate | dateFormat }}
+              </span>
+              <span *ngIf="!loanDetails.timeline.actualDisbursementDate">
+                {{ 'labels.inputs.Not Available' | translate }}
+              </span>
+            </ng-container>
+
+            <ng-container *ngIf="ele.key === 'Loan Officer'">
+              <span *ngIf="!loanDetails.loanOfficerName"> {{ 'labels.inputs.Unassigned' | translate }} </span>
+              <span *ngIf="loanDetails.loanOfficerName">
+                {{ loanDetails.loanOfficerName }} &nbsp;
+                <span *ngIf="loanDetails.loanOfficerName"> </span>
+              </span>
+            </ng-container>
+
+            <ng-container *ngIf="ele.key === 'Currency'">
+              <span> {{ loanDetails.currency.name }} {{ loanDetails.currency.code }} </span>
+            </ng-container>
+
+            <ng-container *ngIf="ele.key === 'External Id'">
+              <span *ngIf="loanDetails.externalId">
+                <mifosx-external-identifier
+                  externalId="{{ loanDetails.externalId }}"
+                  completed="true"
+                ></mifosx-external-identifier>
+              </span>
+              <span *ngIf="!loanDetails.externalId"> {{ 'labels.inputs.Not Available' | translate }} </span>
+            </ng-container>
+          </td>
+        </ng-container>
+
+        <tr mat-row *matRowDef="let row; columns: loanDetailsColumns"></tr>
+      </table>
+    </div>
+
+    <div *ngIf="!loanDetails.summary">
+      <h3>{{ 'labels.heading.Loan Purpose' | translate }}</h3>
+      <div class="container">
+        <div class="layout-row-wrap responsive-column">
+          <div class="flex-contents">
+            <span class="flex-50">{{ 'labels.inputs.Loan Purpose' | translate }}:</span>
+            <span class="flex-50" *ngIf="loanDetails.loanPurposeName">
+              {{ loanDetails.loanPurposeName }}
             </span>
-            <span *ngIf="!loanDetails.timeline.actualDisbursementDate">
-              {{ 'labels.inputs.Not Available' | translate }}
+            <span class="flex-50" *ngIf="!loanDetails.loanPurposeName">
+              {{ 'labels.inputs.Not Provided' | translate }}
             </span>
-          </ng-container>
+          </div>
 
-          <ng-container *ngIf="ele.key === 'Loan Purpose'">
-            <span *ngIf="loanDetails.loanPurposeName"> {{ loanDetails.loanPurposeName }} </span>
-            <span *ngIf="!loanDetails.loanPurposeName"> {{ 'labels.inputs.Not Available' | translate }} </span>
-          </ng-container>
+          <div class="flex-contents">
+            <span class="flex-50">{{ 'labels.inputs.Proposed Amount' | translate }}:</span>
+            <span class="flex-50">{{
+              loanDetails.proposedPrincipal | currency: currencyCode : 'symbol-narrow' : '1.2-2'
+            }}</span>
+          </div>
 
-          <ng-container *ngIf="ele.key === 'Loan Officer'">
-            <span *ngIf="!loanDetails.loanOfficerName"> {{ 'labels.inputs.Unassigned' | translate }} </span>
-            <span *ngIf="loanDetails.loanOfficerName">
-              {{ loanDetails.loanOfficerName }} &nbsp;
-              <span *ngIf="loanDetails.loanOfficerName"> </span>
-            </span>
-          </ng-container>
+          <div class="flex-contents" *ngIf="showApprovedAmountBasedOnStatus()">
+            <span class="flex-50">{{ 'labels.inputs.Approved Amount' | translate }}:</span>
+            <span class="flex-50">{{
+              loanDetails.approvedPrincipal | currency: currencyCode : 'symbol-narrow' : '1.2-2'
+            }}</span>
+          </div>
 
-          <ng-container *ngIf="ele.key === 'Currency'">
-            <span> {{ loanDetails.currency.name }} {{ loanDetails.currency.code }} </span>
-          </ng-container>
+          <div class="flex-contents" *ngIf="showDisbursedAmountBasedOnStatus()">
+            <span class="flex-50">{{ 'labels.inputs.Disburse Amount' | translate }}:</span>
+            <span class="flex-50">{{
+              loanDetails.principal | currency: currencyCode : 'symbol-narrow' : '1.2-2'
+            }}</span>
+          </div>
 
-          <ng-container *ngIf="ele.key === 'External Id'">
-            <span *ngIf="loanDetails.externalId">
-              <mifosx-external-identifier
-                externalId="{{ loanDetails.externalId }}"
-                completed="true"
-              ></mifosx-external-identifier>
-            </span>
-            <span *ngIf="!loanDetails.externalId"> {{ 'labels.inputs.Not Available' | translate }} </span>
-          </ng-container>
+          <div class="flex-contents" *ngIf="loanDetails.balloonRepaymentAmount > 0">
+            <span class="flex-50">{{ 'labels.inputs.Balloon Repayment Amount' | translate }}:</span>
+            <span class="flex-50">{{
+              loanDetails.balloonRepaymentAmount | currency: currencyCode : 'symbol-narrow' : '1.2-2'
+            }}</span>
+          </div>
 
-          <ng-container *ngIf="ele.key === 'Write-off Reason'">
-            <span *ngIf="ele.value">{{ ele.value }}</span>
-            <span *ngIf="!ele.value">{{ 'labels.inputs.Not Available' | translate }}</span>
-          </ng-container>
-
-          <ng-container
-            *ngIf="ele.key === 'Proposed Amount' || ele.key === 'Approved Amount' || ele.key === 'Disburse Amount'"
-          >
-            {{ ele.value }}
-          </ng-container>
-        </td>
-      </ng-container>
-
-      <tr mat-row *matRowDef="let row; columns: loanDetailsColumns"></tr>
-    </table>
-  </div>
-
-  <div *ngIf="!loanDetails.summary">
-    <h3>{{ 'labels.heading.Loan Details' | translate }}</h3>
-    <table mat-table [dataSource]="detailsDataSource">
-      <ng-container matColumnDef="Key">
-        <td mat-cell *matCellDef="let ele">{{ 'labels.inputs.' + ele.key | translate }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="Value">
-        <td mat-cell *matCellDef="let ele">
-          <ng-container *ngIf="ele.key === 'Expected Disbursement Date'">
-            {{ loanDetails.timeline.expectedDisbursementDate | dateFormat }}
-          </ng-container>
-          <ng-container *ngIf="ele.key === 'Disbursement Date'">
-            <span *ngIf="loanDetails.timeline.actualDisbursementDate">
-              {{ loanDetails.timeline.actualDisbursementDate | dateFormat }}
-            </span>
-            <span *ngIf="!loanDetails.timeline.actualDisbursementDate">
-              {{ 'labels.inputs.Not Available' | translate }}
-            </span>
-          </ng-container>
-
-          <ng-container *ngIf="ele.key === 'Loan Officer'">
-            <span *ngIf="!loanDetails.loanOfficerName"> {{ 'labels.inputs.Unassigned' | translate }} </span>
-            <span *ngIf="loanDetails.loanOfficerName">
-              {{ loanDetails.loanOfficerName }} &nbsp;
-              <span *ngIf="loanDetails.loanOfficerName"> </span>
-            </span>
-          </ng-container>
-
-          <ng-container *ngIf="ele.key === 'Currency'">
-            <span> {{ loanDetails.currency.name }} {{ loanDetails.currency.code }} </span>
-          </ng-container>
-
-          <ng-container *ngIf="ele.key === 'External Id'">
-            <span *ngIf="loanDetails.externalId">
-              <mifosx-external-identifier
-                externalId="{{ loanDetails.externalId }}"
-                completed="true"
-              ></mifosx-external-identifier>
-            </span>
-            <span *ngIf="!loanDetails.externalId"> {{ 'labels.inputs.Not Available' | translate }} </span>
-          </ng-container>
-        </td>
-      </ng-container>
-
-      <tr mat-row *matRowDef="let row; columns: loanDetailsColumns"></tr>
-    </table>
-  </div>
-
-  <div *ngIf="!loanDetails.summary">
-    <h3>{{ 'labels.heading.Loan Purpose' | translate }}</h3>
-    <div class="container">
-      <div class="layout-row-wrap responsive-column">
-        <div class="flex-contents">
-          <span class="flex-50">{{ 'labels.inputs.Loan Purpose' | translate }}:</span>
-          <span class="flex-50" *ngIf="loanDetails.loanPurposeName">
-            {{ loanDetails.loanPurposeName }}
-          </span>
-          <span class="flex-50" *ngIf="!loanDetails.loanPurposeName">
-            {{ 'labels.inputs.Not Provided' | translate }}
-          </span>
-        </div>
-
-        <div class="flex-contents">
-          <span class="flex-50">{{ 'labels.inputs.Proposed Amount' | translate }}:</span>
-          <span class="flex-50">{{
-            loanDetails.proposedPrincipal | currency: currencyCode : 'symbol-narrow' : '1.2-2'
-          }}</span>
-        </div>
-
-        <div class="flex-contents" *ngIf="showApprovedAmountBasedOnStatus()">
-          <span class="flex-50">{{ 'labels.inputs.Approved Amount' | translate }}:</span>
-          <span class="flex-50">{{
-            loanDetails.approvedPrincipal | currency: currencyCode : 'symbol-narrow' : '1.2-2'
-          }}</span>
-        </div>
-
-        <div class="flex-contents" *ngIf="showDisbursedAmountBasedOnStatus()">
-          <span class="flex-50">{{ 'labels.inputs.Disburse Amount' | translate }}:</span>
-          <span class="flex-50">{{ loanDetails.principal | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}</span>
-        </div>
-
-        <div class="flex-contents" *ngIf="loanDetails.balloonRepaymentAmount > 0">
-          <span class="flex-50">{{ 'labels.inputs.Balloon Repayment Amount' | translate }}:</span>
-          <span class="flex-50">{{
-            loanDetails.balloonRepaymentAmount | currency: currencyCode : 'symbol-narrow' : '1.2-2'
-          }}</span>
-        </div>
-
-        <div class="flex-contents">
-          <span class="flex-50">{{ 'labels.inputs.Arrears By' | translate }}:</span>
-          <span class="flex-50">{{ 'labels.inputs.Not Provided' | translate }}</span>
+          <div class="flex-contents">
+            <span class="flex-50">{{ 'labels.inputs.Arrears By' | translate }}:</span>
+            <span class="flex-50">{{ 'labels.inputs.Not Provided' | translate }}</span>
+          </div>
         </div>
       </div>
     </div>
-  </div>
+  </ng-container>
 </div>
