@@ -153,6 +153,8 @@ export class LoansAccountTermsStepComponent implements OnInit, OnChanges {
   pristine = true;
 
   loanId: any = null;
+  /** Product or loan whose refinancing choice has already been loaded. */
+  private refinancingInitializedFor: string | null = null;
   loanScheduleType: OptionData | null = null;
   loanProduct: LoanProduct | null = null;
   interestRateFrequencyTypeData: any[] = [];
@@ -232,19 +234,7 @@ export class LoansAccountTermsStepComponent implements OnInit, OnChanges {
           this.loansAccountTermsData.interestRecognitionOnDisbursementDate || false,
         disbursalMethodPaymentTypeId: this.loansAccountTermsData.disbursalMethodPaymentTypeId || ''
       });
-      const predecessorIds =
-        this.loansAccountTermsData.loanIdsToClose ||
-        this.loansAccountTermsData.refinancingSettlements?.map((settlement: any) => settlement.loanId) ||
-        (this.loansAccountTermsData.closureLoanId ? [this.loansAccountTermsData.closureLoanId] : []);
-      const refinancingMode =
-        predecessorIds.length > 1 ? 'CONSOLIDATION' : this.loansAccountTermsData.isTopup ? 'SINGLE_REFINANCE' : 'NONE';
-      this.loansAccountTermsForm.patchValue({
-        refinancingMode,
-        isTopup: refinancingMode !== 'NONE',
-        loanIdToClose: predecessorIds.length === 1 ? predecessorIds[0] : '',
-        loanIdsToClose: predecessorIds
-      });
-      this.configureRefinancingMode(refinancingMode);
+      this.applyRefinancingModeFromSource();
 
       this.setDefaultDisbursalMethodIfEmpty();
       this.setAdvancedPaymentStrategyControls();
@@ -388,6 +378,9 @@ export class LoansAccountTermsStepComponent implements OnInit, OnChanges {
       });
     }
     this.createloansAccountTermsForm();
+    if (this.loansAccountTermsData) {
+      this.applyRefinancingModeFromSource();
+    }
     this.setAdvancedPaymentStrategyControls();
     // this.setCustomValidators();
     this.setLoanTermListener();
@@ -565,6 +558,66 @@ export class LoansAccountTermsStepComponent implements OnInit, OnChanges {
     this.loansAccountTermsForm.get('refinancingMode').valueChanges.subscribe((mode: string) => {
       this.configureRefinancingMode(mode);
     });
+  }
+
+  /**
+   * A new loan on a product that can refinance still starts as a standard loan.
+   * The product template copies that capability into isTopup, so isTopup alone
+   * must not select a refinancing operation. Later input changes, including form
+   * validity, must not replace a choice the user already made.
+   */
+  private applyRefinancingModeFromSource(): void {
+    const sourceKey = this.refinancingSourceKey();
+    const modeControl = this.loansAccountTermsForm.get('refinancingMode');
+    const sourceChanged = this.refinancingInitializedFor !== sourceKey;
+    if (!sourceChanged && modeControl.dirty) {
+      return;
+    }
+
+    const predecessorIds = this.predecessorLoanIds(this.loansAccountTermsData);
+    const refinancingMode = this.resolveRefinancingMode(predecessorIds);
+    this.loansAccountTermsForm.patchValue(
+      {
+        refinancingMode,
+        isTopup: refinancingMode !== 'NONE',
+        loanIdToClose: predecessorIds.length === 1 ? predecessorIds[0] : '',
+        loanIdsToClose: predecessorIds
+      },
+      { emitEvent: false }
+    );
+    this.configureRefinancingMode(refinancingMode);
+    modeControl.markAsPristine();
+    this.refinancingInitializedFor = sourceKey;
+  }
+
+  private refinancingSourceKey(): string {
+    const data = this.loansAccountTermsData;
+    const productId = data?.loanProductId ?? data?.product?.id ?? data?.productId ?? '';
+    return `${this.loanId ?? 'new'}:${productId}`;
+  }
+
+  private predecessorLoanIds(data: any): any[] {
+    if (Array.isArray(data?.loanIdsToClose) && data.loanIdsToClose.length > 0) {
+      return data.loanIdsToClose;
+    }
+    const settlementIds = data?.refinancingSettlements?.map((settlement: any) => settlement.loanId) ?? [];
+    if (settlementIds.length > 0) {
+      return settlementIds;
+    }
+    return data?.closureLoanId ? [data.closureLoanId] : [];
+  }
+
+  private resolveRefinancingMode(predecessorIds: any[]): string {
+    if (predecessorIds.length > 1) {
+      return 'CONSOLIDATION';
+    }
+    if (predecessorIds.length === 1) {
+      return 'SINGLE_REFINANCE';
+    }
+    if (this.loanId != null && this.loansAccountTermsData?.isTopup) {
+      return 'SINGLE_REFINANCE';
+    }
+    return 'NONE';
   }
 
   private configureRefinancingMode(mode: string): void {

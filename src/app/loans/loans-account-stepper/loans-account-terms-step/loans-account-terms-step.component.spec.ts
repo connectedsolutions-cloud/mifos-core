@@ -57,4 +57,49 @@ describe('LoansAccountTermsStepComponent refinancing', () => {
     expect(payload.loanIdToClose).toBeUndefined();
     expect(payload.loanIdsToClose).toBeUndefined();
   });
+
+  it('starts a new loan as standard even when the product can refinance', () => {
+    component.loansAccountTermsData = { isTopup: true, loanProductId: 8 };
+
+    (component as any).applyRefinancingModeFromSource();
+
+    expect(component.loansAccountTermsForm.get('refinancingMode').value).toBe('NONE');
+    expect(component.loansAccountTermsForm.get('loanIdToClose').valid).toBe(true);
+    expect(component.loansAccountTerms.isTopup).toBe(false);
+  });
+
+  it('keeps a standard loan selected when the form is refreshed', () => {
+    component.loansAccountTermsData = { isTopup: true, loanProductId: 8 };
+    (component as any).applyRefinancingModeFromSource();
+
+    (component as any).applyRefinancingModeFromSource();
+
+    expect(component.loansAccountTermsForm.get('refinancingMode').value).toBe('NONE');
+    expect(component.loansAccountTerms.isTopup).toBe(false);
+  });
+
+  it('keeps a user-selected operation across later form refreshes', () => {
+    component.loansAccountTermsData = { isTopup: true, loanProductId: 8 };
+    (component as any).applyRefinancingModeFromSource();
+    component.loansAccountTermsForm.get('refinancingMode').setValue('CONSOLIDATION');
+    component.loansAccountTermsForm.get('refinancingMode').markAsDirty();
+
+    (component as any).applyRefinancingModeFromSource();
+
+    expect(component.loansAccountTermsForm.get('refinancingMode').value).toBe('CONSOLIDATION');
+  });
+
+  it('restores an existing refinance from the loans it closes', () => {
+    component.loanId = 44;
+    component.loansAccountTermsData = {
+      isTopup: true,
+      loanProductId: 8,
+      closureLoanId: 17
+    };
+
+    (component as any).applyRefinancingModeFromSource();
+
+    expect(component.loansAccountTermsForm.get('refinancingMode').value).toBe('SINGLE_REFINANCE');
+    expect(component.loansAccountTermsForm.get('loanIdToClose').value).toBe(17);
+  });
 });
