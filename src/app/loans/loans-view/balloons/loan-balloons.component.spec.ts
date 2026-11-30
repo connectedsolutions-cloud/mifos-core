@@ -77,6 +77,21 @@ describe('Loan balloon restructuring', () => {
     submit.flush({ id: 1, status: 'SUBMITTED' });
     http.expectOne('/loans/42/balloons').flush(data());
   });
+  it('uses all server-recognized opening and native interest in the component breakdown', () => {
+    component.load();
+    http.expectOne('/loans/42/balloons').flush({
+      ...data(),
+      availableOverdue: { principal: 273.86, interest: 140.68, fee: 0, penalty: 0 }
+    });
+    fill();
+    component.moveAll();
+    component.quote();
+    const request = http.expectOne('/loans/42/balloons/quote');
+    expect(request.request.body.components).toEqual({ principal: 273.86, interest: 140.68, fee: 0, penalty: 0 });
+    request.flush({ quoteHash: 'all-recognized', daysReduced: 89, remainingOverdue: 0 });
+    expect(component.preview.daysReduced).toBe(89);
+    expect(component.preview.remainingOverdue).toBe(0);
+  });
   it('invalidates a preview when amounts change, including while the old quote is in flight', () => {
     fill();
     component.quote();
