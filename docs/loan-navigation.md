@@ -143,12 +143,16 @@ balloon operation details, exercised Back/reload and checked primary-menu
 wrapping at a narrow viewport. The existing application shell still has its
 own minimum-width behavior; this change does not redesign that shell.
 
-The staged navigation-only snapshot passes the new navigation/authorization
-suites. Its existing history component suite cannot compile against the
-previous committed LoansService: that history component already references
-`getAccountStatusHistory`, whose implementation exists only among the
-pre-existing uncommitted service changes. The navigation commit deliberately
-does not absorb those separate edits. The local workspace build is therefore
-verification of the integrated checkout, not a claim of a clean-checkout build
-or a production deployment. Commit the existing service dependency separately
-and repeat the clean-checkout validation before release.
+The clean-checkout dependency is resolved by commit
+`33f3565769eb3ff62c7d961baeb7c3d2908d6a29`, which adds
+`LoansService.getAccountStatusHistory`. An independent check of a fresh Git
+archive at that commit, excluding all unrelated working-tree edits, passed
+Angular typechecking (`ngc --noEmit`), all 11 navigation/history tests in four
+suites, and the Angular development build. The build used Node 22 with an 8 GB
+heap and two build workers; a first restricted invocation terminated without a
+compiler diagnostic, and the normal local-access retry passed.
+
+The earlier failed isolated check remains in the project tracker as historical
+evidence. `MIFOS-LOAN-NAV-001-CLEAN-CHECKOUT` now has a passing attempt against
+the committed-source context; no local navigation verification remains pending.
+These checks do not assert a push, production deployment or release.
