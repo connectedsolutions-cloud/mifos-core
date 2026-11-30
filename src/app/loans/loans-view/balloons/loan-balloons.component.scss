@@ -1,93 +1,383 @@
-/* stylelint-disable unit-allowed-list -- Fractional grid tracks and character widths support this responsive form. */
-.balloon-section {
-  margin-block: 1rem;
-  padding-block: 0.75rem;
-  border-block: 1px solid currentcolor;
+.balloon-statement {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-.balloon-toolbar {
+.balloon-status,
+.balloon-note {
+  margin: 0;
+  color: #5c6b78;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.balloon-alert {
+  margin: 0;
+  color: #b3261e;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.balloon-notices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.balloon-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: #f8f1e3;
+  color: #8a5a12;
+}
+
+.balloon-notice-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.balloon-notice p {
+  margin: 0;
+  color: #1c2833;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.statement {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 4px 12px;
+}
+
+.statement-empty {
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.statement-header,
+.statement-create {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.statement-spacer {
+  flex: 1;
 }
 
 h3,
+h4,
+.statement-name,
+.statement-account,
+.statement-amount,
+.statement-label,
+.statement-value {
+  margin: 0;
+}
+
+h3 {
+  color: #1c2833;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
 h4 {
-  margin-block: 0.75rem;
+  color: #1c2833;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.statement-chip {
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: #e7f4ec;
+  color: #1b7a45;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 16px;
+  text-transform: uppercase;
+}
+
+.statement-chip.is-pending {
+  background: #f4f0e4;
+  color: #8a5a12;
+}
+
+.statement-name {
+  margin-top: 16px;
+  color: #5c6b78;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.statement-account {
+  margin-top: 4px;
+  color: #5c6b78;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.statement-amount {
+  margin-top: 4px;
+  color: #1c2833;
+  font-size: 40px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 48px;
+}
+
+.statement-details {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #e4ebf0;
+}
+
+.statement-pair {
+  display: flex;
+  gap: 32px;
+}
+
+.statement-pair > div {
+  display: flex;
+  flex: 0 0 calc(50% - 16px);
+  flex-direction: column;
+  gap: 4px;
+  max-width: calc(50% - 16px);
+  min-width: 0;
+}
+
+.statement-label {
+  color: #5c6b78;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 16px;
+  text-transform: uppercase;
+}
+
+.statement-group {
+  margin-top: 8px;
+}
+
+.statement-value {
+  color: #1c2833;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.statement-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.statement a {
+  color: #0d71ae;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.balloon-scrim {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgb(28 40 51 / 55%);
+}
+
+.balloon-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(720px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  background: #fff;
+  border-radius: 4px;
+}
+
+.balloon-dialog-narrow {
+  width: min(520px, 100%);
+}
+
+.balloon-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid #e4ebf0;
+}
+
+.balloon-dialog-header p {
+  margin: 4px 0 0;
+  color: #5c6b78;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.balloon-steps {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px 0;
+  color: #5c6b78;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.balloon-steps .is-current {
+  color: #096b9f;
+  font-weight: 500;
+}
+
+.balloon-step-rule {
+  width: 28px;
+  height: 1px;
+  background: #d5dee6;
+}
+
+.balloon-step {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 24px 20px;
+}
+
+.balloon-amount-head,
+.balloon-amount-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e4ebf0;
+}
+
+.balloon-amount-head {
+  color: #5c6b78;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 16px;
+  text-transform: uppercase;
+}
+
+.balloon-amount-name {
+  flex: 1;
+  color: #1c2833;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.balloon-amount-available,
+.balloon-amount-move,
+.balloon-amount-row input {
+  width: 140px;
+  flex-shrink: 0;
+}
+
+.balloon-amount-available {
+  color: #5c6b78;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  text-align: end;
+}
+
+.balloon-amount-head .balloon-amount-name,
+.balloon-amount-head .balloon-amount-available,
+.balloon-amount-head .balloon-amount-move {
+  color: #5c6b78;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 16px;
+  text-transform: uppercase;
+}
+
+.balloon-amount-row input {
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid #c5ced6;
+  border-radius: 4px;
+  color: #1c2833;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: end;
+}
+
+.balloon-move-all {
+  display: flex;
+  justify-content: flex-end;
 }
 
 .balloon-fields {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-  margin-block: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 8px;
 }
 
-.balloon-policy {
-  max-width: 75ch;
+.balloon-fields mat-form-field {
+  width: calc(50% - 8px);
 }
 
-.balloon-table-wrap {
-  max-width: 100%;
-  overflow-x: auto;
-  margin-block: 0.75rem;
-}
-
-table {
+.balloon-fields .balloon-field-wide {
   width: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
 }
 
-th,
-td {
-  padding: 0.65rem;
-  text-align: start;
-  border-bottom: 1px solid currentcolor;
-  vertical-align: top;
+.balloon-dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 12px;
+  padding-top: 16px;
+  border-top: 1px solid #e4ebf0;
 }
 
-td:not(:first-child) {
-  text-align: end;
-}
-
-[type='number'] {
-  width: clamp(5rem, 20vw, 12rem);
-  min-width: 5rem;
-  max-width: 100%;
-  text-align: end;
-  font: inherit;
-}
-
-.balloon-operation,
-.balloon-review {
-  margin-block: 1rem;
-  padding-block: 0.5rem;
-}
-
-summary {
-  cursor: pointer;
-  padding-block: 0.5rem;
-}
-
-.balloon-error {
-  display: block;
-  max-width: 25ch;
-}
-
-button + button {
-  margin-inline-start: 0.5rem;
+.balloon-dialog-actions {
+  display: flex;
+  gap: 8px;
 }
 
 @media (width <= 640px) {
-  .balloon-fields {
-    grid-template-columns: 1fr;
+  .statement-pair,
+  .balloon-dialog-footer {
+    flex-direction: column;
+    align-items: stretch;
   }
 
-  th,
-  td {
-    padding: 0.5rem;
+  .statement-pair > div {
+    flex-basis: auto;
+    max-width: none;
+  }
+
+  .balloon-fields mat-form-field,
+  .balloon-amount-row .balloon-amount-available,
+  .balloon-amount-row .balloon-amount-move,
+  .balloon-amount-row input {
+    width: 100%;
+  }
+
+  .balloon-fields .balloon-field-wide {
+    width: 100%;
   }
 }

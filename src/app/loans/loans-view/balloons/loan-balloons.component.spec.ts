@@ -2,7 +2,7 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LoanBalloonsComponent, BalloonData, BalloonOperation } from './loan-balloons.component';
 
 describe('Loan balloon restructuring', () => {
@@ -40,7 +40,6 @@ describe('Loan balloon restructuring', () => {
     fixture.componentRef.setInput('loanId', 42);
     fixture.detectChanges();
     http.expectOne('/loans/42/balloons').flush(data());
-    component.open = true;
     fixture.detectChanges();
   });
   afterEach(() => http.verify());
@@ -56,11 +55,13 @@ describe('Loan balloon restructuring', () => {
       penalty: 10
     });
   }
-  it('renders four amount inputs with loan/client identity and finance-owned mapping', () => {
+  it('keeps amount entry in the setup dialog and off the statement', () => {
+    expect(fixture.nativeElement.querySelector('form')).toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('input[type="number"]').length).toBe(0);
+    component.openSetup();
+    fixture.detectChanges();
     expect(fixture.nativeElement.querySelectorAll('input[type="number"]').length).toBe(4);
     expect(fixture.nativeElement.textContent).toContain('LN-42');
-    expect(fixture.nativeElement.textContent).toContain('Synthetic client');
-    expect(fixture.nativeElement.textContent).toContain('TEST-CXC');
     expect(fixture.nativeElement.querySelector('mat-select')).toBeNull();
   });
   it('requests an authoritative quote with exact component selection and no caller-supplied GL/client', () => {
@@ -110,10 +111,33 @@ describe('Loan balloon restructuring', () => {
     http.expectNone('/loans/42/balloons/quote');
     expect(component.preview).toBeUndefined();
   });
-  it('does not offer final validation to the preparer even when their role has both permissions', () => {
-    const operation = { id: 1, status: 'SUBMITTED', preparedBy: 10 } as BalloonOperation;
+  it('allows a permitted preparer to validate their own submitted proposal', () => {
+    const operation = {
+      id: 1,
+      loanId: 42,
+      status: 'SUBMITTED',
+      preparedBy: 10,
+      quoteHash: 'reviewed'
+    } as BalloonOperation;
+    expect(component.canValidate(operation)).toBe(true);
+    Object.defineProperty(crypto, 'randomUUID', {
+      configurable: true,
+      value: jest.fn().mockReturnValue('00000000-0000-4000-8000-000000000001')
+    });
+    component.validate(operation);
+    const request = http.expectOne('/loans/42/balloons/1?command=validate');
+    expect(request.request.body.quoteHash).toBe('reviewed');
+    expect(request.request.body.idempotencyKey).toBeTruthy();
+    request.flush({});
+    http.expectOne('/loans/42/balloons').flush(data());
+  });
+  it('requires validation permission and a submitted proposal regardless of preparer', () => {
+    const operation = { id: 1, loanId: 42, status: 'SUBMITTED', preparedBy: 10 } as BalloonOperation;
+    component.data = { ...data(), canValidate: false };
     expect(component.canValidate(operation)).toBe(false);
     component.validate(operation);
+    component.data = data();
+    expect(component.canValidate({ ...operation, status: 'EXECUTED' })).toBe(false);
     http.expectNone('/loans/42/balloons/1?command=validate');
     expect(component.canValidate({ ...operation, preparedBy: 11 })).toBe(true);
   });
@@ -142,6 +166,38 @@ describe('Loan balloon restructuring', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('form')).toBeNull();
     expect(fixture.nativeElement.textContent).toContain('Configure maximum extension');
+    expect(fixture.nativeElement.querySelector('.balloon-notice')).not.toBeNull();
+  });
+  it('translates the outstanding balloon notice', () => {
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('es', {
+      balloon: { blocker: { outstanding: 'Resuelve el Pago Balloon vigente antes de crear otro.' } }
+    });
+    translate.use('es');
+    component.data = { ...data(), blockers: ['Resolve the outstanding balloon before creating another'] };
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Resuelve el Pago Balloon vigente antes de crear otro.');
+    expect(fixture.nativeElement.querySelector('li')).toBeNull();
+  });
+  it('shows the proposed amount before execution creates an outstanding balance', () => {
+    component.data = {
+      ...data(),
+      operations: [
+        {
+          id: 1,
+          name: 'Synthetic relief',
+          status: 'SUBMITTED',
+          dueDate: '2027-01-01',
+          currency: 'USD',
+          preparedBy: 10,
+          components: data().availableOverdue,
+          outstanding: { principal: 0, interest: 0, fee: 0, penalty: 0 }
+        } as BalloonOperation
+
+      ]
+    };
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.statement-amount').textContent).toContain('$245.00');
   });
   it('requires a reversal reason and respects financial dependency blockers', () => {
     const operation = { id: 1, loanId: 42, canReverse: true, reversalBlockers: [] } as unknown as BalloonOperation;

@@ -105,13 +105,53 @@ export function loanNavigationGroups(loan: any, datatables: any[] = []): LoanNav
     { id: 'history', label: 'loanNavigation.history', sections: history },
     { id: 'schedule', label: 'loanNavigation.schedule', sections: schedule },
     { id: 'details', label: 'labels.inputs.Account Details', sections: details },
-    { id: 'balloons', label: 'balloon.title', sections: [section('balloons', 'balloon.title')] },
+    { id: 'balloons', label: 'balloon.tab', sections: [section('balloons', 'balloon.tab')] },
     { id: 'charges', label: 'loanNavigation.charges', sections: charges },
     { id: 'file', label: 'loanNavigation.file', sections: [
         section('loan-documents', 'labels.inputs.Loan Documents'),
         section('notes', 'labels.inputs.Notes', 'READ_LOANNOTE')] },
     { id: 'management', label: 'loanNavigation.management', sections: management }
   ].filter((group) => group.sections.length > 0);
+}
+
+export type BalloonNavigationMarker = 'pending' | 'applied' | 'closed';
+
+/** Pending approval outranks an open applied balloon, which outranks a closed one. */
+export function balloonNavigationMarker(
+  operations:
+    | { status?: string; outstanding?: Partial<Record<'principal' | 'interest' | 'fee' | 'penalty', number>> }[]
+    | null
+    | undefined
+): BalloonNavigationMarker | null {
+  const list = operations || [];
+  if (list.some((operation) => operation.status === 'SUBMITTED')) return 'pending';
+  const executed = list.filter((operation) => operation.status === 'EXECUTED');
+  if (executed.some((operation) => balloonOutstanding(operation) > 0)) return 'applied';
+  if (
+    executed.length ||
+    list.some((operation) => [
+        'REVERSED',
+        'REJECTED',
+        'CANCELLED'
+      ].includes(operation.status || ''))
+  ) {
+    return 'closed';
+  }
+  return null;
+}
+
+function balloonOutstanding(operation: {
+  outstanding?: Partial<Record<'principal' | 'interest' | 'fee' | 'penalty', number>>;
+}): number {
+  const outstanding = operation.outstanding;
+  if (!outstanding) return 0;
+  const keys = [
+    'principal',
+    'interest',
+    'fee',
+    'penalty'
+  ] as const;
+  return keys.reduce((sum, key) => sum + Number(outstanding[key] || 0), 0);
 }
 
 /** Export and nested action routes keep their owning subsection highlighted. */

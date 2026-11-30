@@ -1,345 +1,369 @@
-<section
-  class="balloon-section"
-  [attr.aria-labelledby]="'balloon-heading-' + (loanId ? 'loan-' + loanId : 'client-' + clientId)"
->
-  <div class="balloon-toolbar">
-    <h3 [id]="'balloon-heading-' + (loanId ? 'loan-' + loanId : 'client-' + clientId)">
-      {{ 'balloon.title' | translate }}
-    </h3>
-    <strong *ngIf="restructured">{{ 'balloon.restructured' | translate }}</strong>
-    <button mat-stroked-button type="button" (click)="open = !open" [attr.aria-expanded]="open">
-      {{ (open ? 'balloon.hide' : 'balloon.manage') | translate }}
+<section class="balloon-statement" [attr.aria-labelledby]="headingId">
+  <p *ngIf="busy" class="balloon-status" role="status">{{ 'balloon.loading' | translate }}</p>
+  <p *ngIf="error && !setupOpen" class="balloon-alert" role="alert">{{ error }}</p>
+  <button *ngIf="error && !setupOpen" mat-button type="button" (click)="load()">
+    {{ 'balloon.refresh' | translate }}
+  </button>
+  <ng-container *ngIf="loanId && data?.blockers?.length">
+    <ng-container *ngTemplateOutlet="notices; context: { $implicit: data.blockers }"></ng-container>
+  </ng-container>
+
+  <article *ngFor="let operation of statements; let first = first" class="statement">
+    <div class="statement-header">
+      <h3 [id]="first ? headingId : null">{{ 'balloon.statement' | translate }}</h3>
+      <span class="statement-chip" [class.is-pending]="operation.status === 'SUBMITTED'">
+        {{ 'balloon.status.' + operation.status | translate }}
+      </span>
+      <span class="statement-spacer"></span>
+      <button
+        *ngIf="operation.canReverse && !operation.reversalBlockers?.length"
+        mat-button
+        type="button"
+        color="primary"
+        [disabled]="busy"
+        (click)="reversalReview = operation.id"
+      >
+        {{ 'balloon.reviewReversal' | translate }}
+      </button>
+    </div>
+
+    <p class="statement-name">{{ operation.name }}</p>
+    <p *ngIf="!loanId" class="statement-account">{{ operation.accountNo }}</p>
+    <p class="statement-amount">
+      {{ total(displayedAmounts(operation)) | currency: currencyCode(operation) : 'symbol-narrow' : '1.2-2' }}
+    </p>
+
+    <div class="statement-details">
+      <div class="statement-pair">
+        <div>
+          <p class="statement-label">{{ 'balloon.due' | translate }}</p>
+          <p class="statement-value">{{ formatDate(operation.dueDate) }}</p>
+        </div>
+        <div>
+          <p class="statement-label">{{ 'balloon.paid' | translate }}</p>
+          <p class="statement-value">
+            {{ paid(operation) | currency: currencyCode(operation) : 'symbol-narrow' : '1.2-2' }}
+          </p>
+        </div>
+      </div>
+      <div class="statement-pair" *ngIf="operation.journalTransactionId">
+        <div>
+          <p class="statement-label">{{ 'balloon.journal' | translate }}</p>
+          <p class="statement-value">
+            <a [routerLink]="['/', 'journal-entry', 'view', operation.journalTransactionId]">{{
+              operation.journalTransactionId
+            }}</a>
+          </p>
+        </div>
+      </div>
+
+      <p class="statement-label statement-group">{{ 'balloon.composition' | translate }}</p>
+      <div class="statement-pair">
+        <div>
+          <p class="statement-label">{{ 'balloon.principal' | translate }}</p>
+          <p class="statement-value">{{ displayedAmounts(operation).principal | number: '1.2-2' }}</p>
+        </div>
+        <div>
+          <p class="statement-label">{{ 'balloon.interest' | translate }}</p>
+          <p class="statement-value">{{ displayedAmounts(operation).interest | number: '1.2-2' }}</p>
+        </div>
+      </div>
+      <div class="statement-pair">
+        <div>
+          <p class="statement-label">{{ 'balloon.fee' | translate }}</p>
+          <p class="statement-value">{{ displayedAmounts(operation).fee | number: '1.2-2' }}</p>
+        </div>
+        <div>
+          <p class="statement-label">{{ 'balloon.penalty' | translate }}</p>
+          <p class="statement-value">{{ displayedAmounts(operation).penalty | number: '1.2-2' }}</p>
+        </div>
+      </div>
+
+      <div class="statement-pair">
+        <div>
+          <p class="statement-label">{{ 'balloon.reason' | translate }}</p>
+          <p class="statement-value">{{ operation.reason }}</p>
+        </div>
+        <div>
+          <p class="statement-label">{{ 'balloon.repaymentSource' | translate }}</p>
+          <p class="statement-value">{{ operation.repaymentSource }}</p>
+        </div>
+      </div>
+    </div>
+
+    <ng-container *ngIf="operation.reversalBlockers?.length">
+      <ng-container *ngTemplateOutlet="notices; context: { $implicit: operation.reversalBlockers }"></ng-container>
+    </ng-container>
+
+    <div class="statement-actions" *ngIf="operation.status === 'SUBMITTED'">
+      <button
+        *ngIf="canValidate(operation)"
+        mat-raised-button
+        color="primary"
+        type="button"
+        [disabled]="busy"
+        (click)="validate(operation)"
+      >
+        {{ 'balloon.validate' | translate }}
+      </button>
+      <button
+        *ngIf="canValidate(operation)"
+        mat-button
+        type="button"
+        [disabled]="busy"
+        (click)="cancel(operation, true)"
+      >
+        {{ 'balloon.reject' | translate }}
+      </button>
+      <button
+        *ngIf="data?.canPrepare && operation.preparedBy === data?.currentUserId"
+        mat-button
+        type="button"
+        [disabled]="busy"
+        (click)="cancel(operation, false)"
+      >
+        {{ 'balloon.cancel' | translate }}
+      </button>
+    </div>
+  </article>
+
+  <div *ngIf="data && !statements.length" class="statement statement-empty">
+    <h3 [id]="headingId">{{ 'balloon.statement' | translate }}</h3>
+    <p>{{ 'balloon.empty' | translate }}</p>
+    <button *ngIf="canCreate" mat-raised-button color="primary" type="button" [disabled]="busy" (click)="openSetup()">
+      {{ 'balloon.newPayment' | translate }}
     </button>
   </div>
-  <div *ngIf="open" class="balloon-content">
-    <p *ngIf="busy" role="status">{{ 'balloon.loading' | translate }}</p>
-    <p *ngIf="error" role="alert">{{ error }}</p>
-    <button *ngIf="error" mat-button type="button" (click)="load()">{{ 'balloon.refresh' | translate }}</button>
-    <ng-container *ngIf="data">
-      <p>
-        <strong>{{ data.clientName }}</strong> · {{ 'balloon.client' | translate }} #{{ data.clientId }}
-        <span *ngIf="loanId"> · {{ 'balloon.loan' | translate }} {{ data.accountNo }}</span> · {{ data.currency }}
-      </p>
-      <p class="balloon-policy">{{ 'balloon.policy' | translate }}</p>
-      <ul *ngIf="loanId && data.blockers?.length">
-        <li *ngFor="let blocker of data.blockers">{{ blocker }}</li>
-      </ul>
-      <form *ngIf="loanId && data.canPrepare && !data.blockers?.length" [formGroup]="form" (ngSubmit)="quote()">
-        <h4>{{ 'balloon.breakdown' | translate }}</h4>
-        <div class="balloon-table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">{{ 'balloon.component' | translate }}</th>
-                <th scope="col">{{ 'balloon.available' | translate }}</th>
-                <th scope="col">{{ 'balloon.move' | translate }} ({{ data.currency }})</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let key of components">
-                <th scope="row">
-                  <label [for]="'balloon-' + loanId + '-' + key">{{ 'balloon.' + key | translate }}</label>
-                </th>
-                <td>{{ data.availableOverdue[key] | currency: data.currency }}</td>
-                <td>
-                  <input
-                    matInput
-                    type="number"
-                    min="0"
-                    step="any"
-                    [id]="'balloon-' + loanId + '-' + key"
-                    [formControlName]="key"
-                    [attr.aria-invalid]="form.controls[key].invalid"
-                  />
-                  <span *ngIf="form.controls[key].invalid && form.controls[key].touched" class="balloon-error">{{
-                    'balloon.amountError' | translate
-                  }}</span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <button mat-button type="button" (click)="moveAll()" [disabled]="busy">
-          {{ 'balloon.moveAll' | translate }}
-        </button>
-        <div class="balloon-fields">
-          <mat-form-field
-            ><mat-label>{{ 'balloon.name' | translate }}</mat-label
-            ><input matInput formControlName="name" maxlength="100" required
-          /></mat-form-field>
-          <mat-form-field
-            ><mat-label>{{ 'balloon.dueDate' | translate }}</mat-label
-            ><input matInput type="date" formControlName="dueDate" required
-          /></mat-form-field>
-          <mat-form-field
-            ><mat-label>{{ 'balloon.reason' | translate }}</mat-label
-            ><textarea matInput formControlName="reason" maxlength="1000" required></textarea>
-          </mat-form-field>
-          <mat-form-field
-            ><mat-label>{{ 'balloon.repaymentSource' | translate }}</mat-label
-            ><textarea matInput formControlName="repaymentSource" maxlength="1000" required></textarea>
-          </mat-form-field>
-        </div>
-        <p>
-          {{ 'balloon.gl' | translate }}:
-          <strong>{{ data.configuration.accountCode }} — {{ data.configuration.accountName }}</strong>
-        </p>
-        <p>{{ 'balloon.maximumExtension' | translate }}: {{ data.configuration.maximumExtensionDays }}</p>
-        <button mat-raised-button color="primary" type="submit" [disabled]="busy || form.invalid">
-          {{ 'balloon.preview' | translate }}
-        </button>
-      </form>
-      <div *ngIf="preview" class="balloon-review">
-        <h4>{{ 'balloon.review' | translate }}</h4>
-        <ng-container *ngTemplateOutlet="review; context: { $implicit: preview }"></ng-container>
-        <button mat-raised-button color="primary" type="button" (click)="submit()" [disabled]="busy">
-          {{ 'balloon.submit' | translate }}
-        </button>
-      </div>
-      <div class="balloon-toolbar" *ngIf="data.operations.length">
-        <mat-form-field
-          ><mat-label>{{ 'balloon.search' | translate }}</mat-label
-          ><input matInput [(ngModel)]="filter" [ngModelOptions]="{ standalone: true }"
-        /></mat-form-field>
-        <button mat-stroked-button type="button" (click)="exportCsv()">{{ 'balloon.export' | translate }}</button>
-      </div>
-      <p *ngIf="!data.operations.length">{{ 'balloon.empty' | translate }}</p>
-      <details *ngFor="let operation of visibleOperations" class="balloon-operation">
-        <summary>
-          #{{ operation.id }} · {{ operation.name }} · {{ 'balloon.status.' + operation.status | translate }} ·
-          {{ operation.dueDate | date }} ·
-          {{ total(operation.outstanding) | currency: operation.currency || data.currency }}
-        </summary>
-        <p *ngIf="clientId">{{ 'balloon.loan' | translate }}: {{ operation.accountNo }}</p>
-        <p>{{ 'balloon.reason' | translate }}: {{ operation.reason }}</p>
-        <p>{{ 'balloon.repaymentSource' | translate }}: {{ operation.repaymentSource }}</p>
-        <p>
-          {{ 'balloon.preparedBy' | translate }} #{{ operation.preparedBy }}
-          <span *ngIf="operation.validatedBy">
-            · {{ 'balloon.validatedBy' | translate }} #{{ operation.validatedBy }}</span
-          >
-        </p>
-        <ng-container *ngIf="operation.review?.before"
-          ><ng-container *ngTemplateOutlet="review; context: { $implicit: operation.review }"></ng-container
-        ></ng-container>
-        <p *ngIf="operation.journalTransactionId">
-          {{ 'balloon.journal' | translate }}:
-          <a [routerLink]="['/', 'journal-entry', 'view', operation.journalTransactionId]">{{
-            operation.journalTransactionId
-          }}</a>
-        </p>
-        <div *ngIf="operation.repayments?.length" class="balloon-table-wrap">
-          <table>
-            <caption>
-              {{
-                'balloon.repayments' | translate
-              }}
-            </caption>
-            <thead>
-              <tr>
-                <th>{{ 'balloon.transaction' | translate }}</th>
-                <th>{{ 'balloon.date' | translate }}</th>
-                <th *ngFor="let key of components">{{ 'balloon.' + key | translate }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let payment of operation.repayments">
-                <td>#{{ payment.transactionId }}</td>
-                <td>{{ payment.date | date }}</td>
-                <td *ngFor="let key of components">
-                  {{ payment.components[key] | currency: operation.currency || data.currency }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p *ngIf="operation.reversalReason">
-          {{ 'balloon.reversalReason' | translate }}: {{ operation.reversalReason }}
-        </p>
-        <div *ngIf="operation.canReverse">
-          <ul *ngIf="operation.reversalBlockers?.length">
-            <li *ngFor="let blocker of operation.reversalBlockers">{{ blocker }}</li>
-          </ul>
-          <ng-container *ngIf="!operation.reversalBlockers?.length">
-            <button mat-stroked-button type="button" [disabled]="busy" (click)="reversalReview = operation.id">
-              {{ 'balloon.reviewReversal' | translate }}
-            </button>
-            <div *ngIf="reversalReview === operation.id">
-              <p>{{ 'balloon.reversalExplanation' | translate }}</p>
-              <p>
-                #{{ operation.id }} · {{ operation.accountNo }} ·
-                {{ total(operation.components) | currency: operation.currency || data.currency }}
-              </p>
-              <mat-form-field
-                ><mat-label>{{ 'balloon.reversalReason' | translate }}</mat-label
-                ><textarea
-                  matInput
-                  [(ngModel)]="reversalReasons[operation.id]"
-                  [ngModelOptions]="{ standalone: true }"
-                  maxlength="1000"
-                  required
-                ></textarea>
-              </mat-form-field>
-              <button
-                mat-raised-button
-                color="warn"
-                type="button"
-                [disabled]="busy || !reversalReasons[operation.id]?.trim()"
-                (click)="reverse(operation)"
-              >
-                {{ 'balloon.confirmReversal' | translate }}
-              </button>
-            </div>
-          </ng-container>
-        </div>
-        <button
-          *ngIf="canValidate(operation)"
-          mat-raised-button
-          color="primary"
-          type="button"
-          [disabled]="busy"
-          (click)="validate(operation)"
-        >
-          {{ 'balloon.validate' | translate }}
-        </button>
-        <button
-          *ngIf="canValidate(operation)"
-          mat-button
-          type="button"
-          [disabled]="busy"
-          (click)="cancel(operation, true)"
-        >
-          {{ 'balloon.reject' | translate }}
-        </button>
-        <button
-          *ngIf="operation.status === 'SUBMITTED' && data.canPrepare && operation.preparedBy === data.currentUserId"
-          mat-button
-          type="button"
-          [disabled]="busy"
-          (click)="cancel(operation, false)"
-        >
-          {{ 'balloon.cancel' | translate }}
-        </button>
-      </details>
-    </ng-container>
+
+  <div *ngIf="statements.length && canCreate" class="statement-create">
+    <button mat-stroked-button type="button" [disabled]="busy" (click)="openSetup()">
+      {{ 'balloon.newPayment' | translate }}
+    </button>
   </div>
 </section>
 
-<ng-template #review let-quote>
-  <p>
-    <strong>{{ total(quote.plan.components) | currency: quote.currency }}</strong> ·
-    {{ 'balloon.cashZero' | translate }}
-  </p>
-  <div class="balloon-table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">{{ 'balloon.metric' | translate }}</th>
-          <th scope="col">{{ 'balloon.before' | translate }}</th>
-          <th scope="col">{{ 'balloon.after' | translate }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <th scope="row">{{ 'balloon.recognizedDebt' | translate }}</th>
-          <td>{{ quote.recognizedDebtBefore | currency: quote.currency }}</td>
-          <td>{{ quote.recognizedDebtAfter | currency: quote.currency }}</td>
-        </tr>
-        <tr>
-          <th scope="row">{{ 'balloon.overdue' | translate }}</th>
-          <td>{{ quote.before.delinquentAmount | currency: quote.currency }}</td>
-          <td>{{ quote.after.delinquentAmount | currency: quote.currency }}</td>
-        </tr>
-        <tr>
-          <th scope="row">{{ 'balloon.days' | translate }}</th>
-          <td>{{ quote.before.delinquentDays }}</td>
-          <td>{{ quote.after.delinquentDays }}</td>
-        </tr>
-        <tr>
-          <th scope="row">{{ 'balloon.category' | translate }}</th>
-          <td>{{ quote.categoryBefore }}</td>
-          <td>{{ quote.categoryAfter }}</td>
-        </tr>
-        <tr>
-          <th scope="row">{{ 'balloon.maturity' | translate }}</th>
-          <td>{{ quote.oldMaturity | date }}</td>
-          <td>{{ quote.newMaturity | date }}</td>
-        </tr>
-      </tbody>
-    </table>
+<div class="balloon-scrim" *ngIf="setupOpen" (click)="closeSetup()">
+  <div
+    class="balloon-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="balloon-setup-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="balloon-dialog-header">
+      <div>
+        <h3 id="balloon-setup-title">{{ 'balloon.newPayment' | translate }}</h3>
+        <p *ngIf="data">{{ data.accountNo }} · {{ data.currency }}</p>
+      </div>
+      <button
+        mat-button
+        type="button"
+        [disabled]="busy"
+        (click)="closeSetup()"
+        [attr.aria-label]="'balloon.close' | translate"
+      >
+        {{ 'balloon.close' | translate }}
+      </button>
+    </div>
+
+    <div class="balloon-steps" *ngIf="dialogStep !== 'review'">
+      <span [class.is-current]="dialogStep === 'amounts'">1 {{ 'balloon.stepAmounts' | translate }}</span>
+      <span class="balloon-step-rule"></span>
+      <span [class.is-current]="dialogStep === 'terms'">2 {{ 'balloon.stepTerms' | translate }}</span>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onSetupSubmit()">
+      <div *ngIf="dialogStep === 'amounts'" class="balloon-step">
+        <div class="balloon-amount-head">
+          <span class="balloon-amount-name">{{ 'balloon.component' | translate }}</span>
+          <span class="balloon-amount-available">{{ 'balloon.availableShort' | translate }}</span>
+          <span class="balloon-amount-move">{{ 'balloon.moveShort' | translate }}</span>
+        </div>
+        <div *ngFor="let key of components" class="balloon-amount-row">
+          <label class="balloon-amount-name" [for]="'balloon-' + loanId + '-' + key">{{
+            'balloon.' + key | translate
+          }}</label>
+          <span class="balloon-amount-available">{{ data?.availableOverdue?.[key] | number: '1.2-2' }}</span>
+          <input
+            type="number"
+            min="0"
+            step="any"
+            [id]="'balloon-' + loanId + '-' + key"
+            [formControlName]="key"
+            [attr.aria-invalid]="form.controls[key].invalid"
+          />
+        </div>
+        <p *ngIf="showAmountError" class="balloon-alert">
+          {{ 'balloon.amountError' | translate }}
+        </p>
+        <div class="balloon-move-all">
+          <button mat-button type="button" color="primary" [disabled]="busy" (click)="moveAll()">
+            {{ 'balloon.moveAllShort' | translate }}
+          </button>
+        </div>
+        <div class="balloon-dialog-footer">
+          <div>
+            <p class="statement-label">{{ 'balloon.totalToMove' | translate }}</p>
+            <p class="statement-value">{{ moveTotal | currency: data?.currency : 'symbol-narrow' : '1.2-2' }}</p>
+          </div>
+          <div class="balloon-dialog-actions">
+            <button mat-stroked-button type="button" [disabled]="busy" (click)="closeSetup()">
+              {{ 'balloon.dismiss' | translate }}
+            </button>
+            <button mat-raised-button color="primary" type="submit" [disabled]="busy || !canContinueAmounts">
+              {{ 'balloon.continue' | translate }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="dialogStep === 'terms'" class="balloon-step">
+        <div class="balloon-fields">
+          <mat-form-field>
+            <mat-label>{{ 'balloon.name' | translate }}</mat-label>
+            <input matInput formControlName="name" maxlength="100" required />
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ 'balloon.dueDate' | translate }}</mat-label>
+            <input matInput type="date" formControlName="dueDate" required />
+            <mat-hint *ngIf="maxDueDate">{{ 'balloon.maxDue' | translate }} {{ formatDate(maxDueDate) }}</mat-hint>
+          </mat-form-field>
+          <mat-form-field class="balloon-field-wide">
+            <mat-label>{{ 'balloon.reason' | translate }}</mat-label>
+            <textarea matInput formControlName="reason" maxlength="1000" required></textarea>
+          </mat-form-field>
+          <mat-form-field class="balloon-field-wide">
+            <mat-label>{{ 'balloon.repaymentSource' | translate }}</mat-label>
+            <textarea matInput formControlName="repaymentSource" maxlength="1000" required></textarea>
+          </mat-form-field>
+        </div>
+        <p *ngIf="error" class="balloon-alert" role="alert">{{ error }}</p>
+        <div class="balloon-dialog-footer">
+          <div>
+            <p class="statement-label">{{ 'balloon.totalToMove' | translate }}</p>
+            <p class="statement-value">{{ moveTotal | currency: data?.currency : 'symbol-narrow' : '1.2-2' }}</p>
+          </div>
+          <div class="balloon-dialog-actions">
+            <button mat-stroked-button type="button" [disabled]="busy" (click)="dialogStep = 'amounts'">
+              {{ 'balloon.back' | translate }}
+            </button>
+            <button mat-raised-button color="primary" type="submit" [disabled]="busy || form.invalid">
+              {{ 'balloon.preview' | translate }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <div *ngIf="dialogStep === 'review' && preview" class="balloon-step">
+      <h4>{{ 'balloon.review' | translate }}</h4>
+      <p class="statement-amount">
+        {{ total(preview.plan?.components) | currency: preview.currency || data?.currency : 'symbol-narrow' : '1.2-2' }}
+      </p>
+      <div class="statement-facts" *ngIf="preview.before">
+        <div>
+          <p class="statement-label">{{ 'balloon.overdue' | translate }}</p>
+          <p class="statement-value">
+            {{
+              preview.before.delinquentAmount | currency: preview.currency || data?.currency : 'symbol-narrow' : '1.2-2'
+            }}
+            →
+            {{
+              preview.after.delinquentAmount | currency: preview.currency || data?.currency : 'symbol-narrow' : '1.2-2'
+            }}
+          </p>
+        </div>
+        <div>
+          <p class="statement-label">{{ 'balloon.days' | translate }}</p>
+          <p class="statement-value">{{ preview.before.delinquentDays }} → {{ preview.after.delinquentDays }}</p>
+        </div>
+        <div>
+          <p class="statement-label">{{ 'balloon.maturity' | translate }}</p>
+          <p class="statement-value">{{ formatDate(preview.oldMaturity) }} → {{ formatDate(preview.newMaturity) }}</p>
+        </div>
+      </div>
+      <p *ngIf="error" class="balloon-alert" role="alert">{{ error }}</p>
+      <div class="balloon-dialog-footer">
+        <div>
+          <p class="statement-label">{{ form.controls.name.value }}</p>
+          <p class="statement-value">{{ formatDate(form.controls.dueDate.value) }}</p>
+        </div>
+        <div class="balloon-dialog-actions">
+          <button mat-stroked-button type="button" [disabled]="busy" (click)="dialogStep = 'terms'">
+            {{ 'balloon.back' | translate }}
+          </button>
+          <button mat-raised-button color="primary" type="button" [disabled]="busy" (click)="submit()">
+            {{ 'balloon.submit' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
-  <p>
-    {{ 'balloon.installmentsCleared' | translate }}: {{ quote.installmentsFullyCleared }} ·
-    {{ 'balloon.daysReduced' | translate }}: {{ quote.daysReduced }}
-  </p>
-  <details>
-    <summary>{{ 'balloon.sourceBreakdown' | translate }}</summary>
-    <div class="balloon-table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>{{ 'balloon.installment' | translate }}</th>
-            <th>{{ 'balloon.dueDate' | translate }}</th>
-            <th *ngFor="let key of components">{{ 'balloon.' + key | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let row of quote.plan.allocations">
-            <td>{{ row.installment }}</td>
-            <td>{{ row.originalDueDate | date }}</td>
-            <td *ngFor="let key of components">{{ row.moved[key] | currency: quote.currency }}</td>
-          </tr>
-        </tbody>
-      </table>
+</div>
+
+<div class="balloon-scrim" *ngIf="reversalTarget as operation" (click)="closeReversal()">
+  <div
+    class="balloon-dialog balloon-dialog-narrow"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="balloon-reversal-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="balloon-dialog-header">
+      <h3 id="balloon-reversal-title">{{ 'balloon.reviewReversal' | translate }}</h3>
+      <button mat-button type="button" [disabled]="busy" (click)="closeReversal()">
+        {{ 'balloon.close' | translate }}
+      </button>
     </div>
-  </details>
-  <details>
-    <summary>{{ 'balloon.revisedSchedule' | translate }}</summary>
-    <div class="balloon-table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>{{ 'balloon.installment' | translate }}</th>
-            <th>{{ 'balloon.dueDate' | translate }}</th>
-            <th>{{ 'balloon.type' | translate }}</th>
-            <th>{{ 'balloon.outstanding' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let row of quote.schedule">
-            <td>{{ row.installment }}</td>
-            <td>{{ row.dueDate | date }}</td>
-            <td>
-              {{
-                (row.balloonId ? 'balloon.balloon' : row.restructured ? 'balloon.restructured' : 'balloon.regular')
-                  | translate
-              }}
-            </td>
-            <td>{{ total(row.outstanding) | currency: quote.currency }}</td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="balloon-step">
+      <p class="statement-amount">
+        {{ total(operation.components) | currency: currencyCode(operation) : 'symbol-narrow' : '1.2-2' }}
+      </p>
+      <p>{{ operation.name }} · {{ formatDate(operation.dueDate) }}</p>
+      <p class="balloon-note">{{ 'balloon.reversalExplanation' | translate }}</p>
+      <ng-container *ngIf="operation.reversalBlockers?.length">
+        <ng-container *ngTemplateOutlet="notices; context: { $implicit: operation.reversalBlockers }"></ng-container>
+      </ng-container>
+      <mat-form-field *ngIf="!operation.reversalBlockers?.length" class="balloon-field-wide">
+        <mat-label>{{ 'balloon.reversalReason' | translate }}</mat-label>
+        <textarea
+          matInput
+          [(ngModel)]="reversalReasons[operation.id]"
+          [ngModelOptions]="{ standalone: true }"
+          maxlength="1000"
+          required
+        ></textarea>
+      </mat-form-field>
+      <div class="balloon-dialog-footer">
+        <span></span>
+        <div class="balloon-dialog-actions">
+          <button mat-stroked-button type="button" [disabled]="busy" (click)="closeReversal()">
+            {{ 'balloon.dismiss' | translate }}
+          </button>
+          <button
+            mat-raised-button
+            color="warn"
+            type="button"
+            [disabled]="busy || !reversalReasons[operation.id]?.trim() || !!operation.reversalBlockers?.length"
+            (click)="reverse(operation)"
+          >
+            {{ 'balloon.confirmReversal' | translate }}
+          </button>
+        </div>
+      </div>
     </div>
-  </details>
-  <details>
-    <summary>{{ 'balloon.postingPreview' | translate }}</summary>
-    <div class="balloon-table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>{{ 'balloon.gl' | translate }}</th>
-            <th>{{ 'balloon.type' | translate }}</th>
-            <th>{{ 'balloon.amount' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let row of quote.journal">
-            <td>{{ row.accountCode }} — {{ row.accountName }}</td>
-            <td>{{ row.type }}</td>
-            <td>{{ row.amount | currency: quote.currency }}</td>
-          </tr>
-        </tbody>
-      </table>
+  </div>
+</div>
+
+<ng-template #notices let-items>
+  <div class="balloon-notices" role="status">
+    <div class="balloon-notice" *ngFor="let blocker of items">
+      <svg class="balloon-notice-icon" viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+        <path d="M10 6.2v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+        <circle cx="10" cy="14.2" r="0.9" fill="currentColor"></circle>
+      </svg>
+      <p>{{ blockerText(blocker) }}</p>
     </div>
-  </details>
+  </div>
 </ng-template>

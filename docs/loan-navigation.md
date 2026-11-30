@@ -3,7 +3,7 @@
 ## Scope
 
 The loan detail screen groups existing content into eight destinations:
-**Resumen → Historial → Calendario → Detalles de la cuenta → Pago global CxC →
+**Resumen → Historial → Calendario → Detalles de la cuenta → Balloon payment →
 Cargos e ingresos → Expediente → Gestión**.
 
 This changes presentation and navigation. Existing subsection components,
@@ -45,7 +45,7 @@ loan route; refinancing was also mounted there for top-up loans.
 | Garantías and add action                                                              | Detalles / Garantías                           | `loan-collateral`                                |
 | Tramos, disbursements and installment amount variations                               | Detalles / Tramos                              | `loan-tranche-details`                           |
 | Tasas flotantes                                                                       | Detalles / Tasas flotantes                     | `floating-interest-rates`                        |
-| Persistent payment-global panel                                                       | Pago global CxC                                | `balloons` (new)                                 |
+| Persistent payment-global panel                                                       | Pago Balloon CxC                               | `balloons` (new)                                 |
 | Comisiones and penalties, including existing actions                                  | Cargos e ingresos / Comisiones                 | `charges`                                        |
 | Cargos por mora                                                                       | Cargos e ingresos / Cargos por mora            | `overdue-charges`                                |
 | Ingresos diferidos                                                                    | Cargos e ingresos / Ingresos diferidos         | `deferred-income`                                |

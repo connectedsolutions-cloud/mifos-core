@@ -1,4 +1,9 @@
-import { findLoanNavigationGroup, hasLoanSectionPermission, loanNavigationGroups } from './loan-navigation.model';
+import {
+  balloonNavigationMarker,
+  findLoanNavigationGroup,
+  hasLoanSectionPermission,
+  loanNavigationGroups
+} from './loan-navigation.model';
 
 describe('Loan navigation inventory', () => {
   const loan: any = {
@@ -101,5 +106,24 @@ describe('Loan navigation inventory', () => {
     expect(hasLoanSectionPermission(['ALL_FUNCTIONS_READ'], 'UPDATE_LOANNOTE')).toBe(false);
     expect(hasLoanSectionPermission(['ALL_FUNCTIONS'], 'UPDATE_LOANNOTE')).toBe(true);
     expect(hasLoanSectionPermission([], notes.permission)).toBe(false);
+  });
+
+  it('marks the balloon tab by the most actionable payment', () => {
+    expect(balloonNavigationMarker([])).toBeNull();
+    expect(
+      balloonNavigationMarker([
+        { status: 'SUBMITTED' },
+        { status: 'EXECUTED', outstanding: { principal: 10 } }])
+    ).toBe('pending');
+    expect(balloonNavigationMarker([{ status: 'EXECUTED', outstanding: { principal: 10, interest: 0 } }])).toBe(
+      'applied'
+    );
+    expect(
+      balloonNavigationMarker([
+        { status: 'EXECUTED', outstanding: { principal: 0, interest: 0, fee: 0, penalty: 0 } },
+        { status: 'REVERSED' }])
+    ).toBe('closed');
+    expect(balloonNavigationMarker([{ status: 'CANCELLED' }])).toBe('closed');
+    expect(balloonNavigationMarker([{ status: 'REJECTED' }])).toBe('closed');
   });
 });

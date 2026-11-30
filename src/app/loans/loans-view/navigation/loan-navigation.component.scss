@@ -28,9 +28,31 @@ a:focus-visible {
 }
 
 .loan-primary-navigation a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   padding: 14px 12px;
   border-bottom: 3px solid transparent;
   font-size: 14px;
+}
+
+.loan-tab-marker {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.loan-tab-marker.is-pending {
+  background: #c47b09;
+}
+
+.loan-tab-marker.is-applied {
+  background: #1b7a45;
+}
+
+.loan-tab-marker.is-closed {
+  background: #8b97a3;
 }
 
 .loan-primary-navigation a.is-active {

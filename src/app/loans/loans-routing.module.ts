@@ -131,7 +131,7 @@ const routes: Routes = [
           {
             path: 'balloons',
             component: LoanOperationRouteComponent,
-            data: { title: 'Pago global CxC', breadcrumb: 'Pago global CxC', routeParamBreadcrumb: false }
+            data: { title: 'Balloon payment', breadcrumb: 'Balloon payment', routeParamBreadcrumb: false }
           },
           {
             path: 'refinancing',

@@ -5,6 +5,15 @@
     [class.is-active]="activeGroup?.id === group.id"
     [attr.aria-current]="activeGroup?.id === group.id ? 'page' : null"
   >
+    <span
+      *ngIf="group.id === 'balloons' && marker"
+      class="loan-tab-marker"
+      role="img"
+      [class.is-pending]="marker === 'pending'"
+      [class.is-applied]="marker === 'applied'"
+      [class.is-closed]="marker === 'closed'"
+      [attr.aria-label]="'balloon.marker.' + marker | translate"
+    ></span>
     {{ group.label | translate }}
   </a>
 </nav>

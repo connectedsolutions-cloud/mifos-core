@@ -1,6 +1,7 @@
-import { Component, EventEmitter, Input, OnChanges, Output, inject, DestroyRef } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, OnChanges, Output, inject, DestroyRef } from '@angular/core';
 import { HttpClient, HttpContext } from '@angular/common/http';
-import { FormBuilder, Validators } from '@angular/forms';
+import { TranslateService } from '@ngx-translate/core';
+import { FormBuilder, FormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { SKIP_ERROR_HANDLER } from 'app/core/http/http-context.tokens';
@@ -53,10 +54,19 @@ export interface BalloonData {
   canValidate: boolean;
 }
 
+const balloonBlockerKeys: Record<string, string> = {
+  'Resolve the outstanding balloon before creating another': 'balloon.blocker.outstanding',
+  'Resolve later payments, accruals or restructuring events before reversing this balloon':
+    'balloon.blocker.reversalDependencies'
+};
+
 @Component({
   selector: 'mifosx-loan-balloons',
   standalone: true,
-  imports: [...STANDALONE_SHARED_IMPORTS],
+  imports: [
+    ...STANDALONE_SHARED_IMPORTS,
+    FormsModule
+  ],
   templateUrl: './loan-balloons.component.html',
   styleUrls: ['./loan-balloons.component.scss']
 })
@@ -66,6 +76,7 @@ export class LoanBalloonsComponent implements OnChanges {
   @Input() revision: unknown;
   @Output() applied = new EventEmitter<void>();
   private http = inject(HttpClient);
+  private translate = inject(TranslateService);
   private fb = inject(FormBuilder);
   private destroyRef = inject(DestroyRef);
   private generation = 0;
@@ -76,8 +87,8 @@ export class LoanBalloonsComponent implements OnChanges {
   preview: any;
   error = '';
   busy = false;
-  open = false;
-  filter = '';
+  setupOpen = false;
+  dialogStep: 'amounts' | 'terms' | 'review' = 'amounts';
   reversalReasons: Record<number, string> = {};
   reversalReview?: number;
   readonly components: BalloonComponent[] = [
@@ -140,6 +151,7 @@ export class LoanBalloonsComponent implements OnChanges {
       this.preview = undefined;
       this.quotedRequest = undefined;
       this.quoteSerial++;
+      if (this.dialogStep === 'review') this.dialogStep = 'terms';
     });
   }
 
@@ -161,28 +173,57 @@ export class LoanBalloonsComponent implements OnChanges {
     this.load();
   }
 
-  get restructured(): boolean {
-    return !!this.data?.operations.some((o) => o.status === 'EXECUTED' || o.status === 'REVERSED');
+  get headingId(): string {
+    return 'balloon-heading-' + (this.loanId ? 'loan-' + this.loanId : 'client-' + this.clientId);
   }
 
-  get visibleOperations(): BalloonOperation[] {
-    const search = this.filter.trim().toLocaleLowerCase();
-    return (this.data?.operations || []).filter(
-      (o) =>
-        !search ||
-        [
-          o.id,
-          o.accountNo,
-          o.name,
-          o.status,
-          o.dueDate,
-          o.journalTransactionId
-        ].some((v) =>
-          String(v ?? '')
-            .toLocaleLowerCase()
-            .includes(search)
-        )
-    );
+  get statements(): BalloonOperation[] {
+    return (this.data?.operations || [])
+      .filter((operation) => operation.status === 'SUBMITTED' || operation.status === 'EXECUTED')
+      .slice()
+      .sort((left, right) => right.id - left.id);
+  }
+
+  get canCreate(): boolean {
+    return !!this.loanId && !!this.data?.canPrepare && !this.data.blockers?.length;
+  }
+
+  get moveTotal(): number {
+    const value = this.form.getRawValue();
+    return this.components.reduce((sum, key) => sum + Number(value[key] || 0), 0);
+  }
+
+  get canContinueAmounts(): boolean {
+    return this.moveTotal > 0 && this.components.every((key) => this.form.controls[key].valid);
+  }
+
+  get showAmountError(): boolean {
+    return this.components.some((key) => this.form.controls[key].invalid && this.form.controls[key].touched);
+  }
+
+  get maxDueDate(): string | null {
+    const days = Number(this.data?.configuration?.maximumExtensionDays);
+    const start = this.data?.businessDate;
+    if (!start || !Number.isFinite(days)) return null;
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(start);
+    if (!match) return null;
+    const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+    date.setUTCDate(date.getUTCDate() + days);
+    return date.toISOString().slice(0, 10);
+  }
+
+  get reversalTarget(): BalloonOperation | undefined {
+    return (this.data?.operations || []).find((operation) => operation.id === this.reversalReview);
+  }
+
+  @HostListener('document:keydown.escape')
+  closeOnEscape(): void {
+    if (this.busy) return;
+    if (this.reversalReview) {
+      this.reversalReview = undefined;
+      return;
+    }
+    if (this.setupOpen) this.setupOpen = false;
   }
 
   load(): void {
@@ -203,7 +244,6 @@ export class LoanBalloonsComponent implements OnChanges {
         next: (data) => {
           if (generation !== this.generation) return;
           this.data = data;
-          this.open = this.open || data.operations.some((o) => o.status === 'SUBMITTED');
           if (this.loanId && data.availableOverdue) {
             for (const component of this.components) {
               this.form.controls[component].setValidators([
@@ -256,6 +296,7 @@ export class LoanBalloonsComponent implements OnChanges {
           if (generation === this.generation && quoteSerial === this.quoteSerial) {
             this.preview = result;
             this.quotedRequest = request;
+            this.dialogStep = 'review';
           }
         },
         error: (error) => (this.error = this.message(error))
@@ -276,6 +317,19 @@ export class LoanBalloonsComponent implements OnChanges {
         next: () => {
           this.preview = undefined;
           this.quotedRequest = undefined;
+          this.setupOpen = false;
+          this.dialogStep = 'amounts';
+          this.applied.emit();
+          this.form.reset({
+            name: '',
+            reason: '',
+            repaymentSource: '',
+            dueDate: '',
+            principal: 0,
+            interest: 0,
+            fee: 0,
+            penalty: 0
+          });
           this.load();
         },
         error: (error) => (this.error = this.message(error))
@@ -318,7 +372,13 @@ export class LoanBalloonsComponent implements OnChanges {
         finalize(() => (this.busy = false)),
         takeUntilDestroyed(this.destroyRef)
       )
-      .subscribe({ next: () => this.load(), error: (error) => (this.error = this.message(error)) });
+      .subscribe({
+        next: () => {
+          this.applied.emit();
+          this.load();
+        },
+        error: (error) => (this.error = this.message(error))
+      });
   }
 
   reverse(operation: BalloonOperation): void {
@@ -344,70 +404,76 @@ export class LoanBalloonsComponent implements OnChanges {
   }
 
   canValidate(operation: BalloonOperation): boolean {
-    return (
-      !!this.data?.canValidate && operation.status === 'SUBMITTED' && operation.preparedBy !== this.data.currentUserId
-    );
+    return !!this.data?.canValidate && operation.status === 'SUBMITTED';
   }
 
   total(amount?: BalloonAmounts): number {
     return this.components.reduce((sum, key) => sum + Number(amount?.[key] || 0), 0);
   }
 
-  exportCsv(): void {
-    const rows = [
-      [
-        'Balloon ID',
-        'Loan account',
-        'Status',
-        'Currency',
-        'Due date',
-        'Principal',
-        'Interest',
-        'Fees',
-        'Penalties',
-        'Outstanding',
-        'Journal'
-      ],
-      ...this.visibleOperations.map((o) => [
-        o.id,
-        o.accountNo || this.data?.accountNo,
-        o.status,
-        o.currency || this.data?.currency,
-        o.dueDate,
-        o.components.principal,
-        o.components.interest,
-        o.components.fee,
-        o.components.penalty,
-        this.total(o.outstanding),
-        o.journalTransactionId || ''
-      ])
+  displayedAmounts(operation: BalloonOperation): BalloonAmounts {
+    return operation.status === 'SUBMITTED' ? operation.components : operation.outstanding;
+  }
 
-    ];
-    const csv = rows
-      .map((row) =>
-        row
-          .map((value) => {
-            const text = String(value ?? '');
-            const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
-            return `"${safe.replace(/"/g, '""')}"`;
-          })
-          .join(',')
-      )
-      .join('\r\n');
-    const url = URL.createObjectURL(
-      new Blob(
-        [
-          '\ufeff',
-          csv
-        ],
-        { type: 'text/csv;charset=utf-8' }
-      )
+  paid(operation: BalloonOperation): number {
+    if (operation.status === 'SUBMITTED') return 0;
+    return Math.max(0, this.total(operation.components) - this.total(operation.outstanding));
+  }
+
+  currencyCode(operation?: BalloonOperation): string {
+    return operation?.currency || this.data?.currency || '';
+  }
+
+  blockerText(blocker: string): string {
+    const key = balloonBlockerKeys[blocker];
+    if (!key) return blocker;
+    const translated = this.translate.instant(key);
+    return translated && translated !== key ? translated : blocker;
+  }
+
+  formatDate(value?: string | null): string {
+    if (!value) return '';
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+    if (!match) return value;
+    const locale = this.translate.currentLang || this.translate.getDefaultLang() || 'es-MX';
+    return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(
+      new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
     );
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `balloon-cxc-${this.loanId || this.clientId}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+  }
+
+  openSetup(): void {
+    if (!this.canCreate || this.busy) return;
+    this.error = '';
+    this.preview = undefined;
+    this.quotedRequest = undefined;
+    this.dialogStep = 'amounts';
+    this.setupOpen = true;
+  }
+
+  closeSetup(): void {
+    if (this.busy) return;
+    this.setupOpen = false;
+  }
+
+  closeReversal(): void {
+    if (this.busy) return;
+    this.reversalReview = undefined;
+  }
+
+  continueToTerms(): void {
+    if (!this.canContinueAmounts) {
+      this.components.forEach((key) => this.form.controls[key].markAsTouched());
+      return;
+    }
+    this.dialogStep = 'terms';
+  }
+
+  onSetupSubmit(): void {
+    if (this.dialogStep === 'amounts') {
+      this.continueToTerms();
+      return;
+    }
+    this.quote();
   }
 
   private message(error: any): string {
