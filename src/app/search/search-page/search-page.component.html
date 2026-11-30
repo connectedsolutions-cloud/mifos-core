@@ -1,6 +1,6 @@
 <div class="container">
   <mat-card class="layout-column gap-2percent" *ngIf="hasResults">
-    <mat-error *ngIf="overload">{{ 'error.Searched query resulted more than 200 records' | translate }}</mat-error>
+    <mat-error *ngIf="overload">{{ 'errors.Searched query resulted more than 200 records' | translate }}</mat-error>
 
     <table mat-table [dataSource]="dataSource">
       <ng-container matColumnDef="entityType">

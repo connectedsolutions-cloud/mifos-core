@@ -11,8 +11,8 @@
               <strong>{{ 'labels.commons.required' | translate }}</strong>
             </mat-error>
             <mat-error *ngIf="tellerForm.controls.name.hasError('pattern')">
-              {{ 'labels.inputs.Teller Name' | translate }} <strong>{{ 'labels.commons.cannot' | translate }}</strong>
-              {{ 'labels.commons.begin with a special character or number' | translate }}
+              {{ 'labels.inputs.Teller Name' | translate }}
+              <strong>{{ 'labels.commons.cannot begin with a special character or number' | translate }}</strong>
             </mat-error>
           </mat-form-field>
 

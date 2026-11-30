@@ -289,7 +289,8 @@
     "validation.msg.savingsproduct.shortName.exceeds.max.length": "El nombre corto no puede tener más de {{params[0].value}} caracteres.",
     "validation.msg.savingsproduct.withdrawalFeeAmount.cannot.be.blank": "El monto de la comisión de retiro es obligatorio.",
     "validation.msg.savingsproduct.withdrawalFeeAmount.not.zero.or.greater": "El monto de la comisión de retiro debe ser mayor o igual a cero, si se proporciona.",
-    "validation.msg.savingsproduct.withdrawalFeeType.is.not.one.of.expected.enumerations": "El tipo de período de comisión de retiro es obligatorio."
+    "validation.msg.savingsproduct.withdrawalFeeType.is.not.one.of.expected.enumerations": "El tipo de período de comisión de retiro es obligatorio.",
+    "validation.msg.savingsproduct.insufficient.balance": "Tiene un saldo de ${{balance}} en su cuenta"
   },
   "labels": {
     "accounting": {
@@ -590,7 +591,11 @@
       "Withdraw": "Retirar",
       "View Active Charges": "Ver Comisiones Activas",
       "View Inactive Charges": "Ver Comisiones inactivas",
-      "Yes": "Sí"
+      "Yes": "Sí",
+      "Blueprints": "Plantillas",
+      "Move Down": "Bajar",
+      "Move Up": "Subir",
+      "Start inline COB": "Iniciar COB en línea"
     },
     "catalogs": {
       "Interest payment waiver": "Exención de pago de intereses",
@@ -815,7 +820,10 @@
       "Full Leap Year": "Año bisiesto completo",
       "Feb 29 Period Only": "Solo periodo del 29 de febrero",
       "Waive Interest": "Renunciar a los intereses",
-      "Equal Amortization of Outstanding amount": "Amortización igual del importe pendiente"
+      "Equal Amortization of Outstanding amount": "Amortización igual del importe pendiente",
+      "Penalties": "Penalizaciones",
+      "Report": "Reporte",
+      "other": "Otro"
     },
     "commons": {
       "50 characters long": "50 caracteres de largo",
@@ -863,7 +871,9 @@
       "Password validation": "La contraseña debe contener un mínimo de {{minchar}} caracteres, que deben incluir 1 carácter mayúscula, minúscula y especial y no debe constar de caracteres repetidos ni espacios en blanco.",
       "Must be at least": "Debe ser al menos",
       "Must be less or equal to": "Debe ser menor o igual a",
-      "must be after or equal to start date": "debe ser posterior o igual a la fecha de inicio"
+      "must be after or equal to start date": "debe ser posterior o igual a la fecha de inicio",
+      "No office overlap between user and staff": "No hay agencias en común entre el usuario y el empleado",
+      "pass is required": "es obligatoria (mínimo 12 caracteres)"
     },
     "heading": {
       "Account Linked Financial": "Listado de cuentas vinculadas a diferentes actividades financieras. Para saber más haga clic en:",
@@ -1260,7 +1270,11 @@
       "Charged Off Amount": "Importe cancelado",
       "Date": "Fecha",
       "No Savings Performance": "Aún no hay depósitos ni intereses contabilizados.",
-      "No Funds On Hold": "Sin fondos retenidos"
+      "No Funds On Hold": "Sin fondos retenidos",
+      "Active Client Members": "Miembros activos del cliente",
+      "Client Application Data": "Datos de la solicitud del cliente",
+      "Configuration": "Configuración",
+      "User Profile": "Perfil de usuario"
     },
     "inputs": {
       "Apply remaining refinance proceeds as a repayment": "Aplicar el remanente del refinanciamiento como abono a este préstamo",
@@ -2864,7 +2878,65 @@
       "Last Year": "Año anterior",
       "Leave empty for all": "Dejar vacío para incluir todas",
       "Tipo de línea": "Tipo de línea",
-      "Segmento": "Segmento"
+      "Segmento": "Segmento",
+      "Apply penal interest (less)": "Aplicar Penalización en Interés (menos)",
+      "Created by": "Creado por",
+      "Differential rate": "Tasa Diferencial",
+      "Floating rate": "Tipo de interés variable",
+      "From Loan Officer": "Del oficial de Créditos",
+      "From date": "Desde la fecha",
+      "Interest rate": "Tasa de interés",
+      "Loan purpose": "Propósito del Crédito",
+      "Nominal Interest Rate by loan cycle": "Tasa de interés nominal por ciclo de crédito",
+      "Number of Repayments by loan cycle": "Número de reembolsos por ciclo de crédito",
+      "Starting Date": "Fecha de inicio",
+      "To date": "Hasta la fecha",
+      "Updated On": "Actualizado en",
+      "Advanced Accounting Rules": "Reglas de contabilidad avanzadas",
+      "And thereafter, in Multiples of": "Y posteriormente, en Múltiplos de",
+      "Annual Fee": "Comisión anual",
+      "Chart of Accounts": "Catálogo de cuentas",
+      "Configure Fund Sources for Payment Channels": "Configurar fuentes de fondos para canales de pago",
+      "Due Savings Collections": "Cobros de ahorros vencidos",
+      "Fees to Specific Income Accounts": "Tarifas a cuentas de ingresos específicas",
+      "Fund Sources for Payment Channels": "Fuentes de fondos para canales de pago",
+      "Not Activated": "No Activado",
+      "Offices": "Agencias",
+      "Penalties to Specific Income Accounts": "Penalizaciones a Cuentas de Ingresos Específicas",
+      "Allow full term for each tranche": "Permitir el plazo completo para cada tramo",
+      "Advanced Credit Allocation Transactions": "Transacciones de asignación avanzada de crédito",
+      "Annual Fees": "Comisiones anuales",
+      "Casado/a": "Casado/a",
+      "Conocido Por": "Conocido por",
+      "Confirm Reject": "Confirmar rechazo",
+      "Current Office": "Agencia actual",
+      "Default Deposit Amount": "Monto de depósito predeterminado",
+      "Deposit Term In multiple of": "Plazo del depósito en múltiplos de",
+      "Disbursal Method": "Método de desembolso",
+      "Divorciado/a": "Divorciado/a",
+      "Estado Civil": "Estado civil",
+      "GL Name": "Nombre de la cuenta",
+      "Interest On Overdraft": "Interés por sobregiro",
+      "Linked Transactions": "Transacciones vinculadas",
+      "Mandatory Guarantee": "Garantía obligatoria",
+      "Maximum interest rate": "Tasa de interés máxima",
+      "Message": "Mensaje",
+      "Min Balance Required for Interest Calculation": "Saldo mínimo requerido para el cálculo de intereses",
+      "Minimum Guarantee from Guarantor Funds": "Garantía mínima con fondos del garante",
+      "Minimum Guarantee from Own Funds": "Garantía mínima con fondos propios",
+      "Minimum interest rate": "Tasa de interés mínima",
+      "Nominal interest rate frequency": "Frecuencia de la tasa de interés nominal",
+      "On Hold Funds": "Fondos retenidos",
+      "Repaid every type": "Tipo de período de pago",
+      "Repeition Interval": "Intervalo de repetición",
+      "Search Permissions": "Buscar permisos",
+      "Settings": "Ajustes",
+      "Soltero/a": "Soltero/a",
+      "Submitted Date": "Fecha de envío",
+      "Terms": "Condiciones",
+      "Viudo/a": "Viudo/a",
+      "Withhold Tax Group": "Grupo de retención de impuestos",
+      "Withhold Tax group": "Grupo de retención de impuestos"
     },
     "links": {
       "Community": "Comunidad",
@@ -4020,7 +4092,18 @@
       "Vault account not configured": "La cuenta de bóveda (Efectivo en bóveda principal) no está configurada.",
       "Total amount vault should contain": "Monto total que debe contener la bóveda",
       "Vault transactions": "Transacciones de bóveda",
-      "No vault transactions": "No hay transacciones de bóveda"
+      "No vault transactions": "No hay transacciones de bóveda",
+      "Current user office is required to complete this step": "Se requiere la agencia del usuario actual para completar este paso",
+      "Error canceling step": "Error al cancelar el paso",
+      "Error completing step": "Error al completar el paso",
+      "Error loading data": "Error al cargar los datos",
+      "Error loading flow": "Error al cargar el flujo",
+      "Export the data to CSV file": "Exportar los datos a un archivo CSV",
+      "Export the data to XLS file": "Exportar los datos a un archivo XLS",
+      "No blueprints": "No hay plantillas",
+      "Report Output Type": "Tipo de salida del reporte",
+      "Step not found": "Paso no encontrado",
+      "Undo Write-off Description": "Esta acción revertirá la cancelación y restaurará el crédito a su estado activo anterior. Indique el motivo de esta acción."
     },
     "reports": {
       "Referencias de Partidas sin Movimiento": "Referencias de Partidas sin Movimiento",
@@ -4390,7 +4473,11 @@
     "loan product will be active and available to clients": "La fecha en que el producto de Crédito estará activo y disponible para los clientes. Si está en blanco, el producto de Crédito estará activo tan pronto como se cree.",
     "loan product will become inactive and unavailable to clients": "La fecha en que el producto de Crédito quedará inactivo y no estará disponible para los clientes. Si está en blanco, el producto de carga nunca quedará inactivo.",
     "Refund transactions where interest refund will automatically be calculated": "Transacciones de reembolso en las que el reembolso de intereses se calculará automáticamente",
-    "Create Interest Refund": "Crear reembolso de intereses"
+    "Create Interest Refund": "Crear reembolso de intereses",
+    "Allow full term length for each tranche disbursement": "Si está activo, cada desembolso por tramo sigue el calendario del plazo completo del crédito en lugar de ajustarse al plazo restante. Solo está disponible para el tipo de calendario PROGRESSIVE.",
+    "Enables definition and tracking inactive Savings Accounts": "Permite definir y dar seguimiento a cuentas de ahorro inactivas",
+    "External Id is a unique identifier": "El id externo es un identificador único",
+    "Floating interest rate and start date for this floating rate scheme": "Tasa de interés variable y fecha de inicio de este esquema de tasa variable"
   },
   "countries": {
     "AF": "Afganistán",
@@ -4684,5 +4771,8 @@
     "accounting": "Contabilidad e ingresos",
     "refinancing": "Evidencia de refinanciamiento",
     "recalculation": "Recálculo y cuotas variables"
-  }
+  },
+  "error.resource.notImplemented.type": "Error no implementado",
+  "error.resource.notImplemented.message": "¡Funcionalidad no implementada!",
+  "error.resource.not.found": "Recurso no encontrado"
 }

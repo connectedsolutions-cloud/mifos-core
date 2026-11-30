@@ -592,7 +592,10 @@
       "Withdraw": "Withdraw",
       "View Active Charges": "View Active Charges",
       "View Inactive Charges": "View Inactive Charges",
-      "Yes": "Yes"
+      "Yes": "Yes",
+      "Move Down": "Move Down",
+      "Move Up": "Move Up",
+      "Start inline COB": "Start inline COB"
     },
     "catalogs": {
       "Interest payment waiver": "Interest Payment Waiver",
@@ -822,7 +825,10 @@
       "Full Leap Year": "Full Leap Year",
       "Feb 29 Period Only": "Feb 29 Period Only",
       "Waive Interest": "Waive Interest",
-      "Equal Amortization of Outstanding amount": "Equal Amortization of Outstanding amount"
+      "Equal Amortization of Outstanding amount": "Equal Amortization of Outstanding amount",
+      "Penalties": "Penalties",
+      "Report": "Report",
+      "other": "Other"
     },
     "commons": {
       "50 characters long": "50 characters long",
@@ -871,7 +877,8 @@
       "Password validation": "The password should contain a minimum of {{minchar}} characters, including 1 uppercase, 1 lowercase and a special character and should not include repeated characters or spaces.",
       "Must be at least": "Must be at least",
       "Must be less or equal to": "Must be less or equal to",
-      "must be after or equal to start date": "must be after or equal to start date"
+      "must be after or equal to start date": "must be after or equal to start date",
+      "No office overlap between user and staff": "No office overlap between user and staff"
     },
     "heading": {
       "Account Linked Financial": "List of accounts linked to different financial activities. To know more click:",
@@ -1269,7 +1276,9 @@
       "Charged Off Amount": "Charged Off Amount",
       "Date": "Date",
       "No Savings Performance": "No deposits or posted interest yet.",
-      "No Funds On Hold": "No funds on hold"
+      "No Funds On Hold": "No funds on hold",
+      "Configuration": "Configuration",
+      "User Profile": "User Profile"
     },
     "inputs": {
       "Apply remaining refinance proceeds as a repayment": "Apply remaining refinance proceeds as a repayment on this loan",
@@ -2881,7 +2890,57 @@
       "Last Year": "Last Year",
       "Leave empty for all": "Leave empty for all",
       "Tipo de línea": "Tipo de línea",
-      "Segmento": "Segmento"
+      "Segmento": "Segmento",
+      "Apply penal interest (less)": "Apply Penal Interest (less)",
+      "Created by": "Created By",
+      "Differential rate": "Differential Rate",
+      "Floating rate": "Floating Rate",
+      "From Loan Officer": "From loan officer",
+      "From date": "From Date",
+      "Interest rate": "Interest Rate",
+      "Loan purpose": "Loan Purpose",
+      "Nominal Interest Rate by loan cycle": "Nominal interest rate by loan cycle",
+      "Number of Repayments by loan cycle": "Number of repayments by loan cycle",
+      "To date": "To Date",
+      "Updated On": "Updated on",
+      "Advanced Accounting Rules": "Advanced Accounting Rules",
+      "And thereafter, in Multiples of": "And thereafter, in Multiples of",
+      "Annual Fee": "Annual Fee",
+      "Chart of Accounts": "Chart of Accounts",
+      "Configure Fund Sources for Payment Channels": "Configure Fund Sources for Payment Channels",
+      "Due Savings Collections": "Due Savings Collections",
+      "Fees to Specific Income Accounts": "Fees to Specific Income Accounts",
+      "Fund Sources for Payment Channels": "Fund Sources for Payment Channels",
+      "Not Activated": "Not Activated",
+      "Offices": "Offices",
+      "Penalties to Specific Income Accounts": "Penalties to Specific Income Accounts",
+      "Advanced Credit Allocation Transactions": "Advanced Credit Allocation Transactions",
+      "Annual Fees": "Annual Fees",
+      "Confirm Reject": "Confirm Reject",
+      "Current Office": "Current Office",
+      "Default Deposit Amount": "Default Deposit Amount",
+      "Deposit Term In multiple of": "Deposit Term In multiple of",
+      "Disbursal Method": "Disbursal Method",
+      "GL Name": "GL Name",
+      "Interest On Overdraft": "Interest On Overdraft",
+      "Linked Transactions": "Linked Transactions",
+      "Mandatory Guarantee": "Mandatory Guarantee",
+      "Maximum interest rate": "Maximum interest rate",
+      "Message": "Message",
+      "Min Balance Required for Interest Calculation": "Min Balance Required for Interest Calculation",
+      "Minimum Guarantee from Guarantor Funds": "Minimum Guarantee from Guarantor Funds",
+      "Minimum Guarantee from Own Funds": "Minimum Guarantee from Own Funds",
+      "Minimum interest rate": "Minimum interest rate",
+      "Nominal interest rate frequency": "Nominal interest rate frequency",
+      "On Hold Funds": "On Hold Funds",
+      "Repaid every type": "Repaid every type",
+      "Repeition Interval": "Repeition Interval",
+      "Search Permissions": "Search Permissions",
+      "Settings": "Settings",
+      "Submitted Date": "Submitted Date",
+      "Terms": "Terms",
+      "Withhold Tax Group": "Withhold Tax Group",
+      "Withhold Tax group": "Withhold Tax group"
     },
     "links": {
       "Community": "Community",
@@ -4145,7 +4204,11 @@
           "CASHIER_MOVEMENT": "Cashier movement",
           "COMBINED_PAYMENT": "Combined payment"
         }
-      }
+      },
+      "Current user office is required to complete this step": "Current user office is required to complete this step",
+      "Export the data to CSV file": "Export the data to CSV file",
+      "Export the data to XLS file": "Export the data to XLS file",
+      "Report Output Type": "Report Output Type"
     },
     "reports": {
       "Referencias de Partidas sin Movimiento": "Historical Journal References Without Postings",
@@ -4516,7 +4579,10 @@
     "loan product will be active and available to clients": "The date that the loan product will be active and available to clients. If blank, the loan product will be active as soon as it is created.",
     "loan product will become inactive and unavailable to clients": "The date that the loan product will become inactive and unavailable to clients. If blank, the load product will never become inactive.",
     "Refund transactions where interest refund will automatically be calculated": "Refund transactions where interest refund will automatically be calculated",
-    "Create Interest Refund": "Create Interest Refund"
+    "Create Interest Refund": "Create Interest Refund",
+    "Enables definition and tracking inactive Savings Accounts": "Enables definition and tracking inactive Savings Accounts",
+    "External Id is a unique identifier": "External Id is a unique identifier",
+    "Floating interest rate and start date for this floating rate scheme": "Floating interest rate and start date for this floating rate scheme"
   },
   "countries": {
     "AF": "Afghanistan",
@@ -4810,5 +4876,6 @@
     "accounting": "Accounting and income settings",
     "refinancing": "Refinancing evidence",
     "recalculation": "Recalculation and variable installments"
-  }
+  },
+  "error.resource.not.found": "Resource not found"
 }

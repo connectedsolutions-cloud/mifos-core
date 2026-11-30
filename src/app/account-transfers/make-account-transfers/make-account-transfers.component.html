@@ -280,7 +280,7 @@
               <strong>{{ 'labels.commons.required' | translate }}</strong>
             </mat-error>
             <mat-error *ngIf="makeAccountTransferForm.controls.transferAmount.hasError('min')">
-              {{ 'labels.inputs.Amount' | translate }} {{ 'labels.commons.mustBeAtLeast' | translate }} 0.01
+              {{ 'labels.inputs.Amount' | translate }} {{ 'labels.commons.Must be at least' | translate }} 0.01
             </mat-error>
             <mat-error *ngIf="makeAccountTransferForm.get('transferAmount')?.hasError('amountExceedsBalance')">
               <fa-icon icon="exclamation-triangle" size="md"></fa-icon>
