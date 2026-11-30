@@ -1,4 +1,10 @@
-import { buildLoanHistory, collectPredecessorChain, groupLoanHistory, loanHistoryRail } from './loan-history.logic';
+import {
+  buildLoanHistory,
+  collectPredecessorChain,
+  groupLoanHistory,
+  loanHistoryRail,
+  presentLoanHistory
+} from './loan-history.logic';
 
 describe('loan history events', () => {
   const loan = {
@@ -65,7 +71,15 @@ describe('loan history events', () => {
           2024,
           7,
           15
-        ], amount: 320, principalPortion: 280, interestPortion: 40 }
+        ], amount: 320, principalPortion: 280, interestPortion: 40 },
+      {
+        id: 19,
+        type: { id: 2, value: 'Repayment' },
+        date: new Date(2026, 10, 29),
+        amount: 938.02,
+        principalPortion: 900,
+        interestPortion: 38.02
+      }
     ],
     loanTermVariations: [
       { id: 3, termType: { value: 'interestPause' }, termVariationApplicableFrom: [
@@ -194,14 +208,28 @@ describe('loan history events', () => {
     expect(events.find((event) => event.id === 'tx-18')?.labelKey).toBe('labels.inputs.Loan history balloon payment');
     expect(events.find((event) => event.id === 'balloon-3')?.reversed).toBe(true);
     expect(events.find((event) => event.id === 'tx-12')?.repayment).toBe(true);
+    expect(events.find((event) => event.id === 'tx-19')).toMatchObject({
+      repayment: true,
+      amount: 938.02,
+      date: [
+        2026,
+        11,
+        29
+      ]
+    });
     expect(events.find((event) => event.id === 'tx-10')?.repayment).toBe(false);
     expect(events.find((event) => event.id === 'tx-10')?.detail).toBeNull();
     expect(events.find((event) => event.id === 'schedule-1')).toMatchObject({
       repayment: true,
       amount: 210,
+      outstanding: 0,
       portions: { principal: 160, interest: 50, fee: 0, penalty: 0 }
     });
-    expect(events.find((event) => event.id === 'schedule-2')?.repayment).toBe(true);
+    expect(events.find((event) => event.id === 'schedule-2')).toMatchObject({
+      repayment: true,
+      amount: 210,
+      outstanding: 210
+    });
     expect(events.map((event) => event.iso)).toEqual([...events.map((event) => event.iso)].sort());
 
     const months = groupLoanHistory(events, 'es-MX');
@@ -248,5 +276,125 @@ describe('loan history events', () => {
       { loanId: 10, accountNo: '000010', clientId: 4 },
       { loanId: 20, accountNo: '000020', clientId: 2 }
     ]);
+  });
+
+  it('snaps today to the closest past event and keeps one date for the day', () => {
+    const events = buildLoanHistory({
+      loan: {
+        status: {},
+        timeline: {},
+        transactions: [
+          {
+            id: 3,
+            type: { id: 2, value: 'Repayment' },
+            date: [
+              2024,
+              8,
+              5
+            ],
+            amount: 50,
+            manuallyReversed: true
+          }
+        ],
+        repaymentSchedule: {
+          periods: [
+            {
+              period: 1,
+              dueDate: [
+                2024,
+                8,
+                5
+              ],
+              totalOriginalDueForPeriod: 50,
+              totalOutstandingForPeriod: 0
+            },
+            {
+              period: 2,
+              dueDate: [
+                2024,
+                9,
+                5
+              ],
+              totalOriginalDueForPeriod: 50,
+              totalOutstandingForPeriod: 20
+            },
+            {
+              period: 3,
+              dueDate: [
+                2024,
+                9,
+                5
+              ],
+              totalOriginalDueForPeriod: 10,
+              totalOutstandingForPeriod: 10
+            }
+          ]
+        }
+      },
+      delinquencyTags: [
+        {
+          id: 1,
+          delinquencyRange: { classification: 'NPA' },
+          addedOnDate: [
+            2024,
+            9,
+            18
+          ]
+        }
+      ]
+    });
+
+    const blocks = presentLoanHistory(events, 'es-MX', new Date(2024, 7, 20));
+    expect(blocks.map((block) => block.kind)).toEqual([
+      'month',
+      'today',
+      'month'
+    ]);
+    const august = blocks[0];
+    const september = blocks[2];
+    if (august.kind !== 'month' || september.kind !== 'month' || blocks[1].kind !== 'today') {
+      throw new Error('expected the August cut');
+    }
+    expect(blocks[1].open).toBe(true);
+    const augustEvents = august.rows.filter((row) => row.kind === 'event');
+    expect(augustEvents[0]).toMatchObject({
+      showDate: true,
+      card: 'paid',
+      pillKey: 'labels.inputs.Loan history installment paid'
+    });
+    expect(augustEvents[0].dayLabel).toContain('ago');
+    expect(augustEvents[1]).toMatchObject({
+      showDate: false,
+      card: 'alert',
+      pillKey: 'labels.inputs.Loan history voided pill'
+    });
+    const septemberEvents = september.rows.filter((row) => row.kind === 'event');
+    expect(septemberEvents[0]).toMatchObject({ showDate: true, card: 'pending' });
+    expect(septemberEvents[1]).toMatchObject({ showDate: false, card: 'pending' });
+    expect(septemberEvents[0].dot).toBe('pending');
+    expect(septemberEvents[2]).toMatchObject({ card: 'alert', pillText: 'NPA' });
+  });
+
+  it('marks a closed loan with its own card and no pill', () => {
+    const events = buildLoanHistory({
+      loan: {
+        status: { closedObligationsMet: true },
+        timeline: { closedOnDate: [
+            2024,
+            8,
+            15
+          ] },
+        transactions: []
+      }
+    });
+    const blocks = presentLoanHistory(events, 'es-MX', new Date(2024, 8, 1));
+    const rows = blocks.flatMap((block) => (block.kind === 'month' ? block.rows : []));
+    const closed = rows.find((row) => row.kind === 'event' && row.event.id === 'life-closed');
+    expect(closed).toMatchObject({
+      card: 'closed',
+      dot: 'closed',
+      pillKey: null,
+      pillTone: null
+    });
   });
 });

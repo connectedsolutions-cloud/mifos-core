@@ -40,11 +40,20 @@ describe('Loan history tab', () => {
                   1
                 ], amount: 40 }
             ],
-            repaymentSchedule: { periods: [{ period: 1, dueDate: [
+            repaymentSchedule: {
+              periods: [
+                { period: 1, dueDate: [
+                    2024,
+                    4,
+                    15
+                  ], totalOriginalDueForPeriod: 210, totalOutstandingForPeriod: 0, complete: true },
+                { period: 2, dueDate: [
                     2024,
                     8,
                     15
-                  ], totalOutstandingForPeriod: 210 }] }
+                  ], totalOriginalDueForPeriod: 210, totalOutstandingForPeriod: 80 }
+              ]
+            }
           }
         })
       }
@@ -97,6 +106,12 @@ describe('Loan history tab', () => {
           'Loan history excluded drafts': 'Borradores de balloon',
           'Loan history excluded journals': 'Líneas del diario',
           'Loan history submitted': 'Enviado',
+          'Loan history scheduled repayment': 'Cuota programada {{installment}}',
+          'Loan history installment remaining': 'Pendiente',
+          'Loan history installment paid': 'Pagada',
+          'Loan history voided pill': 'Anulado',
+          'Loan history today': 'Hoy',
+          'Loan history nothing scheduled': 'Nada programado después de hoy',
           Principal: 'Capital',
           Interest: 'Interés',
           Fees: 'Comisiones',
@@ -114,10 +129,14 @@ describe('Loan history tab', () => {
     const text = fixture.nativeElement.textContent;
     expect(text).toContain('Pago');
     expect(text).toContain('Entra en categoría A2');
-    expect(text).toContain('anulado');
+    expect(text).toContain('Anulado');
+    expect(text).toContain('Hoy');
     expect(text).toContain('Capital');
     expect(text).toContain('Calendario vigente');
     expect(text).toContain('Devengos');
+    expect(text).toContain('Cuota programada 1');
+    expect(text).toContain('Pagada');
+    expect(text).toContain('Pendiente');
     expect(text).not.toContain('Accrual');
   });
 });

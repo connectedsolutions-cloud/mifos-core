@@ -15,8 +15,9 @@ import {
   LoanHistorySource,
   buildLoanHistory,
   collectPredecessorChain,
-  groupLoanHistory,
+  presentLoanHistory,
   loanHistoryRail,
+  LoanHistoryBlock,
   LoanPredecessorLink
 } from './loan-history.logic';
 
@@ -31,7 +32,7 @@ import {
   ]
 })
 export class LoanHistoryTabComponent implements OnInit {
-  months: LoanHistoryMonth[] = [];
+  blocks: LoanHistoryBlock[] = [];
   rail: LoanHistoryRail = { nextDue: null, nextAmount: null, balloonAmount: null };
   selectedId: string | null = null;
   predecessors: LoanPredecessorLink[] = [];
@@ -67,7 +68,7 @@ export class LoanHistoryTabComponent implements OnInit {
       )
       .subscribe((source) => {
         const events = buildLoanHistory(source as LoanHistorySource);
-        this.months = groupLoanHistory(events, this.translate.currentLang || 'es-MX');
+        this.blocks = presentLoanHistory(events, this.translate.currentLang || 'es-MX');
         this.rail = loanHistoryRail(source.loan, source.balloons);
         this.selectedId = events.find((event) => event.portions)?.id ?? events[0]?.id ?? null;
         this.predecessors = [];

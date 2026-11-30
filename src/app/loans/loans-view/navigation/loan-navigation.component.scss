@@ -68,6 +68,10 @@ a:focus-visible {
   overflow-x: auto;
 }
 
+.loan-section-content:has(mifosx-loan-history-tab) {
+  overflow-x: visible;
+}
+
 @media (width <= 960px) {
   .loan-section-layout.has-sections {
     grid-template-columns: minmax(0, auto);

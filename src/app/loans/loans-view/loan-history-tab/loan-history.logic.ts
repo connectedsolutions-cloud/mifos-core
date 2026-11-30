@@ -1,3 +1,22 @@
+export type LoanHistorySignal =
+  | 'paid'
+  | 'pending'
+  | 'voided'
+  | 'alert'
+  | 'category'
+  | 'pause'
+  | 'frozen'
+  | 'mora'
+  | 'blocked'
+  | 'clear'
+  | 'restricted'
+  | 'approved'
+  | 'closed'
+  | 'credit'
+  | 'rescheduled';
+
+export type LoanHistoryCard = 'neutral' | 'paid' | 'pending' | 'alert' | 'freeze' | 'rescheduled' | 'closed';
+
 export interface LoanHistoryEvent {
   id: string;
   date: number[];
@@ -6,12 +25,14 @@ export interface LoanHistoryEvent {
   labelParams?: Record<string, string>;
   catalogLabel?: string;
   amount: number | null;
+  outstanding: number | null;
   reversed: boolean;
   alert: boolean;
   portions: { principal: number; interest: number; fee: number; penalty: number } | null;
   link: string[] | null;
   detail: string | null;
   repayment: boolean;
+  signal: LoanHistorySignal | null;
 }
 
 export interface LoanHistoryMonth {
@@ -76,6 +97,13 @@ const REPAYMENT_TRANSACTION_TYPES = new Set([
   28
 ]);
 
+const ALERT_TRANSACTION_TYPES = new Set([
+  6,
+  25,
+  27,
+  38
+]);
+
 const TERM_LABELS: Record<string, string> = {
   emiAmount: 'labels.inputs.Loan history emi change',
   interestRate: 'labels.inputs.Loan history interest rate change',
@@ -90,6 +118,13 @@ const TERM_LABELS: Record<string, string> = {
 };
 
 export function toDateParts(value: unknown): number[] | null {
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    return [
+      value.getFullYear(),
+      value.getMonth() + 1,
+      value.getDate()
+    ];
+  }
   if (Array.isArray(value) && value.length >= 3) {
     const year = Number(value[0]);
     const month = Number(value[1]);
@@ -170,6 +205,80 @@ export function groupLoanHistory(events: LoanHistoryEvent[], locale: string): Lo
   );
 }
 
+export interface LoanHistoryEventRow {
+  kind: 'event';
+  event: LoanHistoryEvent;
+  showDate: boolean;
+  dayLabel: string;
+  card: LoanHistoryCard;
+  dot: LoanHistoryCard;
+  pillKey: string | null;
+  pillText: string | null;
+  pillTone: string | null;
+}
+
+export interface LoanHistoryTodayBlock {
+  kind: 'today';
+  open: boolean;
+}
+
+export type LoanHistoryMonthBlock = {
+  kind: 'month';
+  key: string;
+  label: string;
+  rows: Array<LoanHistoryEventRow | LoanHistoryTodayBlock>;
+};
+
+export type LoanHistoryBlock = LoanHistoryMonthBlock | LoanHistoryTodayBlock;
+
+export function presentLoanHistory(events: LoanHistoryEvent[], locale: string, today = new Date()): LoanHistoryBlock[] {
+  const todayKey = iso([
+    today.getFullYear(),
+    today.getMonth() + 1,
+    today.getDate()
+  ]);
+  const blocks: LoanHistoryBlock[] = [];
+  let month: LoanHistoryMonthBlock | null = null;
+  let placed = false;
+  let seenDate = '';
+
+  const flush = () => {
+    if (month && month.rows.length) {
+      blocks.push(month);
+    }
+    month = null;
+    seenDate = '';
+  };
+
+  for (const event of events) {
+    if (!placed && event.iso > todayKey) {
+      const sameMonth = month?.key === event.iso.slice(0, 7);
+      if (sameMonth && month) {
+        month.rows.push({ kind: 'today', open: true });
+      } else {
+        flush();
+        blocks.push({ kind: 'today', open: true });
+      }
+      placed = true;
+      seenDate = '';
+    }
+    const key = event.iso.slice(0, 7);
+    if (!month || month.key !== key) {
+      flush();
+      month = { kind: 'month', key, label: monthLabel(event.date, locale), rows: [] };
+    }
+    const showDate = event.iso !== seenDate;
+    seenDate = event.iso;
+    month.rows.push(eventRow(event, showDate, locale));
+  }
+  flush();
+  if (!placed && events.length) {
+    blocks.push({ kind: 'today', open: false });
+  }
+  markDayDots(blocks);
+  return blocks;
+}
+
 export function loanHistoryRail(loan: any, balloons: { operations?: any[] } | null | undefined): LoanHistoryRail {
   const periods = loan?.repaymentSchedule?.periods || [];
   const next = periods
@@ -212,6 +321,7 @@ function transactionEvent(transaction: any, balloonRepayments: Set<number>): Loa
     alert: Boolean(transaction.manuallyReversed),
     portions,
     repayment: REPAYMENT_TRANSACTION_TYPES.has(typeId),
+    signal: transactionSignal(typeId, Boolean(transaction.manuallyReversed)),
     link: [
       '../transactions',
       String(transaction.id)],
@@ -234,6 +344,7 @@ function scheduleEvents(loan: any): LoanHistoryEvent[] {
     const penalty = Number(period.penaltyChargesDue) || 0;
     const portions = principal || interest || fee || penalty ? { principal, interest, fee, penalty } : null;
     const amount = firstAmount(period.totalOriginalDueForPeriod, period.totalDueForPeriod, portionTotal(portions));
+    const outstanding = scheduleOutstanding(period);
     return [
       make({
         id: `schedule-${period.period}`,
@@ -241,6 +352,8 @@ function scheduleEvents(loan: any): LoanHistoryEvent[] {
         labelKey: 'labels.inputs.Loan history scheduled repayment',
         labelParams: { installment: String(period.period) },
         amount,
+        outstanding,
+        signal: outstanding === 0 ? 'paid' : outstanding != null && outstanding > 0 ? 'pending' : null,
         portions,
         repayment: true,
         link: ['../repayment-schedule']
@@ -638,6 +751,17 @@ function asList(value: any): any[] {
   return [];
 }
 
+function scheduleOutstanding(period: any): number | null {
+  if (period?.totalOutstandingForPeriod != null && period.totalOutstandingForPeriod !== '') {
+    const amount = Number(period.totalOutstandingForPeriod);
+    return Number.isFinite(amount) ? amount : null;
+  }
+  if (period?.complete === true) {
+    return 0;
+  }
+  return null;
+}
+
 function firstAmount(...values: unknown[]): number | null {
   for (const value of values) {
     const amount = Number(value);
@@ -658,21 +782,176 @@ function portionTotal(portions: LoanHistoryEvent['portions']): number {
 function make(
   event: Omit<
     LoanHistoryEvent,
-    'iso' | 'amount' | 'reversed' | 'alert' | 'portions' | 'link' | 'detail' | 'repayment'
+    'iso' | 'amount' | 'outstanding' | 'reversed' | 'alert' | 'portions' | 'link' | 'detail' | 'repayment' | 'signal'
   > &
     Partial<LoanHistoryEvent>
 ): LoanHistoryEvent {
   return {
     amount: null,
+    outstanding: null,
     reversed: false,
     alert: false,
     portions: null,
     link: null,
     detail: null,
     repayment: false,
+    signal: null,
     ...event,
     iso: iso(event.date)
   };
+}
+
+const SIGNAL_BY_LABEL: Record<string, LoanHistorySignal> = {
+  'labels.inputs.Loan history entered category': 'category',
+  'labels.inputs.Loan history interest pause': 'pause',
+  'labels.inputs.Loan history delinquency pause': 'pause',
+  'labels.inputs.Loan history freeze': 'frozen',
+  'labels.inputs.Loan history mora freeze': 'mora',
+  'labels.inputs.Loan history blocked': 'blocked',
+  'labels.inputs.Loan history unblocked': 'clear',
+  'labels.inputs.Loan history restricted': 'restricted',
+  'labels.inputs.Loan history reschedule approved': 'approved',
+  'labels.inputs.Loan history reschedule rejected': 'alert',
+  'labels.inputs.Loan history closed': 'closed',
+  'labels.inputs.Loan history overpaid': 'credit',
+  'labels.inputs.Loan history closed rescheduled': 'rescheduled',
+  'labels.inputs.Loan history rejected': 'alert',
+  'labels.inputs.Loan history written off': 'alert',
+  'labels.inputs.Loan history charged off': 'alert',
+  'labels.inputs.Loan history balloon reversed': 'alert'
+};
+
+const PILL_KEYS: Record<string, string> = {
+  paid: 'labels.inputs.Loan history installment paid',
+  pending: 'labels.inputs.Loan history installment remaining',
+  voided: 'labels.inputs.Loan history voided pill',
+  pause: 'labels.inputs.Loan history pause pill',
+  frozen: 'labels.inputs.Loan history frozen pill',
+  mora: 'labels.inputs.Loan history mora pill',
+  blocked: 'labels.inputs.Loan history block pill',
+  clear: 'labels.inputs.Loan history clear pill',
+  restricted: 'labels.inputs.Loan history restriction pill',
+  approved: 'labels.inputs.Loan history schedule pill',
+  credit: 'labels.inputs.Loan history credit balance pill'
+};
+
+const CARD_BY_SIGNAL: Record<LoanHistorySignal, LoanHistoryCard> = {
+  paid: 'paid',
+  pending: 'pending',
+  voided: 'alert',
+  alert: 'alert',
+  category: 'alert',
+  blocked: 'alert',
+  clear: 'paid',
+  closed: 'closed',
+  credit: 'paid',
+  approved: 'paid',
+  frozen: 'freeze',
+  mora: 'freeze',
+  restricted: 'freeze',
+  pause: 'neutral',
+  rescheduled: 'rescheduled'
+};
+
+const PILL_TONE: Record<string, string> = {
+  paid: 'paid',
+  clear: 'paid',
+  pending: 'pending',
+  voided: 'alert',
+  frozen: 'freeze',
+  mora: 'freeze',
+  restricted: 'freeze',
+  pause: 'pause',
+  approved: 'solid',
+  credit: 'credit',
+  blocked: 'solid-alert',
+  category: 'solid-alert'
+};
+
+const CARD_RANK: Record<LoanHistoryCard, number> = {
+  neutral: 0,
+  rescheduled: 1,
+  paid: 2,
+  closed: 3,
+  freeze: 4,
+  pending: 5,
+  alert: 6
+};
+
+function transactionSignal(typeId: number, reversed: boolean): LoanHistorySignal | null {
+  if (reversed) {
+    return 'voided';
+  }
+  if (ALERT_TRANSACTION_TYPES.has(typeId)) {
+    return 'alert';
+  }
+  if (REPAYMENT_TRANSACTION_TYPES.has(typeId)) {
+    return 'paid';
+  }
+  return null;
+}
+
+function eventSignal(event: LoanHistoryEvent): LoanHistorySignal | null {
+  if (event.reversed) {
+    return 'voided';
+  }
+  if (event.signal) {
+    return event.signal;
+  }
+  return event.labelKey ? SIGNAL_BY_LABEL[event.labelKey] || null : null;
+}
+
+function eventRow(event: LoanHistoryEvent, showDate: boolean, locale: string): LoanHistoryEventRow {
+  const signal = eventSignal(event);
+  return {
+    kind: 'event',
+    event,
+    showDate,
+    dayLabel: dayLabel(event.date, locale),
+    card: signal ? CARD_BY_SIGNAL[signal] : 'neutral',
+    dot: 'neutral',
+    pillKey: signal && signal !== 'category' ? PILL_KEYS[signal] || null : null,
+    pillText: signal === 'category' ? event.labelParams?.category || null : null,
+    pillTone: signal ? PILL_TONE[signal] || null : null
+  };
+}
+
+function markDayDots(blocks: LoanHistoryBlock[]): void {
+  for (const block of blocks) {
+    if (block.kind !== 'month') {
+      continue;
+    }
+    let index = 0;
+    while (index < block.rows.length) {
+      const row = block.rows[index];
+      if (row.kind !== 'event') {
+        index += 1;
+        continue;
+      }
+      const day = row.event.iso;
+      let tone = row.card;
+      let end = index;
+      while (end < block.rows.length) {
+        const candidate = block.rows[end];
+        if (candidate.kind !== 'event' || candidate.event.iso !== day) {
+          break;
+        }
+        if (CARD_RANK[candidate.card] > CARD_RANK[tone]) {
+          tone = candidate.card;
+        }
+        end += 1;
+      }
+      row.dot = tone;
+      index = end;
+    }
+  }
+}
+
+function dayLabel(parts: number[], locale: string): string {
+  const formatted = new Intl.DateTimeFormat(locale || 'es-MX', { day: 'numeric', month: 'short' })
+    .format(new Date(parts[0], parts[1] - 1, parts[2]))
+    .replace(/\./g, '');
+  return (locale || 'es-MX').toLowerCase().startsWith('es') ? formatted.toLowerCase() : formatted;
 }
 
 function iso(parts: number[]): string {
