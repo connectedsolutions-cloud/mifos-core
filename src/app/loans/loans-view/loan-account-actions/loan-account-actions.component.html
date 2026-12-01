@@ -47,6 +47,7 @@
 <mifosx-disburse [dataObject]="actionButtonData" *ngIf="actions['Disburse']"></mifosx-disburse>
 <mifosx-withdrawn-by-client *ngIf="actions['Withdrawn by Client']"></mifosx-withdrawn-by-client>
 <mifosx-add-collateral [dataObject]="actionButtonData" *ngIf="actions['Add Collateral']"></mifosx-add-collateral>
+<mifosx-reverse-committee-funding *ngIf="actions['Reverse Committee Funds']"></mifosx-reverse-committee-funding>
 <mifosx-undo-disbursal
   *ngIf="actions['Undo Disbursal'] || actions['Undo Last Disbursal']"
   [actionName]="actionName"

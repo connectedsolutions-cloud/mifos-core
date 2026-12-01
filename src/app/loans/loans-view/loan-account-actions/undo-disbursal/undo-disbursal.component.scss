@@ -1,3 +1,35 @@
 .container {
-  max-width: 37rem;
+  max-width: 64rem;
+}
+
+.journal-scroll {
+  overflow-x: auto;
+  margin-block: 1rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+caption {
+  text-align: start;
+  font-weight: 600;
+  padding-bottom: 0.75rem;
+}
+
+th,
+td {
+  padding: 0.75rem;
+  text-align: start;
+  border-bottom: 1px solid var(--mat-sys-outline-variant, #d6d9dc);
+}
+
+td:last-child {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+mat-checkbox {
+  margin-block: 0.5rem 1rem;
 }

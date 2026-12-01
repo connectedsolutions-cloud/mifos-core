@@ -1,3 +1,44 @@
+<section *ngIf="committeeFunding?.available" class="committee-funding-history">
+  <h3>{{ 'committeeFunding.history' | translate }}</h3>
+  <p>
+    {{ 'committeeFunding.session' | translate }} {{ committeeFunding.sessionId }} ·
+    {{ 'committeeFunding.states.' + committeeFunding.readiness | translate }}
+  </p>
+  <p>
+    {{ 'committeeFunding.preparedOn' | translate }} {{ committeeFunding.operationDate
+    }}<span *ngIf="committeeFunding.readyDate">
+      · {{ 'committeeFunding.readyOn' | translate }} {{ committeeFunding.readyDate }}</span
+    >
+  </p>
+  <p *ngIf="committeeFunding.reversalDate">
+    {{ 'committeeFunding.reversedOn' | translate }} {{ committeeFunding.reversalDate }} ·
+    {{ 'committeeFunding.destinations.' + committeeFunding.destination | translate }} ·
+    {{ committeeFunding.receiptReference
+    }}<span *ngIf="committeeFunding.bankReference"> · {{ committeeFunding.bankReference }}</span>
+  </p>
+  <a
+    *ngIf="committeeFunding.reversalTransactionId"
+    [routerLink]="['/accounting/journal-entries/transactions/view', committeeFunding.reversalTransactionId]"
+    >{{ 'committeeFunding.voucher' | translate }}
+    {{ committeeFunding.reversalRefNum || committeeFunding.reversalTransactionId }}</a
+  >
+  <ul *ngIf="committeeFunding.history?.length > 1">
+    <li *ngFor="let attempt of committeeFunding.history">
+      {{ 'committeeFunding.session' | translate }} {{ attempt.sessionId }} ·
+      {{ 'committeeFunding.states.' + attempt.readiness | translate
+      }}<span *ngIf="attempt.reversalDate">
+        · {{ attempt.reversalDate }} · {{ 'committeeFunding.destinations.' + attempt.destination | translate }} ·
+        {{ attempt.receiptReference }}</span
+      ><span *ngIf="attempt.note"> · {{ attempt.note }}</span
+      ><a
+        *ngIf="attempt.reversalDate"
+        [routerLink]="['/accounting/journal-entries/transactions/view', 'COMTE-R' + attempt.operationId]"
+      >
+        · {{ 'committeeFunding.voucher' | translate }} {{ attempt.voucherId }}</a
+      >
+    </li>
+  </ul>
+</section>
 <div class="loan-history">
   <div class="loan-history-list">
     <p *ngIf="!blocks.length && !predecessors.length" class="loan-history-empty">

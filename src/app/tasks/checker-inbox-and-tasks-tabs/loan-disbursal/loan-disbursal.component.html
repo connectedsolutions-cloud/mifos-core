@@ -1,5 +1,22 @@
-<div class="tab-container mat-typography" *ngIf="loans && loans.length > 0">
+<div class="tab-container mat-typography" *ngIf="loans">
   <div class="layout-row align-start-center">
+    <mat-form-field
+      ><mat-label>{{ 'committeeFunding.readiness' | translate }}</mat-label
+      ><mat-select [value]="committeeFundingReadiness" (selectionChange)="filterFunding($event.value)"
+        ><mat-option value="">{{ 'committeeFunding.allStates' | translate }}</mat-option
+        ><mat-option *ngFor="let state of ['PREPARED', 'READY_AT_CASHIER', 'REVERSED']" [value]="state">{{
+          'committeeFunding.states.' + state | translate
+        }}</mat-option></mat-select
+      ></mat-form-field
+    >
+    <button
+      mat-button
+      type="button"
+      [disabled]="fundingLoading || fundingLoadFailed || !dataSource?.filteredData?.length"
+      (click)="exportFundingReview()"
+    >
+      {{ 'committeeFunding.exportList' | translate }}
+    </button>
     <div class="search-box flex-40">
       <mat-form-field class="flex-fill flex-90">
         <input
@@ -10,13 +27,32 @@
       </mat-form-field>
     </div>
     <div class="flex-60">
-      <button mat-raised-button color="success" *mifosxHasPermission="'APPROVE_LOAN'" (click)="disburseLoan()">
+      <button
+        mat-raised-button
+        color="success"
+        *mifosxHasPermission="'APPROVE_LOAN'"
+        (click)="disburseLoan()"
+        [disabled]="fundingLoading || fundingLoadFailed || !selection.hasValue()"
+      >
         <fa-icon icon="check" class="m-r-10"></fa-icon>{{ 'labels.menus.Disburse' | translate }}
       </button>
     </div>
   </div>
 
+  <p role="status" *ngIf="fundingLoading">{{ 'committeeFunding.loading' | translate }}</p>
+  <p role="alert" *ngIf="fundingLoadFailed">{{ 'committeeFunding.loadFailed' | translate }}</p>
   <table mat-table [dataSource]="dataSource">
+    <ng-container matColumnDef="committeeFundingReadiness"
+      ><th mat-header-cell *matHeaderCellDef>{{ 'committeeFunding.readiness' | translate }}</th>
+      <td mat-cell *matCellDef="let loan">
+        {{
+          (loan.committeeFundingReadiness
+            ? 'committeeFunding.states.' + loan.committeeFundingReadiness
+            : 'committeeFunding.notTracked'
+          ) | translate
+        }}
+      </td></ng-container
+    >
     <ng-container matColumnDef="select">
       <th mat-header-cell *matHeaderCellDef>
         <mat-checkbox

@@ -210,6 +210,32 @@
     </mat-menu>
   </mat-card-header>
 
+  <section class="committee-funding-summary" *ngIf="committeeFunding?.readiness">
+    <h4>{{ 'committeeFunding.readiness' | translate }}</h4>
+    <p>
+      {{ 'committeeFunding.states.' + committeeFunding.readiness | translate }}
+      <span *ngIf="committeeFunding.sessionId">
+        · {{ 'committeeFunding.session' | translate }} {{ committeeFunding.sessionId }}</span
+      >
+      <span *ngIf="committeeFunding.reversalDate">
+        · {{ committeeFunding.reversalDate }} ·
+        {{ 'committeeFunding.destinations.' + committeeFunding.destination | translate }} ·
+        {{ committeeFunding.receiptReference }}</span
+      >
+      <span *ngIf="committeeFunding.bankReference">
+        · {{ 'committeeFunding.bankReference' | translate }}: {{ committeeFunding.bankReference }}</span
+      >
+      <a
+        *ngIf="committeeFunding.reversalTransactionId"
+        [routerLink]="['/accounting/journal-entries/transactions/view', committeeFunding.reversalTransactionId]"
+      >
+        · {{ committeeFunding.reversalRefNum || committeeFunding.reversalTransactionId }}</a
+      >
+      <span *ngIf="committeeFunding.voucherId">
+        · {{ 'committeeFunding.voucher' | translate }} {{ committeeFunding.voucherId }}</span
+      >
+    </p>
+  </section>
   <mat-card-content>
     <mifosx-loan-navigation
       [loanId]="loanId"

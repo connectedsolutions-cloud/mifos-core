@@ -8,6 +8,7 @@ import { SettingsService } from 'app/settings/settings.service';
 
 /** Custom Services */
 import { LoansService } from '../loans.service';
+import { CommitteeFunding, DisbursalReversalService, canShowCommitteeReversal } from '../disbursal-reversal.service';
 import { LoanViewRefreshService } from '../loan-view-refresh.service';
 
 /** Custom Buttons Configuration */
@@ -71,6 +72,7 @@ import { LoanNavigationComponent } from './navigation/loan-navigation.component'
 export class LoansViewComponent implements OnInit {
   /** Loan Details Data */
   loanDetailsData: any;
+  committeeFunding: CommitteeFunding | null = null;
   /** Loan Datatables */
   loanDatatables: any;
   /** Recalculate Interest */
@@ -110,7 +112,8 @@ export class LoansViewComponent implements OnInit {
     public dialog: MatDialog,
     private dateUtils: Dates,
     private settingsService: SettingsService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private reversals: DisbursalReversalService
   ) {
     this.route.data.subscribe(
       (data: { loanDetailsData: any; loanDatatables: any; loanArrearsDelinquencyConfig: any }) => {
@@ -142,6 +145,7 @@ export class LoansViewComponent implements OnInit {
       }
     }
     this.setConditionalButtons();
+    this.loadCommitteeFunding();
     if (this.router.url.includes('clients')) {
       this.entityType = 'Client';
     } else if (this.router.url.includes('groups')) {
@@ -172,6 +176,7 @@ export class LoansViewComponent implements OnInit {
         });
         this.status = this.loanDetailsData.status.value;
         this.setConditionalButtons();
+        this.loadCommitteeFunding();
         this.loanDelinquencyClassification();
         this.cdr.detectChanges();
       }
@@ -179,6 +184,7 @@ export class LoansViewComponent implements OnInit {
   }
 
   private applyLoanDetailsData(loanDetailsData: any, loanDatatables?: any, loanArrearsDelinquencyConfig?: any): void {
+    this.committeeFunding = null;
     this.loanDetailsData = loanDetailsData;
     this.status = loanDetailsData.status.value;
     if (loanDatatables !== undefined) {
@@ -212,9 +218,38 @@ export class LoansViewComponent implements OnInit {
     }
   }
 
+  private loadCommitteeFunding(): void {
+    const loanId = this.loanId;
+    this.committeeFunding = null;
+    this.reversals.committeeFunding(loanId).subscribe({
+      next: (funding) => {
+        if (String(loanId) !== String(this.loanId)) {
+          return;
+        }
+        this.committeeFunding = funding;
+        this.setConditionalButtons();
+      },
+      error: () => {
+        if (String(loanId) === String(this.loanId)) {
+          this.committeeFunding = null;
+          this.setConditionalButtons();
+        }
+      }
+    });
+  }
+
   // Defines the buttons based on the status of the loan account
   setConditionalButtons() {
     this.buttonConfig = new LoansAccountButtonConfiguration(this.status, this.loanSubStatus);
+    if (canShowCommitteeReversal(this.loanDetailsData.status?.waitingForDisbursal === true, this.committeeFunding)) {
+      const action = {
+        name: 'Reverse Committee Funds',
+        icon: 'undo',
+        taskPermissionName: 'REVERSECOMMITTEEFUNDING_LOAN'
+      };
+      const undoIndex = this.buttonConfig.buttonsArray.findIndex((item) => item.name === 'Undo Disbursal');
+      this.buttonConfig.buttonsArray.splice(undoIndex < 0 ? 0 : undoIndex, 0, action);
+    }
 
     if (this.status === 'Submitted and pending approval') {
       this.buttonConfig.addOption({

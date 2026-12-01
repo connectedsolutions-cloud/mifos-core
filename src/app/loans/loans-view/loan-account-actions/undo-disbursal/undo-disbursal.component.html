@@ -1,23 +1,92 @@
 <div class="container mat-elevation-z8">
   <mat-card>
     <mat-card-content>
-      <p *ngIf="loadFailed">{{ 'refinancing.loadFailed' | translate }}</p>
+      <h2>{{ 'labels.menus.' + actionName | translate }}</h2>
+      <p>{{ 'disbursalUndo.explanation' | translate }}</p>
+      <p role="status" *ngIf="loading">{{ 'committeeFunding.loading' | translate }}</p>
+      <p role="alert" *ngIf="loadFailed">{{ 'committeeFunding.loadFailed' | translate }}</p>
+      <button mat-button type="button" *ngIf="loadFailed" (click)="refreshPreview()">
+        {{ 'committeeFunding.retry' | translate }}
+      </button>
       <ng-container *ngIf="refinancing">
         <h3>{{ 'refinancing.reverse' | translate }}</h3>
         <p>{{ 'refinancing.reverseExplanation' | translate }}</p>
         <mifosx-refinancing [loanId]="loanId" [reviewOnly]="true"></mifosx-refinancing>
-        <mat-form-field
-          ><mat-label>{{ 'labels.inputs.Transaction Date' | translate }}</mat-label
-          ><input matInput type="date" [readonly]="true" [formControl]="transactionDate"
-        /></mat-form-field>
       </ng-container>
       <div class="layout-column">
-        <mat-form-field class="flex-fill">
-          <mat-label>{{ 'labels.inputs.Note' | translate }}</mat-label>
-          <textarea matInput required [formControl]="note" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
+        <mat-form-field
+          ><mat-label>{{ 'committeeFunding.reversalDate' | translate }}</mat-label
+          ><input
+            matInput
+            type="date"
+            [formControl]="transactionDate"
+            [min]="preview?.earliestReversalDate"
+            [max]="businessDate"
+          /><mat-hint>{{ 'committeeFunding.dateHint' | translate }}</mat-hint></mat-form-field
+        >
+        <ul *ngIf="preview?.blockers?.length" role="alert">
+          <li *ngFor="let blocker of preview.blockers">
+            {{ blockerKey(blocker) | translate: blockerParams(blocker) }}
+          </li>
+        </ul>
+        <div class="journal-scroll" *ngIf="preview?.journals?.length">
+          <table>
+            <caption>
+              {{
+                'disbursalUndo.originalPostings' | translate
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th>{{ 'committeeFunding.journal' | translate }}</th>
+                <th>{{ 'committeeFunding.account' | translate }}</th>
+                <th>{{ 'committeeFunding.office' | translate }}</th>
+                <th>{{ 'committeeFunding.date' | translate }}</th>
+                <th>{{ 'committeeFunding.type' | translate }}</th>
+                <th>{{ 'committeeFunding.amount' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let entry of preview.journals">
+                <td>
+                  <a
+                    *ngIf="entry.transactionId; else journalId"
+                    [routerLink]="['/accounting/journal-entries/transactions/view', entry.transactionId]"
+                    >{{ entry.refNum || entry.transactionId }}</a
+                  ><ng-template #journalId>{{ entry.journalEntryId || entry.id }}</ng-template
+                  ><span *ngIf="entry.voucherId">
+                    · {{ 'committeeFunding.voucher' | translate }} {{ entry.voucherId }}</span
+                  >
+                </td>
+                <td>{{ entry.accountCode || entry.accountId }} {{ entry.accountName }}</td>
+                <td>{{ entry.officeId }}</td>
+                <td>{{ entry.date }}</td>
+                <td>{{ (entry.debit ? 'disbursalUndo.debit' : 'disbursalUndo.credit') | translate }}</td>
+                <td>{{ entry.amount | number: '1.2-2' }} {{ entry.currencyCode }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ng-container *ngIf="preview?.recoveryRequired">
+          <p>{{ 'disbursalUndo.recoveryExplanation' | translate }}</p>
+          <mat-checkbox [formControl]="fundsRecovered">{{ 'disbursalUndo.fundsRecovered' | translate }}</mat-checkbox>
+          <mat-form-field
+            ><mat-label>{{ 'disbursalUndo.recoveryReference' | translate }}</mat-label
+            ><input matInput [formControl]="recoveryReference" maxlength="100"
+          /></mat-form-field>
+        </ng-container>
+        <mat-form-field class="flex-fill"
+          ><mat-label>{{ 'labels.inputs.Note' | translate }}</mat-label
+          ><textarea
+            matInput
+            required
+            [formControl]="note"
+            cdkTextareaAutosize
+            cdkAutosizeMinRows="2"
+            maxlength="1000"
+          ></textarea>
         </mat-form-field>
       </div>
-
       <mat-card-actions class="layout-row align-center gap-5px responsive-column">
         <button type="button" mat-raised-button [routerLink]="['../../general']">
           {{ 'labels.buttons.Cancel' | translate }}
@@ -25,15 +94,9 @@
         <button
           mat-raised-button
           color="primary"
-          [disabled]="
-            loading ||
-            loadFailed ||
-            submitting ||
-            note?.invalid ||
-            (refinancing && (!refinancing.canReverse || transactionDate.invalid))
-          "
+          [disabled]="!canSubmit"
           (click)="submit()"
-          *mifosxHasPermission="'DISBURSALUNDO_LOAN'"
+          *mifosxHasPermission="actionName === 'Undo Last Disbursal' ? 'DISBURSALLASTUNDO_LOAN' : 'DISBURSALUNDO_LOAN'"
         >
           {{ 'labels.buttons.Submit' | translate }}
         </button>

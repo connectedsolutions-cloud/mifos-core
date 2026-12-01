@@ -68,8 +68,11 @@ export class TasksService {
   /**
    * Get all loans to be created
    */
-  getAllLoansToBeDisbursed(): Observable<any> {
-    const httpParams = new HttpParams().set('limit', '1000').set('status', '200');
+  getAllLoansToBeDisbursed(committeeFundingReadiness?: string): Observable<any> {
+    let httpParams = new HttpParams().set('limit', '1000').set('status', '200');
+    if (committeeFundingReadiness) {
+      httpParams = httpParams.set('committeeFundingReadiness', committeeFundingReadiness);
+    }
     return this.http.get('/loans', { params: httpParams });
   }
 

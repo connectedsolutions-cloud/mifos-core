@@ -4,3 +4,20 @@
   gap: 10px;
   margin-top: 8px;
 }
+
+.committee-funding-summary {
+  padding: 1rem 1.5rem;
+
+  h4 {
+    margin: 0 0 0.5rem;
+  }
+
+  p {
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+}

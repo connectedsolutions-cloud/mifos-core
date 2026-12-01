@@ -4,6 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { forkJoin, of, firstValueFrom } from 'rxjs';
 import { catchError, map, switchMap, take } from 'rxjs/operators';
+import { CommitteeFunding, DisbursalReversalService } from 'app/loans/disbursal-reversal.service';
 import { LoansService } from 'app/loans/loans.service';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
@@ -33,6 +34,8 @@ import {
 })
 export class LoanHistoryTabComponent implements OnInit {
   blocks: LoanHistoryBlock[] = [];
+  committeeFunding: CommitteeFunding | null = null;
+  private readonly reversals = inject(DisbursalReversalService);
   rail: LoanHistoryRail = { nextDue: null, nextAmount: null, balloonAmount: null };
   selectedId: string | null = null;
   predecessors: LoanPredecessorLink[] = [];
@@ -61,12 +64,14 @@ export class LoanHistoryTabComponent implements OnInit {
             accountStatusHistory: this.loansService.getAccountStatusHistory(loanId).pipe(catchError(() => of([]))),
             freezeHistory: this.loansService.getLoanFreezeHistory(loanId).pipe(catchError(() => of([]))),
             balloons: this.loansService.getLoanBalloons(loanId).pipe(catchError(() => of(null))),
-            reschedules: this.loansService.loanRescheduleRequests(loanId).pipe(catchError(() => of([])))
+            reschedules: this.loansService.loanRescheduleRequests(loanId).pipe(catchError(() => of([]))),
+            committeeFunding: this.reversals.committeeFunding(loanId).pipe(catchError(() => of(null)))
           });
         }),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((source) => {
+        this.committeeFunding = source.committeeFunding;
         const events = buildLoanHistory(source as LoanHistorySource);
         this.blocks = presentLoanHistory(events, this.translate.currentLang || 'es-MX');
         this.rail = loanHistoryRail(source.loan, source.balloons);

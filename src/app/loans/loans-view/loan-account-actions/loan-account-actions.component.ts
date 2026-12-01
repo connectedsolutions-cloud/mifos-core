@@ -31,6 +31,7 @@ import { LoanReagingComponent } from './loan-reaging/loan-reaging.component';
 import { LoanReamortizeComponent } from './loan-reamortize/loan-reamortize.component';
 import { AddInterestPauseComponent } from './add-interest-pause/add-interest-pause.component';
 import { UndoWriteOffComponent } from './undo-write-off/undo-write-off.component';
+import { ReverseCommitteeFundingComponent } from './reverse-committee-funding/reverse-committee-funding.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 /**
@@ -62,6 +63,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     WithdrawnByClientComponent,
     AddCollateralComponent,
     UndoDisbursalComponent,
+    ReverseCommitteeFundingComponent,
     LoanScreenReportsComponent,
     ApproveLoanComponent,
     AddLoanChargeComponent,
@@ -99,6 +101,7 @@ export class LoanAccountActionsComponent {
     Disburse: boolean;
     'Withdrawn by Client': boolean;
     'Undo Disbursal': boolean;
+    'Reverse Committee Funds': boolean;
     'Undo Last Disbursal': boolean;
     'Loan Screen Reports': boolean;
     Approve: boolean;
@@ -139,6 +142,7 @@ export class LoanAccountActionsComponent {
     Disburse: false,
     'Withdrawn by Client': false,
     'Undo Disbursal': false,
+    'Reverse Committee Funds': false,
     'Undo Last Disbursal': false,
     'Loan Screen Reports': false,
     Approve: false,

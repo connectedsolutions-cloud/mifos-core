@@ -21,6 +21,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
 
 /** Custom Services */
+import { fundingReviewCsv, downloadFundingReview } from 'app/loans/disbursal-reversal.service';
 import { TasksService } from '../../tasks.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
@@ -66,8 +67,14 @@ export class LoanDisbursalComponent {
     'client',
     'loanAccountNumber',
     'loanProduct',
-    'principal'
+    'principal',
+    'committeeFundingReadiness'
   ];
+
+  committeeFundingReadiness = '';
+  fundingLoading = false;
+  fundingLoadFailed = false;
+  private fundingRequest = 0;
 
   /**
    * Retrieves the loans data from `resolve`.
@@ -119,6 +126,9 @@ export class LoanDisbursalComponent {
   }
 
   disburseLoan() {
+    if (this.fundingLoading || this.fundingLoadFailed || !this.selection.hasValue()) {
+      return;
+    }
     const disburseLoanDialogRef = this.dialog.open(ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Loan Disbursal'),
@@ -166,14 +176,40 @@ export class LoanDisbursalComponent {
   }
 
   loanResource() {
-    this.tasksService.getAllLoansToBeDisbursed().subscribe((response: any) => {
-      this.loans = response.pageItems;
-      this.loans = this.loans.filter((account: any) => {
-        return account.status.waitingForDisbursal === true;
-      });
-      this.dataSource = new MatTableDataSource(this.loans);
-      this.selection = new SelectionModel(true, []);
+    const request = ++this.fundingRequest;
+    this.fundingLoading = true;
+    this.fundingLoadFailed = false;
+    this.selection.clear();
+    this.tasksService.getAllLoansToBeDisbursed(this.committeeFundingReadiness).subscribe({
+      next: (response: any) => {
+        if (request !== this.fundingRequest) {
+          return;
+        }
+        this.fundingLoading = false;
+        this.loans = response.pageItems;
+        this.loans = this.loans.filter((account: any) => {
+          return account.status.waitingForDisbursal === true;
+        });
+        this.dataSource = new MatTableDataSource(this.loans);
+        this.selection = new SelectionModel(true, []);
+      },
+      error: () => {
+        if (request === this.fundingRequest) {
+          this.fundingLoading = false;
+          this.fundingLoadFailed = true;
+          this.dataSource.data = [];
+        }
+      }
     });
+  }
+
+  filterFunding(readiness: string): void {
+    this.committeeFundingReadiness = readiness;
+    this.loanResource();
+  }
+
+  exportFundingReview(): void {
+    downloadFundingReview(fundingReviewCsv(this.dataSource.filteredData));
   }
 
   applyFilter(filterValue: string = '') {

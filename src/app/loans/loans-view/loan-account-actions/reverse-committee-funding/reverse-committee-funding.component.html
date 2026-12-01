@@ -1,0 +1,142 @@
+<div class="container">
+  <mat-card>
+    <mat-card-content>
+      <h2>{{ 'committeeFunding.reverse' | translate }}</h2>
+      <p>{{ 'committeeFunding.explanation' | translate }}</p>
+      <p role="status" *ngIf="loading">{{ 'committeeFunding.loading' | translate }}</p>
+      <p role="alert" *ngIf="loadFailed">{{ 'committeeFunding.loadFailed' | translate }}</p>
+      <button mat-button type="button" *ngIf="loadFailed" (click)="refresh()">
+        {{ 'committeeFunding.retry' | translate }}
+      </button>
+      <ng-container *ngIf="funding && !loading">
+        <p *ngIf="funding.manualReviewRequired" role="alert">{{ 'committeeFunding.manualReview' | translate }}</p>
+        <p *ngIf="funding.readiness">
+          {{ 'committeeFunding.readiness' | translate }}:
+          {{ 'committeeFunding.states.' + funding.readiness | translate }}
+        </p>
+        <p *ngIf="!funding.available && !funding.manualReviewRequired">
+          {{ 'committeeFunding.notEligible' | translate }}
+        </p>
+        <p *ngIf="funding.fundingTransactionId">
+          <a [routerLink]="['/accounting/journal-entries/transactions/view', funding.fundingTransactionId]"
+            >{{ 'committeeFunding.sourceFunding' | translate }}:
+            {{ funding.fundingRefNum || funding.fundingTransactionId }}</a
+          >
+          · {{ funding.fundingDate }}
+        </p>
+        <dl *ngIf="funding.available">
+          <dt>{{ 'committeeFunding.session' | translate }}</dt>
+          <dd>{{ funding.sessionId }}</dd>
+          <dt>{{ 'committeeFunding.amount' | translate }}</dt>
+          <dd>{{ funding.amount | number: '1.2-2' }} {{ funding.currencyCode }}</dd>
+        </dl>
+        <ul *ngIf="funding.blockers?.length" role="alert">
+          <li *ngFor="let blocker of funding.blockers">{{ blockerKey(blocker) | translate }}</li>
+        </ul>
+        <div class="journal-scroll" *ngIf="funding.entries?.length">
+          <table>
+            <caption>
+              {{
+                'committeeFunding.originalPostings' | translate
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th>{{ 'committeeFunding.stage' | translate }}</th>
+                <th>{{ 'committeeFunding.journal' | translate }}</th>
+                <th>{{ 'committeeFunding.account' | translate }}</th>
+                <th>{{ 'committeeFunding.office' | translate }}</th>
+                <th>{{ 'committeeFunding.date' | translate }}</th>
+                <th>{{ 'committeeFunding.type' | translate }}</th>
+                <th>{{ 'committeeFunding.amount' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let entry of funding.entries">
+                <td>{{ 'committeeFunding.stages.' + entry.stage | translate }}</td>
+                <td>
+                  <a
+                    *ngIf="entry.transactionId; else journalId"
+                    [routerLink]="['/accounting/journal-entries/transactions/view', entry.transactionId]"
+                    >{{ entry.refNum || entry.transactionId }}</a
+                  ><ng-template #journalId>{{ entry.journalEntryId || entry.id }}</ng-template
+                  ><span *ngIf="entry.voucherId">
+                    · {{ 'committeeFunding.voucher' | translate }} {{ entry.voucherId }}</span
+                  >
+                </td>
+                <td>{{ entry.accountCode || entry.accountId }}</td>
+                <td>{{ entry.officeId }}</td>
+                <td>{{ entry.transactionDate }}</td>
+                <td>{{ (entry.type === 'DEBIT' ? 'disbursalUndo.debit' : 'disbursalUndo.credit') | translate }}</td>
+                <td>{{ entry.amount | number: '1.2-2' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p *ngIf="funding.reversalDate">
+          {{ 'committeeFunding.reversedOn' | translate }} {{ funding.reversalDate }} · {{ funding.destination }} ·
+          {{ funding.receiptReference }} <span *ngIf="funding.bankReference">· {{ funding.bankReference }}</span>
+        </p>
+      </ng-container>
+      <form [formGroup]="form" (ngSubmit)="submit()" *ngIf="funding?.canReverse && !loading">
+        <div class="layout-column">
+          <mat-form-field
+            ><mat-label>{{ 'committeeFunding.reversalDate' | translate }}</mat-label
+            ><input
+              matInput
+              type="date"
+              formControlName="transactionDate"
+              [min]="funding.readyDate || funding.operationDate"
+              [max]="businessDate"
+            /><mat-hint>{{ 'committeeFunding.dateHint' | translate }}</mat-hint></mat-form-field
+          >
+          <p role="alert" *ngIf="dateInvalid">{{ 'committeeFunding.invalidDate' | translate }}</p>
+          <mat-form-field
+            ><mat-label>{{ 'committeeFunding.destination' | translate }}</mat-label
+            ><mat-select formControlName="destination"
+              ><mat-option value="VAULT">{{ 'committeeFunding.vault' | translate }}</mat-option
+              ><mat-option value="BANK">{{ 'committeeFunding.bank' | translate }}</mat-option></mat-select
+            ></mat-form-field
+          >
+          <ng-container *ngIf="form.controls.destination.value === 'BANK'">
+            <mat-form-field
+              ><mat-label>{{ 'committeeFunding.bankAccount' | translate }}</mat-label
+              ><mat-select formControlName="bankAccountId"
+                ><mat-option *ngFor="let bank of banks" [value]="bank.id">{{ bankLabel(bank) }}</mat-option></mat-select
+              ></mat-form-field
+            >
+            <p *ngIf="bankLoadFailed" role="alert">{{ 'committeeFunding.bankLoadFailed' | translate }}</p>
+            <mat-form-field
+              ><mat-label>{{ 'committeeFunding.bankReference' | translate }}</mat-label
+              ><input matInput formControlName="bankReference" maxlength="100"
+            /></mat-form-field>
+          </ng-container>
+          <mat-form-field
+            ><mat-label>{{ 'committeeFunding.receiptReference' | translate }}</mat-label
+            ><input matInput formControlName="receiptReference" maxlength="100"
+          /></mat-form-field>
+          <mat-checkbox formControlName="custodyConfirmed">{{
+            'committeeFunding.custodyConfirmed' | translate
+          }}</mat-checkbox>
+          <mat-form-field
+            ><mat-label>{{ 'labels.inputs.Note' | translate }}</mat-label
+            ><textarea matInput formControlName="note" rows="3" maxlength="1000"></textarea>
+          </mat-form-field>
+        </div>
+        <mat-card-actions
+          ><button mat-button type="button" [routerLink]="['../../general']">
+            {{ 'labels.buttons.Cancel' | translate }}</button
+          ><button
+            mat-raised-button
+            color="primary"
+            type="submit"
+            [disabled]="!canSubmit"
+            *mifosxHasPermission="'REVERSECOMMITTEEFUNDING_LOAN'"
+          >
+            {{ 'committeeFunding.reverse' | translate }}
+          </button></mat-card-actions
+        >
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>
