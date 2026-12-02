@@ -6,8 +6,18 @@
 </div>
 
 <div class="container">
-  <mat-card>
+  <mat-card class="employee-card">
     <mat-card-content>
+      <div class="employee-identity">
+        <mifosx-employee-badge
+          [firstName]="employeeData.firstname"
+          [lastName]="employeeData.lastname"
+          [displayName]="employeeData.displayName"
+          [color]="employeeData.badgeColor"
+          [staffId]="employeeData.id"
+        ></mifosx-employee-badge>
+      </div>
+
       <div class="layout-row-wrap">
         <div class="flex-50 mat-body-strong">
           {{ 'labels.inputs.First Name' | translate }}

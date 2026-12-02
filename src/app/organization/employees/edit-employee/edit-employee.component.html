@@ -2,7 +2,57 @@
   <mat-card>
     <form [formGroup]="editEmployeeForm" (ngSubmit)="submit()">
       <mat-card-content>
-        <div class="layout-column">
+        <div class="layout-column portrait-form">
+          <div class="portrait-identity">
+            <mifosx-employee-badge
+              [prominent]="true"
+              [firstName]="editEmployeeForm.value.firstname"
+              [lastName]="editEmployeeForm.value.lastname"
+              [displayName]="employeeData.displayName"
+              [color]="editEmployeeForm.value.badgeColor"
+              [staffId]="employeeData.id"
+            ></mifosx-employee-badge>
+            <div class="swatches">
+              <button
+                type="button"
+                *ngFor="let swatch of badgeColors"
+                class="swatch"
+                [class.selected]="swatch === editEmployeeForm.value.badgeColor"
+                [style.backgroundColor]="swatch"
+                [attr.aria-label]="('labels.inputs.Badge color' | translate) + ' ' + swatch"
+                (click)="editEmployeeForm.controls.badgeColor.setValue(swatch)"
+              ></button>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <mat-form-field>
+              <mat-label>{{ 'labels.inputs.First Name' | translate }}</mat-label>
+              <input matInput required formControlName="firstname" />
+              <mat-error *ngIf="editEmployeeForm.controls.firstname.hasError('required')">
+                {{ 'labels.inputs.First Name' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+              <mat-error *ngIf="editEmployeeForm.controls.firstname.hasError('pattern')">
+                {{ 'labels.inputs.First Name' | translate }} <strong>{{ 'labels.inputs.cannot' | translate }}</strong>
+                {{ 'labels.inputs.begin with a special character or number' | translate }}
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>{{ 'labels.inputs.Last Name' | translate }}</mat-label>
+              <input matInput required formControlName="lastname" />
+              <mat-error *ngIf="editEmployeeForm.controls.lastname.hasError('required')">
+                {{ 'labels.inputs.Last Name' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+              <mat-error *ngIf="editEmployeeForm.controls.lastname.hasError('pattern')">
+                {{ 'labels.inputs.Last Name' | translate }} <strong>{{ 'labels.inputs.cannot' | translate }}</strong>
+                {{ 'labels.inputs.begin with a special character or number' | translate }}
+              </mat-error>
+            </mat-form-field>
+          </div>
+
           <mat-form-field>
             <mat-label>{{ 'labels.inputs.Offices' | translate }}</mat-label>
             <mat-select required formControlName="officeIds" multiple>
@@ -16,62 +66,39 @@
             </mat-error>
           </mat-form-field>
 
-          <mat-form-field>
-            <mat-label>{{ 'labels.inputs.First Name' | translate }}</mat-label>
-            <input matInput required formControlName="firstname" />
-            <mat-error *ngIf="editEmployeeForm.controls.firstname.hasError('required')">
-              {{ 'labels.inputs.First Name' | translate }} {{ 'labels.commons.is' | translate }}
-              <strong>{{ 'labels.commons.required' | translate }}</strong>
-            </mat-error>
-            <mat-error *ngIf="editEmployeeForm.controls.firstname.hasError('pattern')">
-              {{ 'labels.inputs.First Name' | translate }} <strong>{{ 'labels.inputs.cannot' | translate }}</strong>
-              {{ 'labels.inputs.begin with a special character or number' | translate }}
-            </mat-error>
-          </mat-form-field>
+          <div class="check-row">
+            <mat-checkbox formControlName="isLoanOfficer">
+              {{ 'labels.inputs.Is Loan Officer' | translate }}
+            </mat-checkbox>
+            <mat-checkbox formControlName="isActive">
+              {{ 'labels.inputs.Active' | translate }}
+            </mat-checkbox>
+          </div>
 
-          <mat-form-field>
-            <mat-label>{{ 'labels.inputs.Last Name' | translate }}</mat-label>
-            <input matInput required formControlName="lastname" />
-            <mat-error *ngIf="editEmployeeForm.controls.lastname.hasError('required')">
-              {{ 'labels.inputs.Last Name' | translate }} {{ 'labels.commons.is' | translate }}
-              <strong>{{ 'labels.commons.required' | translate }}</strong>
-            </mat-error>
-            <mat-error *ngIf="editEmployeeForm.controls.lastname.hasError('pattern')">
-              {{ 'labels.inputs.Last Name' | translate }} <strong>{{ 'labels.inputs.cannot' | translate }}</strong>
-              {{ 'labels.inputs.begin with a special character or number' | translate }}
-            </mat-error>
-          </mat-form-field>
+          <div class="field-row">
+            <mat-form-field>
+              <mat-label>{{ 'labels.inputs.Mobile Number for SMS' | translate }}</mat-label>
+              <input matInput formControlName="mobileNo" />
+            </mat-form-field>
 
-          <mat-checkbox labelPosition="before" formControlName="isLoanOfficer" class="m-b-10">
-            {{ 'labels.inputs.Is Loan Officer' | translate }}
-          </mat-checkbox>
-
-          <mat-form-field>
-            <mat-label>{{ 'labels.inputs.Mobile Number for SMS' | translate }}</mat-label>
-            <input matInput formControlName="mobileNo" />
-          </mat-form-field>
-
-          <mat-checkbox labelPosition="before" formControlName="isActive">
-            {{ 'labels.inputs.Active' | translate }}
-          </mat-checkbox>
-
-          <mat-form-field (click)="joiningDatePicker.open()">
-            <mat-label>{{ 'labels.inputs.Joining Date' | translate }}</mat-label>
-            <input
-              matInput
-              [min]="minDate"
-              [max]="maxDate"
-              [matDatepicker]="joiningDatePicker"
-              required
-              formControlName="joiningDate"
-            />
-            <mat-datepicker-toggle matSuffix [for]="joiningDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #joiningDatePicker></mat-datepicker>
-            <mat-error *ngIf="editEmployeeForm.controls.joiningDate.hasError('required')">
-              {{ 'labels.inputs.Joining Date' | translate }} {{ 'labels.commons.is' | translate }}
-              <strong>{{ 'labels.commons.required' | translate }}</strong>
-            </mat-error>
-          </mat-form-field>
+            <mat-form-field class="date-field" (click)="joiningDatePicker.open()">
+              <mat-label>{{ 'labels.inputs.Joining Date' | translate }}</mat-label>
+              <input
+                matInput
+                [min]="minDate"
+                [max]="maxDate"
+                [matDatepicker]="joiningDatePicker"
+                required
+                formControlName="joiningDate"
+              />
+              <mat-datepicker-toggle matSuffix [for]="joiningDatePicker"></mat-datepicker-toggle>
+              <mat-datepicker #joiningDatePicker></mat-datepicker>
+              <mat-error *ngIf="editEmployeeForm.controls.joiningDate.hasError('required')">
+                {{ 'labels.inputs.Joining Date' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            </mat-form-field>
+          </div>
         </div>
       </mat-card-content>
 

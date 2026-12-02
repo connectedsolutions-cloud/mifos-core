@@ -804,6 +804,20 @@ mat-label {
   }
 }
 
+.true fa-icon,
+fa-icon.true,
+.enabled fa-icon,
+fa-icon.ispenalty {
+  color: #3d7a22 !important;
+}
+
+.false fa-icon,
+fa-icon.false,
+.disabled fa-icon,
+fa-icon.nopenalty {
+  color: #c42a32 !important;
+}
+
 /* stylelint-disable selector-max-universal */
 @media print {
   body.credesal-passbook-print * {

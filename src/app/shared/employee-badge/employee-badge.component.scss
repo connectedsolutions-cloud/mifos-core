@@ -1,0 +1,53 @@
+:host {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.badge {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff !important;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 32px;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+
+  &.ink {
+    color: #2a211c !important;
+  }
+
+  &.prominent {
+    width: 72px;
+    height: 72px;
+    font-size: 22px;
+    line-height: 72px;
+  }
+}
+
+.name {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% + 6px);
+  left: 0;
+  display: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #1e293b;
+  color: #fff;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 20%);
+}
+
+:host:hover .name,
+:host:focus-within .name,
+.name.is-open {
+  display: block;
+}

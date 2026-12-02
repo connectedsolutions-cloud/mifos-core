@@ -1,0 +1,14 @@
+<button
+  type="button"
+  class="badge"
+  [class.prominent]="prominent"
+  [class.is-open]="open"
+  [style.backgroundColor]="badgeColor"
+  [class.ink]="usesInk"
+  [attr.aria-label]="fullName"
+  [attr.aria-expanded]="open"
+  (click)="toggle($event)"
+>
+  {{ initials }}
+</button>
+<span class="name" [class.is-open]="open" aria-hidden="true">{{ fullName }}</span>

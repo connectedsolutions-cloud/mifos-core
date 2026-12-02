@@ -30,15 +30,27 @@
     <table mat-table [dataSource]="dataSource" matSort>
       <ng-container matColumnDef="displayName">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.name' | translate }}</th>
-        <td mat-cell *matCellDef="let employee">{{ employee.displayName }}</td>
+        <td mat-cell *matCellDef="let employee">
+          <span class="employee-name">
+            <mifosx-employee-badge
+              [firstName]="employee.firstname"
+              [lastName]="employee.lastname"
+              [displayName]="employee.displayName"
+              [color]="employee.badgeColor"
+              [staffId]="employee.id"
+            ></mifosx-employee-badge>
+            {{ employee.displayName }}
+          </span>
+        </td>
       </ng-container>
 
       <ng-container matColumnDef="isLoanOfficer">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Loan Officer' | translate }}</th>
         <td mat-cell *matCellDef="let employee">
-          <div [className]="employee.isLoanOfficer === true ? 'true' : 'false'">
+          <div>
             <fa-icon
               *ngIf="employee.isLoanOfficer"
+              class="true"
               icon="check-circle"
               size="lg"
               matTooltip="{{ 'tooltips.Yes' | translate }}"
@@ -46,6 +58,7 @@
             ></fa-icon>
             <fa-icon
               *ngIf="!employee.isLoanOfficer"
+              class="false"
               icon="times-circle"
               size="lg"
               matTooltip="{{ 'tooltips.No' | translate }}"
@@ -63,14 +76,14 @@
       <ng-container matColumnDef="isActive">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Status' | translate }}</th>
         <td mat-cell *matCellDef="let employee">
-          <div [className]="employee.isActive === true ? 'true' : 'false'">
-            <fa-icon
-              matTooltip="{{ employee.isActive === true ? 'Active' : 'Inactive' }}"
-              matTooltipPosition="right"
-              icon="circle"
-              size="lg"
-            ></fa-icon>
-          </div>
+          <fa-icon
+            [class.true]="employee.isActive === true"
+            [class.false]="employee.isActive !== true"
+            matTooltip="{{ employee.isActive === true ? 'Active' : 'Inactive' }}"
+            matTooltipPosition="right"
+            icon="circle"
+            size="lg"
+          ></fa-icon>
         </td>
       </ng-container>
 

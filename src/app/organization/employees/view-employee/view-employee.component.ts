@@ -5,6 +5,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { YesnoPipe } from '../../../pipes/yesno.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { EmployeeBadgeComponent } from '../../../shared/employee-badge/employee-badge.component';
 
 /**
  * View Employee Component.
@@ -17,7 +18,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     ...STANDALONE_SHARED_IMPORTS,
     FaIconComponent,
     DateFormatPipe,
-    YesnoPipe
+    YesnoPipe,
+    EmployeeBadgeComponent
   ]
 })
 export class ViewEmployeeComponent {

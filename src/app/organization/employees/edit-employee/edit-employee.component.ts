@@ -9,6 +9,8 @@ import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { EmployeeBadgeComponent } from '../../../shared/employee-badge/employee-badge.component';
+import { EMPLOYEE_BADGE_COLORS, employeeBadgeColor } from '../../../shared/employee-badge/employee-badge.logic';
 
 /**
  * Edit Employee Component.
@@ -19,7 +21,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   styleUrls: ['./edit-employee.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
-    MatCheckbox
+    MatCheckbox,
+    EmployeeBadgeComponent
   ]
 })
 export class EditEmployeeComponent implements OnInit {
@@ -33,6 +36,7 @@ export class EditEmployeeComponent implements OnInit {
   editEmployeeForm: UntypedFormGroup;
   /** Office data. */
   officeData: any;
+  badgeColors = EMPLOYEE_BADGE_COLORS;
 
   /**
    * Retrieves the offices data from `resolve`.
@@ -100,7 +104,8 @@ export class EditEmployeeComponent implements OnInit {
       joiningDate: [
         this.employeeData.joiningDate && new Date(this.employeeData.joiningDate),
         Validators.required
-      ]
+      ],
+      badgeColor: [employeeBadgeColor(this.employeeData.id, this.employeeData.badgeColor)]
     });
   }
 
@@ -126,6 +131,7 @@ export class EditEmployeeComponent implements OnInit {
       mobileNo: editEmployeeFormData.mobileNo,
       isActive: editEmployeeFormData.isActive,
       joiningDate: editEmployeeFormData.joiningDate,
+      badgeColor: editEmployeeFormData.badgeColor,
       dateFormat,
       locale
     };

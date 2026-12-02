@@ -25,6 +25,7 @@ import { ConfigurationWizardService } from '../../configuration-wizard/configura
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatTooltip } from '@angular/material/tooltip';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { EmployeeBadgeComponent } from '../../shared/employee-badge/employee-badge.component';
 
 /**
  * Employees component.
@@ -49,7 +50,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     MatHeaderRow,
     MatRowDef,
     MatRow,
-    MatPaginator
+    MatPaginator,
+    EmployeeBadgeComponent
   ]
 })
 export class EmployeesComponent implements OnInit, AfterViewInit {
