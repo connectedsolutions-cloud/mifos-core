@@ -426,7 +426,7 @@ export class LoansViewComponent implements OnInit {
             readyForComite: !this.loanDetailsData?.readyForComite
           })
           .subscribe(() => {
-            this.reload();
+            this.refreshLoanDetails();
           });
         break;
       case 'Recover From Guarantor':
