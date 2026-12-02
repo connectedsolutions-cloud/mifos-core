@@ -3152,6 +3152,7 @@
       "Application Menu": "Application Menu",
       "Approve": "Approve",
       "Awaiting Approval": "Awaiting Approval",
+      "Ready for Comite": "Ready for Comite",
       "Assign Loan Officer": "Assign Loan Officer",
       "Change Loan Officer": "Change Loan Officer",
       "Assign Staff": "Assign Staff",
@@ -4545,6 +4546,7 @@
   },
   "not_found_subtitle": "Oops.. Looks like this page doesn't exist.",
   "tooltips": {
+    "Ready for Comite locked": "This loan is already part of a comité and can no longer be unmarked.",
     "Refinancing surplus repayment explanation": "After paying off the selected loans and deducting disbursement charges, all remaining proceeds will be applied as a repayment on this loan on the disbursement date. No proceeds will be paid to the borrower or deposited into savings. The loan payment allocation rules apply.",
     "A borrower loan counter (cycle)": "A borrower loan counter (cycle) is used for tracking how many time the client has taken this particular product.",
     "A loan is in arrears once the number of days": "A loan is in arrears once the number of days entered into this field is exceeded. If this field is blank, the loan will be in arrears the day after a scheduled payment is missed.",

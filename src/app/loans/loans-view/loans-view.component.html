@@ -171,18 +171,22 @@
           mat-menu-item
           *mifosxHasPermission="item.taskPermissionName"
           (click)="loanAction(item.name)"
-          [disabled]="item.name === 'Awaiting Approval' && loanDetailsData.readyForComite"
+          [disabled]="
+            item.name === 'Ready for Comite' && loanDetailsData.readyForComite && loanDetailsData.readyForComiteLocked
+          "
+          [matTooltip]="
+            item.name === 'Ready for Comite' && loanDetailsData.readyForComite && loanDetailsData.readyForComiteLocked
+              ? ('tooltips.Ready for Comite locked' | translate)
+              : ''
+          "
         >
           <mat-icon matListIcon>
-            <fa-icon icon="{{ item.icon }}" size="sm"></fa-icon>
+            <fa-icon
+              [icon]="item.name === 'Ready for Comite' && !loanDetailsData.readyForComite ? ['far', 'star'] : item.icon"
+              size="sm"
+            ></fa-icon>
           </mat-icon>
-          <span>
-            {{
-              item.name === 'Awaiting Approval' && loanDetailsData.readyForComite
-                ? ('labels.menus.' + item.name | translate)
-                : ('labels.menus.' + item.name | translate)
-            }}
-          </span>
+          <span>{{ 'labels.menus.' + item.name | translate }}</span>
         </button>
       </ng-container>
 

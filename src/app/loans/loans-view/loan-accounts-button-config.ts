@@ -64,7 +64,7 @@ export class LoansAccountButtonConfiguration {
       case 'Submitted and pending approval':
         this.buttonsArray = [
           {
-            name: 'Awaiting Approval',
+            name: 'Ready for Comite',
             icon: 'star',
             taskPermissionName: 'READ_LOAN'
           },

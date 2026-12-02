@@ -556,6 +556,7 @@
       "Collection Sheet": "Hoja de recuperación",
       "Committee": "Comité",
       "Awaiting Approval": "En espera de aprobación",
+      "Ready for Comite": "Listo para Comite",
       "Confirm": "Confirmar",
       "Create": "Crear",
       "Create AdHoc Query": "Crear consulta ad hoc",
@@ -3148,6 +3149,7 @@
       "Application Menu": "Menú de aplicaciones",
       "Approve": "Aprobar",
       "Awaiting Approval": "En espera de aprobación",
+      "Ready for Comite": "Listo para Comite",
       "Assign Loan Officer": "Asignar oficial de Créditos",
       "Change Loan Officer": "Cambiar oficial de Créditos",
       "Assign Staff": "Asignar Asesor",
@@ -4440,6 +4442,7 @@
   },
   "not_found_subtitle": "Vaya... Parece que esta página no existe.",
   "tooltips": {
+    "Ready for Comite locked": "Este crédito ya forma parte de un comité y ya no se puede desmarcar.",
     "Refinancing surplus repayment explanation": "Después de cancelar los préstamos seleccionados y descontar los cargos de desembolso, todo el remanente se aplicará como abono a este préstamo en la fecha de desembolso. No se entregará dinero al cliente ni se depositará en ahorros. Se aplicarán las reglas de distribución de pagos del préstamo.",
     "A borrower loan counter (cycle)": "Se utiliza un contador (ciclo) de Créditos del prestatario para rastrear cuántas veces el cliente ha tomado este producto en particular.",
     "A loan is in arrears once the number of days": "Un Crédito está en mora una vez que se excede el número de días ingresados ​​en este campo. Si este campo está en blanco, el Crédito estará en mora el día después de que no se realice un pago programado.",

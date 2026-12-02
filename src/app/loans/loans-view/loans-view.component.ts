@@ -420,9 +420,14 @@ export class LoansViewComponent implements OnInit {
         break;
       case 'Mark Ready for Comité':
       case 'Awaiting Approval':
-        this.loansService.loanActionButtons(this.loanId, 'markReadyForComite', {}).subscribe(() => {
-          this.reload();
-        });
+      case 'Ready for Comite':
+        this.loansService
+          .loanActionButtons(this.loanId, 'markReadyForComite', {
+            readyForComite: !this.loanDetailsData?.readyForComite
+          })
+          .subscribe(() => {
+            this.reload();
+          });
         break;
       case 'Recover From Guarantor':
         this.recoverFromGuarantor();
