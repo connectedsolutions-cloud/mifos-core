@@ -1,9 +1,9 @@
-import { Clipboard } from '@angular/cdk/clipboard';
 import { NgFor, NgIf } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, UntypedFormControl } from '@angular/forms';
 import { MatStepperModule } from '@angular/material/stepper';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { CopyFeedbackService } from 'app/shared/copy-feedback.service';
 import { AccountNumberComponent } from 'app/shared/account-number/account-number.component';
 import { AccountStatusMarkComponent } from 'app/shared/account-status-progress/account-status-mark.component';
 import { GlAccountDisplayComponent } from 'app/shared/accounting/gl-account-display/gl-account-display.component';
@@ -111,7 +111,7 @@ export class ComponentsGuideComponent implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
-    private clipboard: Clipboard
+    private copyFeedback: CopyFeedbackService
   ) {}
 
   ngOnInit(): void {
@@ -133,7 +133,9 @@ export class ComponentsGuideComponent implements OnInit {
     if (!component) {
       return;
     }
-    this.clipboard.copy(formatComponentReference(component));
+    if (!this.copyFeedback.copy(formatComponentReference(component), { notice: component.name })) {
+      return;
+    }
     this.copiedId = id;
     window.setTimeout(() => {
       if (this.copiedId === id) {

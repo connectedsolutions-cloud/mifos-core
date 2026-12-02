@@ -1,4 +1,3 @@
-import { Clipboard } from '@angular/cdk/clipboard';
 import { NgClass, NgFor, NgIf } from '@angular/common';
 import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -37,6 +36,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { DateFormatPipe } from 'app/pipes/date-format.pipe';
 import { StatusLookupPipe } from 'app/pipes/status-lookup.pipe';
+import { CopyFeedbackService } from 'app/shared/copy-feedback.service';
 import { AccountNumberComponent } from 'app/shared/account-number/account-number.component';
 import { AccountStatusMarkComponent } from 'app/shared/account-status-progress/account-status-mark.component';
 import { EntityNameComponent } from 'app/shared/entity-name/entity-name.component';
@@ -296,7 +296,7 @@ export class StyleGuideComponent implements OnInit, AfterViewInit {
     private dialog: MatDialog,
     private snackBar: MatSnackBar,
     private route: ActivatedRoute,
-    private clipboard: Clipboard
+    private copyFeedback: CopyFeedbackService
   ) {}
 
   ngOnInit(): void {
@@ -331,7 +331,9 @@ export class StyleGuideComponent implements OnInit, AfterViewInit {
     if (!style) {
       return;
     }
-    this.clipboard.copy(formatStyleReference(style));
+    if (!this.copyFeedback.copy(formatStyleReference(style), { notice: style.name })) {
+      return;
+    }
     this.copiedId = id;
     window.setTimeout(() => {
       if (this.copiedId === id) {

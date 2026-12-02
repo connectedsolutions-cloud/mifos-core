@@ -1,7 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { Clipboard } from '@angular/cdk/clipboard';
-import { AlertService } from 'app/core/alert/alert.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { CopyFeedbackService } from 'app/shared/copy-feedback.service';
 import { ExternalIdentifierPipe } from '../../pipes/external-identifier.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
@@ -25,10 +24,7 @@ export class ExternalIdentifierComponent implements OnInit {
   displayR = true;
   emptyValue = false;
 
-  constructor(
-    private clipboard: Clipboard,
-    private alertService: AlertService
-  ) {}
+  constructor(private copyFeedback: CopyFeedbackService) {}
 
   ngOnInit(): void {
     this.emptyValue = !this.externalId || this.externalId === '';
@@ -48,8 +44,7 @@ export class ExternalIdentifierComponent implements OnInit {
   }
 
   copyValue(): void {
-    this.clipboard.copy(this.externalId);
-    this.alertService.alert({ type: 'Clipboard', message: 'Copied: ' + this.externalId });
+    this.copyFeedback.copy(this.externalId, { labelKey: 'labels.inputs.External Id' });
   }
 
   mouseEnter() {

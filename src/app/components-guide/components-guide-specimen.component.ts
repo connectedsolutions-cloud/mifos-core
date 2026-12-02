@@ -1,6 +1,6 @@
-import { Clipboard } from '@angular/cdk/clipboard';
 import { NgIf } from '@angular/common';
 import { Component, Input } from '@angular/core';
+import { CopyFeedbackService } from 'app/shared/copy-feedback.service';
 import { ComponentReference, componentReferenceById, formatComponentReference } from './components-guide.catalog';
 
 @Component({
@@ -15,7 +15,7 @@ export class ComponentsGuideSpecimenComponent {
 
   copied = false;
 
-  constructor(private clipboard: Clipboard) {}
+  constructor(private copyFeedback: CopyFeedbackService) {}
 
   get reference(): ComponentReference | undefined {
     return this.componentId ? componentReferenceById(this.componentId) : undefined;
@@ -26,7 +26,9 @@ export class ComponentsGuideSpecimenComponent {
     if (!reference) {
       return;
     }
-    this.clipboard.copy(formatComponentReference(reference));
+    if (!this.copyFeedback.copy(formatComponentReference(reference), { notice: reference.name })) {
+      return;
+    }
     this.copied = true;
     window.setTimeout(() => {
       this.copied = false;

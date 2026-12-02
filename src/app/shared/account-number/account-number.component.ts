@@ -1,6 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { Clipboard } from '@angular/cdk/clipboard';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { CopyFeedbackService } from 'app/shared/copy-feedback.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 @Component({
@@ -23,7 +23,7 @@ export class AccountNumberComponent implements OnInit {
   displayL = false;
   displayR = true;
 
-  constructor(private clipboard: Clipboard) {}
+  constructor(private copyFeedback: CopyFeedbackService) {}
 
   ngOnInit(): void {
     this.displayL = this.display === 'left';
@@ -31,7 +31,7 @@ export class AccountNumberComponent implements OnInit {
   }
 
   copyValue(): void {
-    this.clipboard.copy(this.accountNo);
+    this.copyFeedback.copy(this.accountNo, { labelKey: 'labels.text.Account number' });
   }
 
   mouseEnter() {

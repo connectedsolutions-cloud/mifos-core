@@ -1,6 +1,6 @@
-import { Clipboard } from '@angular/cdk/clipboard';
 import { NgIf } from '@angular/common';
 import { Component, Input } from '@angular/core';
+import { CopyFeedbackService } from 'app/shared/copy-feedback.service';
 import { formatStyleReference, styleReferenceById, StyleReference } from './style-guide.catalog';
 
 @Component({
@@ -20,7 +20,7 @@ export class StyleGuideSpecimenComponent {
 
   copied = false;
 
-  constructor(private clipboard: Clipboard) {}
+  constructor(private copyFeedback: CopyFeedbackService) {}
 
   get reference(): StyleReference | undefined {
     return this.styleId ? styleReferenceById(this.styleId) : undefined;
@@ -57,7 +57,9 @@ export class StyleGuideSpecimenComponent {
         ]
           .filter(Boolean)
           .join('\n');
-    this.clipboard.copy(text);
+    if (!this.copyFeedback.copy(text, { notice: this.displayTitle })) {
+      return;
+    }
     this.copied = true;
     window.setTimeout(() => {
       this.copied = false;
