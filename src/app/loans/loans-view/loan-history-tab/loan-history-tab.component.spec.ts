@@ -69,7 +69,7 @@ describe('Loan history tab', () => {
       providers: [
         provideRouter([]),
         DecimalPipe,
-        { provide: RecoveryReceiptsService, useValue: { list: () => of([]) } },
+        { provide: RecoveryReceiptsService, useValue: { list: () => of([]), receiptRecorded: of() } },
         { provide: DisbursalReversalService, useValue: { committeeFunding: () => of(null) } },
         { provide: ActivatedRoute, useValue: route },
         {
