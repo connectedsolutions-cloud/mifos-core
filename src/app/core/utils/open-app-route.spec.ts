@@ -1,4 +1,4 @@
-import { buildAppRouteAbsoluteUrl, openAppRouteInNewTab } from './open-app-route';
+import { buildAppRouteAbsoluteUrl, openAppRouteInNewTab, reclaimMirroredSessionAuth } from './open-app-route';
 
 describe('openAppRouteInNewTab', () => {
   const router = {
@@ -53,5 +53,51 @@ describe('openAppRouteInNewTab', () => {
     router.serializeUrl.mockReturnValue('/dte-preview?sample=1');
     const url = buildAppRouteAbsoluteUrl(router as any, location as any, ['/dte-preview'], { sample: '1' });
     expect(url).toBe(`${window.location.origin}/#/dte-preview?sample=1`);
+  });
+});
+
+describe('reclaimMirroredSessionAuth', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    localStorage.clear();
+  });
+
+  afterEach(() => {
+    sessionStorage.clear();
+    localStorage.clear();
+  });
+
+  it('moves a session-only mirror into sessionStorage and drops the local copy', () => {
+    const credentials = JSON.stringify({ username: 'u', rememberMe: false });
+    localStorage.setItem('mifosXCredentials', credentials);
+    localStorage.setItem('mifosXImpersonation', '{"targetUserId":4}');
+
+    reclaimMirroredSessionAuth();
+
+    expect(sessionStorage.getItem('mifosXCredentials')).toBe(credentials);
+    expect(sessionStorage.getItem('mifosXImpersonation')).toBe('{"targetUserId":4}');
+    expect(localStorage.getItem('mifosXCredentials')).toBeNull();
+    expect(localStorage.getItem('mifosXImpersonation')).toBeNull();
+  });
+
+  it('leaves a Remember me login in localStorage', () => {
+    const credentials = JSON.stringify({ username: 'u', rememberMe: true });
+    localStorage.setItem('mifosXCredentials', credentials);
+
+    reclaimMirroredSessionAuth();
+
+    expect(localStorage.getItem('mifosXCredentials')).toBe(credentials);
+    expect(sessionStorage.getItem('mifosXCredentials')).toBeNull();
+  });
+
+  it('keeps the current session and removes a leftover local mirror', () => {
+    const sessionCredentials = JSON.stringify({ username: 'current', rememberMe: false });
+    sessionStorage.setItem('mifosXCredentials', sessionCredentials);
+    localStorage.setItem('mifosXCredentials', JSON.stringify({ username: 'stale', rememberMe: false }));
+
+    reclaimMirroredSessionAuth();
+
+    expect(sessionStorage.getItem('mifosXCredentials')).toBe(sessionCredentials);
+    expect(localStorage.getItem('mifosXCredentials')).toBeNull();
   });
 });

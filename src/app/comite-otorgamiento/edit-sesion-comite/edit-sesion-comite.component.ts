@@ -1,5 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
+import { openAppRouteInNewTab } from 'app/core/utils/open-app-route';
 import { MatDialog } from '@angular/material/dialog';
 import { ComiteOtorgamientoService } from '../comite-otorgamiento.service';
 import { comiteApplyErrorText } from '../comite-apply-error';
@@ -87,6 +89,7 @@ export class EditSesionComiteComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
+    private location: Location,
     private dialog: MatDialog,
     private service: ComiteOtorgamientoService,
     private usersService: UsersService,
@@ -499,8 +502,13 @@ export class EditSesionComiteComponent implements OnInit {
 
   openLoanDetails(loan: any): void {
     if (loan && loan.clientId && loan.id) {
-      const url = `/#/clients/${loan.clientId}/loans-accounts/${loan.id}/general`;
-      window.open(url, '_blank');
+      openAppRouteInNewTab(this.router, this.location, [
+        '/clients',
+        loan.clientId,
+        'loans-accounts',
+        loan.id,
+        'general'
+      ]);
     }
   }
 }

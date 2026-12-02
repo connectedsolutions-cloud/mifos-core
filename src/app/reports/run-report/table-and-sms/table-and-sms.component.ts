@@ -1,6 +1,7 @@
 import { LoaderComponent } from 'app/shared/loader/loader.component';
 /** Angular Imports */
 import { Component, Input, ViewChild, OnChanges } from '@angular/core';
+import { Router } from '@angular/router';
 import { MatPaginator } from '@angular/material/paginator';
 import {
   MatTableDataSource,
@@ -15,7 +16,7 @@ import {
   MatRowDef,
   MatRow
 } from '@angular/material/table';
-import { DecimalPipe, NgIf, NgFor } from '@angular/common';
+import { DecimalPipe, Location, NgIf, NgFor } from '@angular/common';
 
 /** Custom Servies */
 import { ReportsService } from '../../reports.service';
@@ -30,7 +31,8 @@ import { ProgressBarService } from 'app/core/progress-bar/progress-bar.service';
 import * as ExcelJS from 'exceljs';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
-import { REPORT_ROW_LINK_CONFIGS, buildEntityUrl, getLinkOnlyColumnNames } from './report-row-link.config';
+import { REPORT_ROW_LINK_CONFIGS, buildEntityRouteCommands, getLinkOnlyColumnNames } from './report-row-link.config';
+import { openAppRouteInNewTab } from 'app/core/utils/open-app-route';
 import {
   buildReporteSeguroCsv,
   buildReporteSeguroWorkbook,
@@ -93,7 +95,9 @@ export class TableAndSmsComponent implements OnChanges {
     private reportsService: ReportsService,
     public dialog: MatDialog,
     private decimalPipe: DecimalPipe,
-    private progressBarService: ProgressBarService
+    private progressBarService: ProgressBarService,
+    private router: Router,
+    private location: Location
   ) {}
 
   /**
@@ -181,10 +185,9 @@ export class TableAndSmsComponent implements OnChanges {
     this.displayedColumns.forEach((col, i) => {
       rowValuesByColumnName[col] = row.row[i];
     });
-    const url = buildEntityUrl(config, rowValuesByColumnName);
-    if (url) {
-      const base = window.location.origin + (window.location.pathname || '');
-      window.open(base + url, '_blank');
+    const commands = buildEntityRouteCommands(config, rowValuesByColumnName);
+    if (commands) {
+      openAppRouteInNewTab(this.router, this.location, commands);
     }
   }
 

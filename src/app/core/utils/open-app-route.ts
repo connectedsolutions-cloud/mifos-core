@@ -5,12 +5,18 @@ import { Router } from '@angular/router';
 const AUTH_STORAGE_KEYS = [
   'mifosXCredentials',
   'mifosXOAuthTokenDetails',
-  'mifosXTwoFactorAuthenticationToken'
+  'mifosXTwoFactorAuthenticationToken',
+  'mifosXOriginalCredentials',
+  'mifosXImpersonation'
 ] as const;
 
+const CREDENTIALS_STORAGE_KEY = 'mifosXCredentials';
+
 /**
- * sessionStorage is not available in tabs opened via window.open. Copy session auth
- * into localStorage so the new tab can pass AuthenticationGuard (same as "Remember me").
+ * A tab opened with `noopener` starts with empty sessionStorage, so AuthenticationGuard
+ * would send it to login. Copy the current session into localStorage long enough for
+ * that tab to read it. `reclaimMirroredSessionAuth` moves a non-Remember-me copy back
+ * into sessionStorage so the login still ends when the browser closes.
  */
 export function mirrorSessionAuthToLocalStorageForNewTab(): void {
   for (const key of AUTH_STORAGE_KEYS) {
@@ -18,6 +24,37 @@ export function mirrorSessionAuthToLocalStorageForNewTab(): void {
     if (sessionValue != null) {
       localStorage.setItem(key, sessionValue);
     }
+  }
+}
+
+/**
+ * Move a session-only login that was mirrored into localStorage back into this tab's
+ * sessionStorage, then delete the localStorage copy.
+ */
+export function reclaimMirroredSessionAuth(): void {
+  const credentialsRaw =
+    sessionStorage.getItem(CREDENTIALS_STORAGE_KEY) || localStorage.getItem(CREDENTIALS_STORAGE_KEY);
+  if (!credentialsRaw) {
+    return;
+  }
+
+  let rememberMe = false;
+  try {
+    rememberMe = !!JSON.parse(credentialsRaw).rememberMe;
+  } catch {
+    return;
+  }
+  if (rememberMe) {
+    return;
+  }
+
+  for (const key of AUTH_STORAGE_KEYS) {
+    const sessionValue = sessionStorage.getItem(key);
+    const localValue = localStorage.getItem(key);
+    if (sessionValue == null && localValue != null) {
+      sessionStorage.setItem(key, localValue);
+    }
+    localStorage.removeItem(key);
   }
 }
 

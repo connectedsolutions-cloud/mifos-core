@@ -19,6 +19,7 @@ import { environment } from '../../../environments/environment';
 import { LoginContext } from './login-context.model';
 import { Credentials } from './credentials.model';
 import { OAuth2Token } from './o-auth2-token.model';
+import { reclaimMirroredSessionAuth } from '../utils/open-app-route';
 
 /**
  * Authentication workflow.
@@ -73,6 +74,7 @@ export class AuthenticationService {
     this.userLoggedIn = false;
     this.rememberMe = false;
     this.storage = sessionStorage;
+    reclaimMirroredSessionAuth();
     const credentialsRaw =
       sessionStorage.getItem(this.credentialsStorageKey) || localStorage.getItem(this.credentialsStorageKey);
     const savedCredentials = credentialsRaw ? JSON.parse(credentialsRaw) : null;

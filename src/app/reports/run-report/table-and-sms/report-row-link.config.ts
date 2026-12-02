@@ -24,13 +24,13 @@ export function getLinkOnlyColumnNames(config: ReportRowLinkConfig): string[] {
 }
 
 /**
- * Builds the entity URL hash from row values.
- * @returns The hash (e.g. '#/clients/6/loans-accounts/9/general') or null if required values are missing.
+ * Builds in-app router commands for a report row.
+ * @returns Commands such as `['/clients', '6', 'loans-accounts', '9', 'general']`, or null if required values are missing.
  */
-export function buildEntityUrl(
+export function buildEntityRouteCommands(
   config: ReportRowLinkConfig,
   rowValuesByColumnName: Record<string, unknown>
-): string | null {
+): string[] | null {
   const clientId = rowValuesByColumnName[config.clientIdColumn];
   if (clientId == null || clientId === '') {
     return null;
@@ -39,22 +39,50 @@ export function buildEntityUrl(
 
   switch (config.entityType) {
     case 'client':
-      return `#/clients/${clientIdStr}`;
+      return [
+        '/clients',
+        clientIdStr
+      ];
     case 'loan': {
       const entityId = rowValuesByColumnName[config.entityIdColumn!];
       if (entityId == null || entityId === '') {
         return null;
       }
-      return `#/clients/${clientIdStr}/loans-accounts/${entityId}/general`;
+      return [
+        '/clients',
+        clientIdStr,
+        'loans-accounts',
+        String(entityId),
+        'general'
+      ];
     }
     case 'savings': {
       const entityId = rowValuesByColumnName[config.entityIdColumn!];
       if (entityId == null || entityId === '') {
         return null;
       }
-      return `#/clients/${clientIdStr}/savings-accounts/${entityId}`;
+      return [
+        '/clients',
+        clientIdStr,
+        'savings-accounts',
+        String(entityId)];
     }
     default:
       return null;
   }
+}
+
+/**
+ * Builds the entity URL hash from row values.
+ * @returns The hash (e.g. '#/clients/6/loans-accounts/9/general') or null if required values are missing.
+ */
+export function buildEntityUrl(
+  config: ReportRowLinkConfig,
+  rowValuesByColumnName: Record<string, unknown>
+): string | null {
+  const commands = buildEntityRouteCommands(config, rowValuesByColumnName);
+  if (!commands) {
+    return null;
+  }
+  return `#${commands.join('/')}`;
 }
