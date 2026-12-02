@@ -103,6 +103,20 @@ export class TreasuryComponent implements OnInit {
     });
   }
 
+  refreshRecoveryReceipt(): void {
+    const selectedId = this.selectedBank?.id;
+    this.treasuryService.getBanks().subscribe({
+      next: (banks) => {
+        this.banks = banks;
+        const bank = banks.find((candidate) => candidate.id === selectedId) || banks[0];
+        if (bank) {
+          this.selectBank(bank);
+        }
+      },
+      error: () => (this.error = 'labels.text.treasury.loadError')
+    });
+  }
+
   selectBank(bank: any): void {
     this.selectedBank = bank;
     this.loadMovements();

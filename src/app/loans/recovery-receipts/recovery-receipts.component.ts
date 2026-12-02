@@ -16,7 +16,15 @@ export class RecoveryReceiptsComponent implements OnChanges, OnDestroy {
   loadFailed = false;
   private subscriptions = new Subscription();
   private request = 0;
-  constructor(private service: RecoveryReceiptsService) {}
+  constructor(private service: RecoveryReceiptsService) {
+    this.subscriptions.add(
+      this.service.receiptRecorded.subscribe((loanId) => {
+        if (String(loanId) === String(this.loanId)) {
+          this.refresh();
+        }
+      })
+    );
+  }
   ngOnChanges(): void {
     this.refresh();
   }

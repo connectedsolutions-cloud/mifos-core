@@ -1,4 +1,5 @@
-import { selectableRecoveryProof, filterRecoveryProofs } from './recovery-receipts.service';
+import { of, throwError } from 'rxjs';
+import { RecoveryReceiptsService, selectableRecoveryProof, filterRecoveryProofs } from './recovery-receipts.service';
 
 describe('Optional loan recovery evidence', () => {
   const proof: any = {
@@ -30,5 +31,29 @@ describe('Optional loan recovery evidence', () => {
     expect(filterRecoveryProofs([proof], '2026-10-30')).toEqual([proof]);
     expect(filterRecoveryProofs([proof], '100')).toEqual([proof]);
     expect(filterRecoveryProofs([proof], 'loan-repayment')).toEqual([]);
+  });
+});
+
+describe('Recovery receipt refresh events', () => {
+  const command: any = { instrument: 'BANK_TRANSFER' };
+  it('notifies the matching loan only after the receipt was saved', () => {
+    const service = new RecoveryReceiptsService({ post: jest.fn(() => of({ resourceId: 9 })) } as any);
+    const listener = jest.fn();
+    const subscription = service.receiptRecorded.subscribe(listener);
+    const request = service.record(42, command);
+    expect(listener).not.toHaveBeenCalled();
+    request.subscribe();
+    expect(listener).toHaveBeenCalledWith(42);
+    subscription.unsubscribe();
+  });
+  it('does not refresh balances or imply success for a failed receipt', () => {
+    const service = new RecoveryReceiptsService({
+      post: jest.fn(() => throwError(() => new Error('rejected')))
+    } as any);
+    const listener = jest.fn();
+    const subscription = service.receiptRecorded.subscribe(listener);
+    service.record(42, command).subscribe({ error: () => undefined });
+    expect(listener).not.toHaveBeenCalled();
+    subscription.unsubscribe();
   });
 });

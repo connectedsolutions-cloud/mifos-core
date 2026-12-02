@@ -18,6 +18,7 @@
       <mifosx-recovery-receipt-launcher
         mode="BANK"
         [bankAccountId]="selectedBank?.id"
+        (recorded)="refreshRecoveryReceipt()"
       ></mifosx-recovery-receipt-launcher>
       <button mat-raised-button color="primary" *ngIf="canCreateMovement" (click)="openMovement()">
         {{ 'labels.text.treasury.newMovement' | translate }}

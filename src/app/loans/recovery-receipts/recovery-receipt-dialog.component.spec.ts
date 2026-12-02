@@ -25,7 +25,7 @@ describe('Loan-linked recovery receipt entry', () => {
       new FormBuilder(),
       receipts,
       { getSearchResults: jest.fn(() => of([])) } as any,
-      { getActiveSession: jest.fn(() => of(session)) } as any,
+      { getActiveSession: jest.fn(() => of(session)), refreshSession: jest.fn() } as any,
       { getBankPicker: jest.fn(() => of([{ id: 8 }])), bankLabel: jest.fn() } as any,
       settings,
       { close: jest.fn() } as any,

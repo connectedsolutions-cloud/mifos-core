@@ -246,7 +246,12 @@ export class RecoveryReceiptDialogComponent implements OnInit, OnDestroy {
             : { cashierId: this.session.cashierId })
         })
         .subscribe({
-          next: (result) => this.dialogRef.close(result),
+          next: (result) => {
+            if (this.data.mode === 'CASHIER') {
+              this.cashierSessions.refreshSession();
+            }
+            this.dialogRef.close(result);
+          },
           error: () => {
             this.saving = false;
             this.saveFailed = true;

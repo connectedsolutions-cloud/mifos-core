@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, Subject, tap } from 'rxjs';
 
 export type RecoveryInstrument = 'CASH' | 'CHEQUE' | 'BANK_TRANSFER';
 export interface LoanRecoveryReceipt {
@@ -67,6 +67,8 @@ export function filterRecoveryProofs(receipts: LoanRecoveryReceipt[], query: str
 
 @Injectable({ providedIn: 'root' })
 export class RecoveryReceiptsService {
+  private readonly recorded = new Subject<number | string>();
+  readonly receiptRecorded = this.recorded.asObservable();
   constructor(private http: HttpClient) {}
   list(loanId: number | string): Observable<LoanRecoveryReceipt[]> {
     return this.http.get<LoanRecoveryReceipt[]>(`/loans/${loanId}/recovery-receipts`, {
@@ -79,7 +81,7 @@ export class RecoveryReceiptsService {
     });
   }
   record(loanId: number | string, command: RecoveryReceiptCommand): Observable<any> {
-    return this.http.post(`/loans/${loanId}/recovery-receipts`, command);
+    return this.http.post(`/loans/${loanId}/recovery-receipts`, command).pipe(tap(() => this.recorded.next(loanId)));
   }
   loan(loanId: number | string): Observable<any> {
     return this.http.get(`/loans/${loanId}`, { params: { _: String(Date.now()) } });
