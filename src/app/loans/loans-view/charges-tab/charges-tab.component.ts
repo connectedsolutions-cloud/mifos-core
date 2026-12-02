@@ -43,7 +43,10 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 @Component({
   selector: 'mifosx-charges-tab',
   templateUrl: './charges-tab.component.html',
-  styleUrls: ['./charges-tab.component.scss'],
+  styleUrls: [
+    './charges-tab.component.scss',
+    '../../charges-table.scss'
+  ],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     MatTable,

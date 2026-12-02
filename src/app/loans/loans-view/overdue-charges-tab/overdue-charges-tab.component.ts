@@ -25,7 +25,10 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 @Component({
   selector: 'mifosx-overdue-charges-tab',
   templateUrl: './overdue-charges-tab.component.html',
-  styleUrls: ['./overdue-charges-tab.component.scss'],
+  styleUrls: [
+    './overdue-charges-tab.component.scss',
+    '../../charges-table.scss'
+  ],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     MatTable,

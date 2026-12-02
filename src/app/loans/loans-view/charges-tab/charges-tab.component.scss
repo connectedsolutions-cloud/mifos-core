@@ -1,13 +1,16 @@
 .tab-container {
   padding: 1%;
   margin: 1%;
+  max-width: 100%;
+  overflow-x: auto;
 
   h3 {
     margin: 1% auto;
   }
 
-  table {
+  table.charges-table {
     width: 100%;
+    min-width: 1180px;
     margin-top: 3%;
 
     .account-action-button {

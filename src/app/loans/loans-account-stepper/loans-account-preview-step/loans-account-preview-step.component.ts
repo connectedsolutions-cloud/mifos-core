@@ -31,7 +31,10 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 @Component({
   selector: 'mifosx-loans-account-preview-step',
   templateUrl: './loans-account-preview-step.component.html',
-  styleUrls: ['./loans-account-preview-step.component.scss'],
+  styleUrls: [
+    './loans-account-preview-step.component.scss',
+    '../../charges-table.scss'
+  ],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     LongTextComponent,

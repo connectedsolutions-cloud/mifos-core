@@ -42,7 +42,10 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 @Component({
   selector: 'mifosx-loans-account-charges-step',
   templateUrl: './loans-account-charges-step.component.html',
-  styleUrls: ['./loans-account-charges-step.component.scss'],
+  styleUrls: [
+    './loans-account-charges-step.component.scss',
+    '../../charges-table.scss'
+  ],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     FaIconComponent,
