@@ -46,6 +46,10 @@
         </ng-container>
       </div>
     </div>
+    <div class="apply-error" *ngIf="applyError">
+      <p>{{ applyError }}</p>
+      <button mat-button type="button" (click)="dismissApplyError()">Close</button>
+    </div>
   </div>
 
   <div class="session-info m-b-20">

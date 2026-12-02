@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { ComiteOtorgamientoService } from '../comite-otorgamiento.service';
+import { comiteApplyErrorText } from '../comite-apply-error';
 import { CrearPendienteTransferirFondosDialogComponent } from '../crear-pendiente-transferir-fondos-dialog/crear-pendiente-transferir-fondos-dialog.component';
 import { MatTableDataSource } from '@angular/material/table';
 import { STANDALONE_SHARED_IMPORTS } from '../../standalone-shared.module';
@@ -21,6 +22,7 @@ import { firstValueFrom, forkJoin, of } from 'rxjs';
 import { switchMap, map, catchError } from 'rxjs/operators';
 import { AuthenticationService } from '../../core/authentication/authentication.service';
 import { LoansService } from '../../loans/loans.service';
+import { TranslateService } from '@ngx-translate/core';
 
 /** Mifos native/demo emails to exclude from participants list */
 const EXCLUDED_USER_EMAILS = [
@@ -77,6 +79,7 @@ export class EditSesionComiteComponent implements OnInit {
   ];
 
   sessionId: number;
+  applyError: string | null = null;
   selectedLoans: Set<number> = new Set();
   unanimouslyApprovedLoanIds: Set<number> = new Set();
   users: any[] = [];
@@ -89,6 +92,7 @@ export class EditSesionComiteComponent implements OnInit {
     private usersService: UsersService,
     private loansService: LoansService,
     private authenticationService: AuthenticationService,
+    private translate: TranslateService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -397,15 +401,23 @@ export class EditSesionComiteComponent implements OnInit {
 
   applyApprovals(): void {
     console.debug('[COMTE-DEBUG] Apply Approvals clicked', { sessionId: this.sessionId });
+    this.applyError = null;
     this.service.applySession(this.sessionId).subscribe({
       next: () => {
         console.debug('[COMTE-DEBUG] Apply session completed successfully', { sessionId: this.sessionId });
+        this.applyError = null;
         this.loadSession();
       },
       error: (err) => {
         console.error('[COMTE-DEBUG] Apply session failed', { sessionId: this.sessionId, error: err });
+        this.applyError = comiteApplyErrorText(err?.error, (key, params) => this.translate.instant(key, params));
+        this.cdr.detectChanges();
       }
     });
+  }
+
+  dismissApplyError(): void {
+    this.applyError = null;
   }
 
   openCrearPendienteTransferirFondosDialog(): void {

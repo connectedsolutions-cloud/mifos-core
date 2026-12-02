@@ -18,6 +18,19 @@
   padding-right: 16px;
 }
 
+.apply-error {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border-radius: 4px;
+  background-color: rgb(255 235 238);
+  color: rgb(183 28 28);
+
+  p {
+    margin: 0;
+    white-space: pre-line;
+  }
+}
+
 // Participants mat-select: collapsed trigger (visible field) — white background
 .participants-field {
   ::ng-deep .mat-mdc-text-field-wrapper {
