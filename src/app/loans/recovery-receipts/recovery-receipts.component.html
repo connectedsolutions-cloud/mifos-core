@@ -1,0 +1,51 @@
+<section class="recovery-receipts" *ngIf="loading || loadFailed || receipts.length">
+  <h3>{{ 'recoveryReceipt.historyTitle' | translate }}</h3>
+  <p>{{ 'recoveryReceipt.historyExplanation' | translate }}</p>
+  <p *ngIf="loading" role="status">{{ 'recoveryReceipt.loadingProofs' | translate }}</p>
+  <p *ngIf="loadFailed" role="alert">{{ 'recoveryReceipt.proofLoadFailed' | translate }}</p>
+  <button mat-button type="button" *ngIf="loadFailed" (click)="refresh()">
+    {{ 'committeeFunding.retry' | translate }}
+  </button>
+  <details *ngFor="let receipt of receipts">
+    <summary>
+      {{ receipt.date }} · {{ receipt.amount | number: '1.2-2' }} {{ receipt.currencyCode }} ·
+      {{ 'recoveryReceipt.instruments.' + receipt.instrument | translate }} · {{ receipt.reference }} ·
+      {{ 'recoveryReceipt.statuses.' + receipt.status | translate }}
+    </summary>
+    <p *ngIf="receipt.instrument === 'CHEQUE' && receipt.status === 'PENDING_CLEARANCE'">
+      {{ 'recoveryReceipt.chequePending' | translate }}
+    </p>
+    <dl>
+      <dt>{{ 'recoveryReceipt.loan' | translate }}</dt>
+      <dd>{{ receipt.loanId }}</dd>
+      <dt>{{ 'recoveryReceipt.receiptId' | translate }}</dt>
+      <dd>{{ receipt.id }}</dd>
+      <dt>{{ 'recoveryReceipt.consumed' | translate }}</dt>
+      <dd>{{ receipt.consumedAmount || 0 | number: '1.2-2' }}</dd>
+      <dt>{{ 'recoveryReceipt.unconsumed' | translate }}</dt>
+      <dd>{{ receipt.unconsumedAmount || 0 | number: '1.2-2' }}</dd>
+    </dl>
+    <p *ngIf="receipt.cashierId">
+      {{ 'recoveryReceipt.cashier' | translate }} {{ receipt.cashierId
+      }}<span *ngIf="receipt.cashierTransactionId">
+        · {{ 'recoveryReceipt.cashierTransaction' | translate }} {{ receipt.cashierTransactionId }}</span
+      >
+    </p>
+    <p *ngIf="receipt.bankAccountId">{{ 'recoveryReceipt.bank' | translate }} {{ receipt.bankAccountId }}</p>
+    <p *ngIf="receipt.bankReference">
+      {{ 'committeeFunding.bankReference' | translate }}: {{ receipt.bankReference
+      }}<span *ngIf="receipt.bankMovementId">
+        · {{ 'recoveryReceipt.bankMovement' | translate }} {{ receipt.bankMovementId }}</span
+      >
+    </p>
+    <p *ngIf="receipt.nativeDisbursalTransactionId">
+      {{ 'recoveryReceipt.nativeDisbursalTransaction' | translate }} {{ receipt.nativeDisbursalTransactionId }}
+    </p>
+    <p *ngIf="receipt.note">{{ receipt.note }}</p>
+    <a
+      *ngIf="receipt.transactionId"
+      [routerLink]="['/accounting/journal-entries/transactions/view', receipt.transactionId]"
+      >{{ 'committeeFunding.journal' | translate }} {{ receipt.refNum || receipt.transactionId }}</a
+    >
+  </details>
+</section>

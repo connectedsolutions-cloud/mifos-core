@@ -6,6 +6,7 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { CashierSessionService } from './cashier-session.service';
+import { RecoveryReceiptLauncherComponent } from 'app/loans/recovery-receipts/recovery-receipt-launcher.component';
 import { CajaDefaultViewComponent } from './caja-default-view/caja-default-view.component';
 
 /**
@@ -24,6 +25,7 @@ import { CajaDefaultViewComponent } from './caja-default-view/caja-default-view.
     RouterLinkActive,
     MatTabNavPanel,
     RouterOutlet,
+    RecoveryReceiptLauncherComponent,
     CajaDefaultViewComponent
   ]
 })

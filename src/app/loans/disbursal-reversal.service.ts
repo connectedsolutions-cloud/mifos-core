@@ -70,6 +70,17 @@ export interface DisbursalUndoPreview {
   recoveryRequired: boolean;
   manifestHash?: string;
   journals?: ReversalJournal[];
+  financialReceiptAllocations?: {
+    receiptId: number;
+    nativeDisbursalTransactionId: number;
+    amount: number;
+    fundSourceAccountId: number;
+    receiptReference: string;
+    instrument: string;
+    date: string;
+  }[];
+  unrecordedRecoveryAmount?: number;
+  recoveryReceiptWarning?: string | null;
 }
 
 /** Operational funding metadata is server owned and never inferred from Approved status alone. */

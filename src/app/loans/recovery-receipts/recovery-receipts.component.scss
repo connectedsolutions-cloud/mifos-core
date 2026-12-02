@@ -1,0 +1,23 @@
+.recovery-receipts {
+  margin-block: 1.5rem;
+}
+
+details {
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--mat-sys-outline-variant, #d6d9dc);
+}
+
+summary {
+  cursor: pointer;
+  line-height: 1.6;
+}
+
+dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+dd {
+  margin: 0;
+}

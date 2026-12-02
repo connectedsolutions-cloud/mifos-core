@@ -68,6 +68,48 @@
           </table>
         </div>
         <ng-container *ngIf="preview?.recoveryRequired">
+          <p *ngIf="preview.financialReceiptAllocations?.length">
+            {{ 'recoveryReceipt.automaticAllocation' | translate }}
+          </p>
+          <ul *ngIf="preview.financialReceiptAllocations?.length">
+            <li *ngFor="let allocation of preview.financialReceiptAllocations">
+              {{ 'recoveryReceipt.receiptId' | translate }} {{ allocation.receiptId }} ·
+              {{ allocation.receiptReference }} · {{ allocation.date }} · {{ allocation.amount | number: '1.2-2' }} ·
+              {{ 'recoveryReceipt.instruments.' + allocation.instrument | translate }}
+            </li>
+          </ul>
+          <p *ngIf="preview.unrecordedRecoveryAmount !== undefined">
+            {{ 'recoveryReceipt.manualRecoveryAmount' | translate }}:
+            {{ preview.unrecordedRecoveryAmount | number: '1.2-2' }}
+          </p>
+          <p *ngIf="preview.recoveryReceiptWarning">{{ 'recoveryReceipt.receiptWarning' | translate }}</p>
+          <mat-form-field
+            ><mat-label>{{ 'recoveryReceipt.optionalProof' | translate }}</mat-label
+            ><input matInput [formControl]="recoveryProofSearch" [matAutocomplete]="proofOptions" /><mat-autocomplete
+              #proofOptions="matAutocomplete"
+              [displayWith]="proofDisplay"
+              (optionSelected)="selectRecoveryProof($event.option.value)"
+              ><mat-option [value]="null">{{ 'recoveryReceipt.noProof' | translate }}</mat-option
+              ><mat-option
+                *ngFor="let proof of filteredRecoveryProofs"
+                [value]="proof"
+                [disabled]="!proofSelectable(proof)"
+                >{{ proof.reference }} · {{ proof.date }} · {{ proof.amount | number: '1.2-2' }}
+                {{ proof.currencyCode }} · {{ 'recoveryReceipt.instruments.' + proof.instrument | translate }} ·
+                {{ 'recoveryReceipt.statuses.' + proof.status | translate }}</mat-option
+              ></mat-autocomplete
+            ><mat-hint>{{ 'recoveryReceipt.optionalProofHint' | translate }}</mat-hint></mat-form-field
+          >
+          <p *ngIf="loadingProofs" role="status">{{ 'recoveryReceipt.loadingProofs' | translate }}</p>
+          <p *ngIf="proofLoadFailed" role="status">{{ 'recoveryReceipt.optionalProofLoadFailed' | translate }}</p>
+          <p *ngIf="selectedRecoveryProof">
+            {{ 'recoveryReceipt.selectedProof' | translate }}: {{ selectedRecoveryProof.reference }} ·
+            {{ selectedRecoveryProof.date }} · {{ selectedRecoveryProof.amount | number: '1.2-2' }}
+            {{ selectedRecoveryProof.currencyCode }} ·
+            {{ 'recoveryReceipt.instruments.' + selectedRecoveryProof.instrument | translate }} ·
+            {{ 'recoveryReceipt.statuses.' + selectedRecoveryProof.status | translate }} ·
+            {{ 'recoveryReceipt.dedicatedReceiptSource' | translate }}
+          </p>
           <p>{{ 'disbursalUndo.recoveryExplanation' | translate }}</p>
           <mat-checkbox [formControl]="fundsRecovered">{{ 'disbursalUndo.fundsRecovered' | translate }}</mat-checkbox>
           <mat-form-field

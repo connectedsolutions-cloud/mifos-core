@@ -1,4 +1,5 @@
 <div class="container">
+  <mifosx-recovery-receipts [loanId]="loanId"></mifosx-recovery-receipts>
   <div class="layout-row transaction-buttons align-end gap-20px" *ngIf="checkStatus()">
     <mat-checkbox [formControl]="hideReversedParam" (click)="hideReversed()" class="accruals">
       {{ 'labels.inputs.Hide Reversed' | translate }}</mat-checkbox

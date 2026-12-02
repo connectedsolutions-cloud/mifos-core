@@ -13,6 +13,7 @@ import { TreasuryBankDialogComponent } from './treasury-bank-dialog.component';
 import { FormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { AuthenticationService } from '../core/authentication/authentication.service';
+import { RecoveryReceiptLauncherComponent } from 'app/loans/recovery-receipts/recovery-receipt-launcher.component';
 import { RouterModule } from '@angular/router';
 
 @Component({
@@ -28,6 +29,7 @@ import { RouterModule } from '@angular/router';
     MatFormFieldModule,
     MatInputModule,
     TranslateModule,
+    RecoveryReceiptLauncherComponent,
     RouterModule
   ],
   templateUrl: './treasury.component.html'

@@ -3,6 +3,12 @@ import { UntypedFormControl, UntypedFormBuilder, Validators } from '@angular/for
 import { Router, ActivatedRoute } from '@angular/router';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { HttpClient } from '@angular/common/http';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import {
+  LoanRecoveryReceipt,
+  filterRecoveryProofs,
+  selectableRecoveryProof
+} from '../../../recovery-receipts/recovery-receipts.service';
 import { Subscription } from 'rxjs';
 import { LoansService } from '../../../loans.service';
 import { DisbursalUndoPreview, businessDateIso, reversalBlockerKey } from '../../../disbursal-reversal.service';
@@ -17,6 +23,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     CdkTextareaAutosize,
+    MatAutocompleteModule,
     RefinancingComponent
   ]
 })
@@ -33,6 +40,11 @@ export class UndoDisbursalComponent implements OnInit, OnChanges, OnDestroy {
   transactionDate = new UntypedFormControl(this.businessDate, Validators.required);
   fundsRecovered = new UntypedFormControl(false);
   recoveryReference = new UntypedFormControl('', [Validators.maxLength(100)]);
+  recoveryProofSearch = new UntypedFormControl('');
+  recoveryProofs: LoanRecoveryReceipt[] = [];
+  selectedRecoveryProof: LoanRecoveryReceipt | null = null;
+  loadingProofs = false;
+  proofLoadFailed = false;
   private subscriptions = new Subscription();
   private previewRequest = 0;
 
@@ -47,6 +59,13 @@ export class UndoDisbursalComponent implements OnInit, OnChanges, OnDestroy {
     this.loanId = this.route.snapshot.params['loanId'];
   }
   ngOnInit(): void {
+    this.subscriptions.add(
+      this.recoveryProofSearch.valueChanges.subscribe((value) => {
+        if (typeof value === 'string' || value === null) {
+          this.selectedRecoveryProof = null;
+        }
+      })
+    );
     this.note = this.formBuilder.control('', [
       Validators.required,
       Validators.maxLength(1000),
@@ -91,6 +110,11 @@ export class UndoDisbursalComponent implements OnInit, OnChanges, OnDestroy {
   refreshPreview(): void {
     const request = ++this.previewRequest;
     this.preview = null;
+    this.recoveryProofs = [];
+    this.selectedRecoveryProof = null;
+    this.recoveryProofSearch.setValue('', { emitEvent: false });
+    this.proofLoadFailed = false;
+    this.loadingProofs = false;
     this.loadFailed = false;
     this.loading = true;
     const date: string = this.transactionDate.value;
@@ -114,6 +138,9 @@ export class UndoDisbursalComponent implements OnInit, OnChanges, OnDestroy {
             }
             this.preview = preview;
             this.loading = false;
+            if (preview.recoveryRequired) {
+              this.loadRecoveryProofs(date, request);
+            }
           },
           error: () => {
             if (request !== this.previewRequest) {
@@ -124,6 +151,60 @@ export class UndoDisbursalComponent implements OnInit, OnChanges, OnDestroy {
           }
         })
     );
+  }
+  private loadRecoveryProofs(date: string, request: number): void {
+    this.loadingProofs = true;
+    this.subscriptions.add(
+      this.http
+        .get<LoanRecoveryReceipt[]>(`/loans/${this.loanId}/recovery-proof-transactions`, {
+          params: {
+            transactionDate: date,
+            lastTranche: String(this.actionName === 'Undo Last Disbursal'),
+            _: String(Date.now())
+          }
+        })
+        .subscribe({
+          next: (proofs) => {
+            if (request !== this.previewRequest) {
+              return;
+            }
+            // Only this loan's dedicated receipt endpoint supplies evidence; never infer from matching amount or global vault activity.
+            this.recoveryProofs = proofs.filter(
+              (proof) =>
+                proof.source === 'LOAN_RECOVERY_RECEIPT' &&
+                String(proof.loanId) === String(this.loanId) &&
+                proof.date <= date
+            );
+            this.loadingProofs = false;
+          },
+          error: () => {
+            if (request === this.previewRequest) {
+              this.loadingProofs = false;
+              this.proofLoadFailed = true;
+            }
+          }
+        })
+    );
+  }
+  get filteredRecoveryProofs(): LoanRecoveryReceipt[] {
+    const query = this.recoveryProofSearch.value;
+    return filterRecoveryProofs(this.recoveryProofs, typeof query === 'string' ? query : '');
+  }
+  proofDisplay(value: LoanRecoveryReceipt | string | null): string {
+    return typeof value === 'string'
+      ? value
+      : value
+        ? `${value.reference} · ${value.date} · ${value.amount} ${value.currencyCode}`
+        : '';
+  }
+  proofSelectable(proof: LoanRecoveryReceipt): boolean {
+    return selectableRecoveryProof(proof, this.loanId, this.transactionDate.value);
+  }
+  selectRecoveryProof(proof: LoanRecoveryReceipt | null): void {
+    this.selectedRecoveryProof = proof && this.proofSelectable(proof) ? proof : null;
+    if (!this.selectedRecoveryProof) {
+      this.recoveryProofSearch.setValue('');
+    }
   }
   get canSubmit(): boolean {
     const recoveryValid =
@@ -138,6 +219,7 @@ export class UndoDisbursalComponent implements OnInit, OnChanges, OnDestroy {
       this.preview?.canReverse === true &&
       this.preview.transactionDate === this.transactionDate.value &&
       !!this.preview.manifestHash &&
+      (!this.selectedRecoveryProof || this.proofSelectable(this.selectedRecoveryProof)) &&
       recoveryValid &&
       (!this.refinancing || this.refinancing.canReverse)
     );
@@ -162,6 +244,7 @@ export class UndoDisbursalComponent implements OnInit, OnChanges, OnDestroy {
           dateFormat: 'yyyy-MM-dd',
           locale: 'en',
           manifestHash: this.preview.manifestHash,
+          ...(this.selectedRecoveryProof ? { recoveryProofId: this.selectedRecoveryProof.id } : {}),
           ...(this.preview.recoveryRequired
             ? {
                 fundsRecovered: this.fundsRecovered.value,

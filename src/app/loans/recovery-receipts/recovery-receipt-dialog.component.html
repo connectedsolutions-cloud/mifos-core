@@ -1,0 +1,85 @@
+<h2 mat-dialog-title>
+  {{ (data.mode === 'BANK' ? 'recoveryReceipt.bankTitle' : 'recoveryReceipt.cashierTitle') | translate }}
+</h2>
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <mat-dialog-content class="recovery-receipt-fields">
+    <p>{{ 'recoveryReceipt.explanation' | translate }}</p>
+    <p>{{ 'recoveryReceipt.mappingPrerequisite' | translate }}</p>
+    <mat-form-field *ngIf="!data.loanId"
+      ><mat-label>{{ 'recoveryReceipt.loanSearch' | translate }}</mat-label
+      ><input matInput [formControl]="loanSearch" [matAutocomplete]="loanOptions" /><mat-autocomplete
+        #loanOptions="matAutocomplete"
+        [displayWith]="displayLoan"
+        (optionSelected)="selectLoan($event.option.value.entityId)"
+        ><mat-option *ngFor="let loan of loanResults" [value]="loan">{{
+          displayLoan(loan)
+        }}</mat-option></mat-autocomplete
+      ><mat-hint>{{ 'recoveryReceipt.loanSearchHint' | translate }}</mat-hint></mat-form-field
+    >
+    <p *ngIf="unsupportedLoan" role="alert">{{ 'recoveryReceipt.unsupportedLoan' | translate }}</p>
+    <p *ngIf="loanLoading" role="status">{{ 'recoveryReceipt.loadingLoan' | translate }}</p>
+    <p *ngIf="loanSearchFailed" role="alert">{{ 'recoveryReceipt.loanSearchFailed' | translate }}</p>
+    <p *ngIf="selectedLoanId">{{ 'recoveryReceipt.loan' | translate }}: {{ selectedLoanLabel }}</p>
+    <p *ngIf="data.mode === 'CASHIER' && !sessionLoading && !session" role="alert">
+      {{ 'recoveryReceipt.sessionRequired' | translate }}
+    </p>
+    <mat-form-field
+      ><mat-label>{{ 'recoveryReceipt.date' | translate }}</mat-label
+      ><input
+        matInput
+        type="date"
+        formControlName="transactionDate"
+        [max]="businessDate"
+        [min]="data.mode === 'CASHIER' ? businessDate : null"
+        [readonly]="data.mode === 'CASHIER'"
+      /><mat-hint *ngIf="data.mode === 'CASHIER'">{{
+        'recoveryReceipt.cashierDateHint' | translate
+      }}</mat-hint></mat-form-field
+    >
+    <mat-form-field
+      ><mat-label>{{ 'recoveryReceipt.amount' | translate }} {{ currencyCode }}</mat-label
+      ><input matInput type="number" formControlName="amount" min="0.01" step="0.01"
+    /></mat-form-field>
+    <mat-form-field
+      ><mat-label>{{ 'recoveryReceipt.instrument' | translate }}</mat-label
+      ><mat-select formControlName="instrument"
+        ><mat-option *ngFor="let instrument of instruments" [value]="instrument">{{
+          'recoveryReceipt.instruments.' + instrument | translate
+        }}</mat-option></mat-select
+      ></mat-form-field
+    >
+    <p *ngIf="form.controls.instrument.value === 'CHEQUE'">{{ 'recoveryReceipt.chequePending' | translate }}</p>
+    <ng-container *ngIf="data.mode === 'BANK'"
+      ><mat-form-field
+        ><mat-label>{{ 'recoveryReceipt.bank' | translate }}</mat-label
+        ><mat-select formControlName="bankAccountId"
+          ><mat-option *ngFor="let bank of banks" [value]="bank.id">{{ bankLabel(bank) }}</mat-option></mat-select
+        ></mat-form-field
+      >
+      <p *ngIf="bankLoadFailed" role="alert">{{ 'recoveryReceipt.bankLoadFailed' | translate }}</p></ng-container
+    >
+    <mat-form-field
+      ><mat-label>{{ 'recoveryReceipt.reference' | translate }}</mat-label
+      ><input matInput formControlName="reference" maxlength="100"
+    /></mat-form-field>
+    <mat-form-field
+      ><mat-label>{{ 'labels.inputs.Note' | translate }}</mat-label
+      ><textarea matInput formControlName="note" rows="3" maxlength="1000"></textarea>
+    </mat-form-field>
+    <mat-checkbox formControlName="custodyConfirmed">{{ 'recoveryReceipt.custodyConfirmed' | translate }}</mat-checkbox>
+    <p *ngIf="saveFailed" role="alert">{{ 'recoveryReceipt.saveFailed' | translate }}</p>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end"
+    ><button mat-button type="button" mat-dialog-close [disabled]="saving">
+      {{ 'labels.buttons.Cancel' | translate }}</button
+    ><button
+      mat-raised-button
+      color="primary"
+      type="submit"
+      [disabled]="!canSave"
+      *mifosxHasPermission="'RECORDRECOVERYRECEIPT_LOAN'"
+    >
+      {{ 'recoveryReceipt.record' | translate }}
+    </button></mat-dialog-actions
+  >
+</form>

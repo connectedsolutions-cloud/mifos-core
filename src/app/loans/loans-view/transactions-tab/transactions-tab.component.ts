@@ -38,6 +38,7 @@ import { MatIcon } from '@angular/material/icon';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
+import { RecoveryReceiptsComponent } from 'app/loans/recovery-receipts/recovery-receipts.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 @Component({
@@ -46,6 +47,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   styleUrls: ['./transactions-tab.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
+    RecoveryReceiptsComponent,
     MatCheckbox,
     MatTable,
     MatSort,

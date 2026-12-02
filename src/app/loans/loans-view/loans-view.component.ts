@@ -9,6 +9,7 @@ import { SettingsService } from 'app/settings/settings.service';
 /** Custom Services */
 import { LoansService } from '../loans.service';
 import { CommitteeFunding, DisbursalReversalService, canShowCommitteeReversal } from '../disbursal-reversal.service';
+import { RecoveryReceiptDialogComponent } from '../recovery-receipts/recovery-receipt-dialog.component';
 import { LoanViewRefreshService } from '../loan-view-refresh.service';
 
 /** Custom Buttons Configuration */
@@ -272,6 +273,13 @@ export class LoansViewComponent implements OnInit {
         taskPermissionName: 'DISBURSE_LOAN'
       });
     } else if (this.status === 'Active') {
+      if (!this.loanDetailsData.isTopup) {
+        this.buttonConfig.addButton({
+          name: 'Record Recovery Transfer',
+          icon: 'coins',
+          taskPermissionName: 'RECORDRECOVERYRECEIPT_LOAN'
+        });
+      }
       if (this.loanDetailsData.enableBuyDownFee) {
         this.buttonConfig.addButton({
           name: 'Buy Down Fee',
@@ -396,6 +404,20 @@ export class LoansViewComponent implements OnInit {
 
   loanAction(actionName: string) {
     switch (actionName) {
+      case 'Record Recovery Transfer':
+        this.dialog
+          .open(RecoveryReceiptDialogComponent, {
+            width: '44rem',
+            maxWidth: '95vw',
+            data: { mode: 'BANK', loanId: Number(this.loanId) }
+          })
+          .afterClosed()
+          .subscribe((result) => {
+            if (result) {
+              this.refreshLoanDetails();
+            }
+          });
+        break;
       case 'Mark Ready for Comité':
       case 'Awaiting Approval':
         this.loansService.loanActionButtons(this.loanId, 'markReadyForComite', {}).subscribe(() => {

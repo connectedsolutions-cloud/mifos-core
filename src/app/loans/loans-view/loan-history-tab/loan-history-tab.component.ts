@@ -8,6 +8,7 @@ import { CommitteeFunding, DisbursalReversalService } from 'app/loans/disbursal-
 import { LoansService } from 'app/loans/loans.service';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
+import { RecoveryReceiptsComponent } from 'app/loans/recovery-receipts/recovery-receipts.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import {
   LoanHistoryEvent,
@@ -28,12 +29,14 @@ import {
   styleUrls: ['./loan-history-tab.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
+    RecoveryReceiptsComponent,
     FormatNumberPipe,
     DateFormatPipe
   ]
 })
 export class LoanHistoryTabComponent implements OnInit {
   blocks: LoanHistoryBlock[] = [];
+  recoveryLoanId = '';
   committeeFunding: CommitteeFunding | null = null;
   private readonly reversals = inject(DisbursalReversalService);
   rail: LoanHistoryRail = { nextDue: null, nextAmount: null, balloonAmount: null };
@@ -54,6 +57,7 @@ export class LoanHistoryTabComponent implements OnInit {
       .pipe(
         switchMap((params) => {
           const loanId = params.get('loanId') || '';
+          this.recoveryLoanId = loanId;
           return forkJoin({
             loan: parent.data.pipe(
               take(1),

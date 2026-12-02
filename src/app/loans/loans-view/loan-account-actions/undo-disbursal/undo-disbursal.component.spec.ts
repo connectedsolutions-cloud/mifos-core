@@ -12,7 +12,17 @@ describe('Controlled native disbursal undo review', () => {
       getLoanAccountAssociationDetails: jest.fn(() => of({ isTopup: topup })),
       loanActionButtons: jest.fn(() => of({}))
     };
-    http = { get: jest.fn((url: string) => of(url.endsWith('/refinancing') ? { canReverse: true } : preview)) };
+    http = {
+      get: jest.fn((url: string) =>
+        of(
+          url.endsWith('/refinancing')
+            ? { canReverse: true }
+            : url.includes('recovery-proof-transactions')
+              ? []
+              : preview
+        )
+      )
+    };
     component = new UndoDisbursalComponent(
       new FormBuilder(),
       loans,
@@ -107,5 +117,54 @@ describe('Controlled native disbursal undo review', () => {
     component.preview = preview;
     component.note.setValue('   ');
     expect(component.canSubmit).toBe(false);
+  });
+  it('allows no optional evidence and sends a selected eligible receipt only when chosen', () => {
+    const proof: any = {
+      id: 17,
+      source: 'LOAN_RECOVERY_RECEIPT',
+      loanId: 42,
+      date: '2026-10-30',
+      amount: 20,
+      currencyCode: 'USD',
+      reference: 'RECEIPT-17',
+      instrument: 'CASH',
+      status: 'RECEIVED',
+      eligible: true
+    };
+    component.fundsRecovered.setValue(true);
+    component.recoveryReference.setValue('MANUAL-TRACE');
+    expect(component.canSubmit).toBe(true);
+    component.selectRecoveryProof(proof);
+    component.submit();
+    expect(loans.loanActionButtons).toHaveBeenCalledWith(
+      '42',
+      'undodisbursal',
+      expect.objectContaining({ recoveryProofId: 17 })
+    );
+  });
+  it('does not select a pending cheque and clears selected evidence when the date changes', () => {
+    const proof: any = {
+      id: 17,
+      source: 'LOAN_RECOVERY_RECEIPT',
+      loanId: 42,
+      date: '2026-10-30',
+      amount: 20,
+      reference: 'R17',
+      instrument: 'CHEQUE',
+      status: 'PENDING_CLEARANCE',
+      eligible: true
+    };
+    component.selectRecoveryProof(proof);
+    expect(component.selectedRecoveryProof).toBeNull();
+    component.selectRecoveryProof({ ...proof, instrument: 'CASH', status: 'RECEIVED' });
+    component.transactionDate.setValue('2026-10-29');
+    expect(component.selectedRecoveryProof).toBeNull();
+  });
+  it('never sends unmatched evidence search text as a proof id', () => {
+    component.fundsRecovered.setValue(true);
+    component.recoveryReference.setValue('MANUAL-REF');
+    component.recoveryProofSearch.setValue('unmatched receipt text');
+    component.submit();
+    expect(loans.loanActionButtons.mock.calls[0][2].recoveryProofId).toBeUndefined();
   });
 });

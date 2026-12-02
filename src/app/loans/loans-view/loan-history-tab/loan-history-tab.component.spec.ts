@@ -4,6 +4,7 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DecimalPipe } from '@angular/common';
 import { of } from 'rxjs';
+import { RecoveryReceiptsService } from 'app/loans/recovery-receipts/recovery-receipts.service';
 import { DisbursalReversalService } from 'app/loans/disbursal-reversal.service';
 import { LoansService } from 'app/loans/loans.service';
 import { SettingsService } from 'app/settings/settings.service';
@@ -68,6 +69,7 @@ describe('Loan history tab', () => {
       providers: [
         provideRouter([]),
         DecimalPipe,
+        { provide: RecoveryReceiptsService, useValue: { list: () => of([]) } },
         { provide: DisbursalReversalService, useValue: { committeeFunding: () => of(null) } },
         { provide: ActivatedRoute, useValue: route },
         {
