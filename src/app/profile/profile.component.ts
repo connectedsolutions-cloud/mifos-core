@@ -155,4 +155,33 @@ export class ProfileComponent implements OnInit {
   get tenantIdentifier(): string {
     return this.settingsService.tenantIdentifier || 'default';
   }
+
+  /**
+   * Staff record linked to this user. The user resource is authoritative once
+   * it has loaded; credentials cover the first paint.
+   */
+  get linkedEmployee(): { id?: number; displayName?: string } | null {
+    if (this.userData) {
+      return this.userData.staff?.id || this.userData.staff?.displayName ? this.userData.staff : null;
+    }
+    if (this.profileData?.staffId || this.profileData?.staffDisplayName) {
+      return {
+        id: this.profileData.staffId,
+        displayName: this.profileData.staffDisplayName
+      };
+    }
+    return null;
+  }
+
+  get linkedEmployeeName(): string {
+    const employee = this.linkedEmployee;
+    if (!employee) {
+      return '';
+    }
+    const name = employee.displayName || '';
+    if (employee.id && name) {
+      return `${name} (${employee.id})`;
+    }
+    return name || (employee.id ? `${employee.id}` : '');
+  }
 }

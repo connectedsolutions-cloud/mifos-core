@@ -69,6 +69,22 @@
           {{ language }}
         </div>
       </div>
+      <div class="info-box">
+        <div class="header">
+          {{ 'labels.inputs.Employee' | translate }}
+        </div>
+        <div>
+          <ng-container *ngIf="linkedEmployee as employee; else noEmployee">
+            <a *ngIf="employee.id" class="employee-link" [routerLink]="['/organization', 'employees', employee.id]">
+              {{ linkedEmployeeName }}
+            </a>
+            <span *ngIf="!employee.id">{{ linkedEmployeeName }}</span>
+          </ng-container>
+          <ng-template #noEmployee>
+            <span *ngIf="userData">{{ 'labels.inputs.Unassigned' | translate }}</span>
+          </ng-template>
+        </div>
+      </div>
     </div>
   </mat-card>
   <mat-card>

@@ -33,6 +33,11 @@
           font-size: 1.1rem;
           color: var(--header-color, inherit);
         }
+
+        .employee-link {
+          color: inherit;
+          text-decoration: underline;
+        }
       }
     }
   }
