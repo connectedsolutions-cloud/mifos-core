@@ -1,6 +1,8 @@
 /** Angular Imports */
 import { Component, computed, OnInit, signal } from '@angular/core';
+import { Location } from '@angular/common';
 import { HttpClient, HttpParams } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatTableModule, MatTableDataSource } from '@angular/material/table';
 import { MatIcon } from '@angular/material/icon';
@@ -9,6 +11,7 @@ import { MatFormField } from '@angular/material/form-field';
 import { MatNativeDateModule } from '@angular/material/core';
 import { StandaloneSharedImportsModule } from 'app/standalone-shared.module';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { openAppRouteInNewTab } from 'app/core/utils/open-app-route';
 
 export type RepaymentScheduledStatus = 'Completado' | 'Pendiente';
 
@@ -86,7 +89,9 @@ export class PagosComponent implements OnInit {
 
   constructor(
     private http: HttpClient,
-    private authenticationService: AuthenticationService
+    private authenticationService: AuthenticationService,
+    private router: Router,
+    private location: Location
   ) {
     this.paymentsDataSource.filterPredicate = (data: RepaymentScheduledRow, filter: string) => {
       const s = filter.toLowerCase();
@@ -153,8 +158,13 @@ export class PagosComponent implements OnInit {
       return;
     }
 
-    const url = `/#/clients/${row.clientId}/loans-accounts/${row.id}/general`;
-    window.open(url, '_blank', 'noopener,noreferrer');
+    openAppRouteInNewTab(this.router, this.location, [
+      '/clients',
+      row.clientId,
+      'loans-accounts',
+      row.id,
+      'general'
+    ]);
   }
 
   private loadRepaymentsForDate(_date: Date): void {

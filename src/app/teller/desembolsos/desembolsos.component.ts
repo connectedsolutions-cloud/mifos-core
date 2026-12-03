@@ -1,12 +1,16 @@
 /** Angular Imports */
 import { Component, OnInit, signal, computed } from '@angular/core';
+import { Location } from '@angular/common';
 import { HttpClient, HttpParams } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatIcon } from '@angular/material/icon';
 import { MatIconButton } from '@angular/material/button';
-import { MatFormField, MatPrefix } from '@angular/material/form-field';
+import { MatFormField } from '@angular/material/form-field';
+import { MatTableModule } from '@angular/material/table';
 import { MatNativeDateModule } from '@angular/material/core';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { openAppRouteInNewTab } from 'app/core/utils/open-app-route';
 import { RefinancingOperation } from 'app/loans/loans-view/refinancing/refinancing.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
@@ -55,7 +59,7 @@ interface LoanForDisbursement {
     MatIcon,
     MatIconButton,
     MatFormField,
-    MatPrefix,
+    MatTableModule,
     MatNativeDateModule,
     ...STANDALONE_SHARED_IMPORTS
   ]
@@ -86,6 +90,14 @@ export class DesembolsosComponent implements OnInit {
   refinancingPayouts: RefinancingOperation[] = [];
   refinancingLoadFailed = false;
 
+  /** Table columns. */
+  displayedColumns: string[] = [
+    'cliente',
+    'referencia',
+    'monto',
+    'estado'
+  ];
+
   /** All disbursements loaded from API for selected date and office. */
   disbursements: DisbursementItem[] = [];
 
@@ -97,7 +109,9 @@ export class DesembolsosComponent implements OnInit {
 
   constructor(
     private http: HttpClient,
-    private authenticationService: AuthenticationService
+    private authenticationService: AuthenticationService,
+    private router: Router,
+    private location: Location
   ) {}
 
   ngOnInit(): void {
@@ -250,8 +264,13 @@ export class DesembolsosComponent implements OnInit {
       return;
     }
 
-    const url = `/#/clients/${item.clientId}/loans-accounts/${item.id}/general`;
-    window.open(url, '_blank', 'noopener,noreferrer');
+    openAppRouteInNewTab(this.router, this.location, [
+      '/clients',
+      item.clientId,
+      'loans-accounts',
+      item.id,
+      'general'
+    ]);
   }
 
   private mapLoanToDisbursementItem(loan: LoanForDisbursement): DisbursementItem {

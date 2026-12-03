@@ -18,8 +18,6 @@ import {
 import { MatSort, MatSortHeader } from '@angular/material/sort';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatDialog } from '@angular/material/dialog';
-import { MatIcon } from '@angular/material/icon';
-import { MatIconButton } from '@angular/material/button';
 import { MatTooltip } from '@angular/material/tooltip';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { CashierSessionService } from '../cashier-session.service';
@@ -69,8 +67,6 @@ import { InvoiceWidgetComponent } from '../invoice-widget/invoice-widget.compone
     MatRowDef,
     MatRow,
     MatPaginator,
-    MatIcon,
-    MatIconButton,
     MatTooltip,
     FormatNumberPipe,
     ...STANDALONE_SHARED_IMPORTS
@@ -91,6 +87,15 @@ export class OperacionesComponent implements OnInit, OnDestroy {
   /** Operations count from API. */
   operacionesCount = 0;
 
+  /** Sum of inflow amounts in the current session. */
+  totalEntradas = 0;
+
+  /** Sum of outflow amounts in the current session. */
+  totalSalidas = 0;
+
+  /** Journal direction filter: all, inflows, or outflows. */
+  journalFilter: 'all' | 'in' | 'out' = 'all';
+
   /** Cashier data from API (summary + transactions). */
   cashierData: any = null;
   /** Default currency code (first in organization currencies). */
@@ -99,12 +104,14 @@ export class OperacionesComponent implements OnInit, OnDestroy {
   /** Search filter for table. */
   searchFilter = '';
 
-  /** Table columns matching organization transactions page. */
+  /** Journal columns for the teller work area. */
   displayedColumns: string[] = [
-    'date',
+    'time',
     'transactions',
-    'amount',
-    'txnNote',
+    'client',
+    'reference',
+    'entrada',
+    'salida',
     'invoiceAction'
   ];
 
@@ -140,17 +147,43 @@ export class OperacionesComponent implements OnInit, OnDestroy {
     private translate: TranslateService,
     private cdr: ChangeDetectorRef
   ) {
-    this.dataSource.filterPredicate = (data: any, filter: string) => {
-      const s = filter.toLowerCase();
+    this.dataSource.filterPredicate = (data: any, raw: string) => {
+      const parsed = this.parseTableFilter(raw);
+      const amount = this.getAmountDisplay(data);
+      if (parsed.dir === 'in' && !(amount != null && amount > 0)) {
+        return false;
+      }
+      if (parsed.dir === 'out' && !(amount != null && amount < 0)) {
+        return false;
+      }
+      if (!parsed.q) {
+        return true;
+      }
       const txnType = data.txnType?.value?.toLowerCase() ?? '';
       const txnDate = data.txnDate?.toString() ?? '';
       const txnNote = data.txnNote?.toLowerCase() ?? '';
-      return txnType.includes(s) || txnDate.includes(s) || txnNote.includes(s);
+      const client = this.clientLabel(data).toLowerCase();
+      return (
+        txnType.includes(parsed.q) ||
+        txnDate.includes(parsed.q) ||
+        txnNote.includes(parsed.q) ||
+        client.includes(parsed.q)
+      );
     };
     this.dataSource.sortingDataAccessor = (data: any, property: string) => {
-      if (property === 'date') {
+      if (property === 'date' || property === 'time') {
+        const created = this.toDate(data.createdDate);
+        if (created) {
+          return created.getTime();
+        }
         const v = data.txnDate;
         return v != null ? new Date(v).getTime() : 0;
+      }
+      if (property === 'reference') {
+        return data.txnNote ?? '';
+      }
+      if (property === 'transactions') {
+        return data.txnType?.value ?? '';
       }
       const value = data[property];
       if (typeof value === 'object' && value?.value != null) return value.value;
@@ -218,6 +251,8 @@ export class OperacionesComponent implements OnInit, OnDestroy {
             this.dataSource.data = [];
             this.efectivoEnCaja = null;
             this.operacionesCount = 0;
+            this.totalEntradas = 0;
+            this.totalSalidas = 0;
             this.currentSession = null;
             this.hasPendingTellerVaultTransfer = false;
             this.hasPendingRequerirFondos = false;
@@ -253,7 +288,9 @@ export class OperacionesComponent implements OnInit, OnDestroy {
                 : (response.netCash ?? 0);
             this.efectivoEnCaja = baseNet + openingBalance;
             this.operacionesCount = items.length;
+            this.refreshTotals(items);
             this.dataSource.data = items;
+            this.applyFilter();
             this.dataSource.paginator = this.paginator;
             this.dataSource.sort = this.sort;
             this.refreshInvoiceStatuses(items);
@@ -268,6 +305,8 @@ export class OperacionesComponent implements OnInit, OnDestroy {
           this.dataSource.data = [];
           this.efectivoEnCaja = null;
           this.operacionesCount = 0;
+          this.totalEntradas = 0;
+          this.totalSalidas = 0;
           onComplete?.();
         }
       });
@@ -464,12 +503,79 @@ export class OperacionesComponent implements OnInit, OnDestroy {
     });
   }
 
-  onFiltros(): void {
-    // TODO: open filters dialog/panel
+  setJournalFilter(filter: 'all' | 'in' | 'out'): void {
+    this.journalFilter = filter;
+    this.applyFilter();
   }
 
   applyFilter(): void {
-    this.dataSource.filter = this.searchFilter.trim().toLowerCase();
+    this.dataSource.filter = JSON.stringify({
+      q: this.searchFilter.trim().toLowerCase(),
+      dir: this.journalFilter
+    });
+  }
+
+  get limitPercent(): number | null {
+    if (this.limiteCaja == null || this.limiteCaja <= 0 || this.efectivoEnCaja == null) {
+      return null;
+    }
+    return Math.round((this.efectivoEnCaja / this.limiteCaja) * 100);
+  }
+
+  get limitBarWidth(): number {
+    if (this.limitPercent == null) {
+      return 0;
+    }
+    return Math.min(100, Math.max(0, this.limitPercent));
+  }
+
+  get limitRemaining(): number | null {
+    if (this.limiteCaja == null || this.efectivoEnCaja == null) {
+      return null;
+    }
+    return this.limiteCaja - this.efectivoEnCaja;
+  }
+
+  get limitTone(): 'ok' | 'warn' | 'over' {
+    const percent = this.limitPercent ?? 0;
+    if (percent >= 100) {
+      return 'over';
+    }
+    if (percent >= 90) {
+      return 'warn';
+    }
+    return 'ok';
+  }
+
+  transactionTime(transaction: any): string {
+    const date = this.toDate(transaction?.createdDate);
+    if (!date) {
+      return '';
+    }
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    return `${hours}:${minutes}`;
+  }
+
+  clientLabel(transaction: any): string {
+    const name = transaction?.clientName ?? transaction?.entityName;
+    return name ? String(name) : '—';
+  }
+
+  inflowAmount(transaction: any): number | null {
+    const amount = this.getAmountDisplay(transaction);
+    if (amount == null || amount <= 0) {
+      return null;
+    }
+    return amount;
+  }
+
+  outflowAmount(transaction: any): number | null {
+    const amount = this.getAmountDisplay(transaction);
+    if (amount == null || amount >= 0) {
+      return null;
+    }
+    return Math.abs(amount);
   }
 
   isRepaymentInflow(transaction: any): boolean {
@@ -548,6 +654,57 @@ export class OperacionesComponent implements OnInit, OnDestroy {
         'SUBMITTED',
         'ACCEPTED'
       ].includes(status) || mhStatus === 'SUCCESS';
+  }
+
+  private refreshTotals(items: any[]): void {
+    let entradas = 0;
+    let salidas = 0;
+    for (const item of items) {
+      const amount = this.getAmountDisplay(item);
+      if (amount == null) {
+        continue;
+      }
+      if (amount < 0) {
+        salidas += Math.abs(amount);
+      } else {
+        entradas += amount;
+      }
+    }
+    this.totalEntradas = entradas;
+    this.totalSalidas = salidas;
+  }
+
+  private parseTableFilter(raw: string): { q: string; dir: 'all' | 'in' | 'out' } {
+    try {
+      const parsed = JSON.parse(raw);
+      const dir = parsed?.dir === 'in' || parsed?.dir === 'out' ? parsed.dir : 'all';
+      return { q: String(parsed?.q ?? ''), dir };
+    } catch {
+      return { q: raw.toLowerCase(), dir: 'all' };
+    }
+  }
+
+  private toDate(value: any): Date | null {
+    if (value == null || value === '') {
+      return null;
+    }
+    if (value instanceof Date) {
+      return Number.isNaN(value.getTime()) ? null : value;
+    }
+    if (Array.isArray(value)) {
+      const [
+        year,
+        month = 1,
+        day = 1,
+        hour = 0,
+        minute = 0,
+        second = 0
+      ] = value;
+      const date = new Date(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute), Number(second));
+      return Number.isNaN(date.getTime()) ? null : date;
+    }
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date;
   }
 
   /**

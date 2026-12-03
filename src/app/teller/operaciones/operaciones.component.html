@@ -1,139 +1,208 @@
-<div class="tab-container mat-typography">
-  <!-- Three cards row -->
-  <div class="operaciones-cards layout-row">
-    <!-- Card 1: Efectivo en Caja -->
-    <mat-card class="operaciones-card operaciones-card-cash">
-      <mat-card-content>
-        <div class="card-header-row layout-row align-between align-items-center">
-          <span class="card-title">{{ 'labels.teller.Efectivo en Caja' | translate }}</span>
-        </div>
-        <div class="card-value card-value-green" *ngIf="cashierData">
-          {{ efectivoEnCaja | formatNumber }} {{ defaultCurrencyCode }}
-        </div>
-        <div class="card-value card-value-green" *ngIf="!cashierData">—</div>
-        <div class="card-meta">
-          {{ 'labels.teller.Límite de caja' | translate }}:
-          {{ limiteCaja != null ? (limiteCaja | formatNumber) : ('labels.teller.Sin límite' | translate) }}
-        </div>
-        <mat-card-actions>
-          <div class="transfer-actions layout-column">
-            <p *ngIf="hasPendingTellerVaultTransfer" class="pending-transfer-message">
-              {{ 'labels.teller.PendingTransferToVaultMessage' | translate }}
-            </p>
-            <button
-              mat-raised-button
-              color="primary"
-              (click)="onTransferirBoveda()"
-              [disabled]="hasPendingTellerVaultTransfer"
-            >
-              {{ 'labels.teller.Transferir a Bóveda' | translate }}
-            </button>
-          </div>
-        </mat-card-actions>
-      </mat-card-content>
-    </mat-card>
+<div class="operaciones">
+  <section class="cash-panel">
+    <div class="cash-balance">
+      <p class="eyebrow">{{ 'labels.teller.Efectivo en Caja' | translate }}</p>
+      <p class="cash-amount">
+        {{ efectivoEnCaja != null ? (efectivoEnCaja | formatNumber) : '—' }}
+      </p>
+      <p class="cash-currency">{{ defaultCurrencyCode || '—' }}</p>
+    </div>
 
-    <!-- Card 2: Operaciones count -->
-    <mat-card class="operaciones-card operaciones-card-count">
-      <mat-card-content>
-        <div class="card-header-row layout-row align-between align-items-center">
-          <span class="card-title">{{ 'labels.teller.Operaciones' | translate }}</span>
+    <div class="limit-block" [class.is-warn]="limitTone === 'warn'" [class.is-over]="limitTone === 'over'">
+      @if (limiteCaja != null && efectivoEnCaja != null) {
+        <div class="limit-head">
+          <span>{{ limitPercent }}% {{ 'labels.teller.DelLimite' | translate }}</span>
+          <span class="limit-cap">{{ limiteCaja | formatNumber }}</span>
         </div>
-        <div class="card-value card-value-number">{{ operacionesCount }}</div>
-      </mat-card-content>
-    </mat-card>
-
-    <!-- Card 3: Acciones -->
-    <mat-card class="operaciones-card operaciones-card-actions">
-      <mat-card-content>
-        <div class="card-header-row layout-row align-between align-items-center">
-          <span class="card-title">{{ 'labels.teller.Acciones' | translate }}</span>
+        <div class="limit-track" aria-hidden="true">
+          <div class="limit-fill" [style.width.%]="limitBarWidth"></div>
         </div>
-        <div class="actions-buttons layout-column">
-          <button mat-raised-button color="primary" (click)="onCierreCaja()">
-            {{ 'labels.teller.Cierre de Caja' | translate }}
+        <p class="limit-note">
+          @if ((limitRemaining ?? 0) > 0) {
+            {{
+              'labels.teller.QuedanAntesBoveda'
+                | translate: { amount: (limitRemaining | formatNumber), currency: defaultCurrencyCode }
+            }}
+          } @else {
+            {{ 'labels.teller.LimiteAlcanzado' | translate }}
+          }
+        </p>
+      } @else {
+        <p class="limit-note limit-note-plain">{{ 'labels.teller.Sin límite' | translate }}</p>
+      }
+    </div>
+
+    <dl class="flow-totals">
+      <div>
+        <dt>{{ 'labels.teller.Entradas' | translate }}</dt>
+        <dd class="is-in">{{ totalEntradas | formatNumber }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'labels.teller.Salidas' | translate }}</dt>
+        <dd class="is-out">{{ totalSalidas | formatNumber }}</dd>
+      </div>
+    </dl>
+
+    <div class="caja-actions">
+      <p class="caja-label">{{ 'labels.teller.Caja' | translate }}</p>
+      <div class="caja-buttons">
+        <div class="caja-button-row">
+          <button
+            type="button"
+            class="ghost-button"
+            (click)="onTransferirBoveda()"
+            [disabled]="hasPendingTellerVaultTransfer"
+            [matTooltip]="'labels.teller.Transferir a Bóveda' | translate"
+          >
+            {{ 'labels.teller.Remision' | translate }}
           </button>
-          <p *ngIf="hasPendingRequerirFondos" class="ui-warning">
-            {{ 'labels.teller.PendingRequerirFondosMessage' | translate }}
-          </p>
-          <button mat-stroked-button (click)="onRequerirFondos()" [disabled]="hasPendingRequerirFondos">
-            {{ 'labels.teller.Requerir Fondos de Bóveda' | translate }}
-          </button>
-          <button mat-stroked-button (click)="onCobroCertificado()">
-            {{ 'labels.teller.CobroCertificado' | translate }}
-          </button>
-          <button mat-stroked-button (click)="onOperacionManual()">
-            {{ 'labels.teller.Realizar Operación Manual' | translate }}
+          <button
+            type="button"
+            class="ghost-button"
+            (click)="onRequerirFondos()"
+            [disabled]="hasPendingRequerirFondos"
+            [matTooltip]="'labels.teller.Requerir Fondos de Bóveda' | translate"
+          >
+            {{ 'labels.teller.Requisicion' | translate }}
           </button>
         </div>
-      </mat-card-content>
-    </mat-card>
-  </div>
+        <button
+          type="button"
+          class="ghost-button ghost-button-wide"
+          (click)="onCierreCaja()"
+          [matTooltip]="'labels.teller.Cierre de Caja' | translate"
+        >
+          {{ 'labels.teller.Cierre' | translate }}
+        </button>
+        @if (hasPendingTellerVaultTransfer) {
+          <p class="pending-note">{{ 'labels.teller.PendingTransferToVaultMessage' | translate }}</p>
+        }
+        @if (hasPendingRequerirFondos) {
+          <p class="pending-note">{{ 'labels.teller.PendingRequerirFondosMessage' | translate }}</p>
+        }
+      </div>
+    </div>
+  </section>
 
-  <!-- Search and filters -->
-  <div class="operaciones-toolbar layout-row align-between align-items-center">
-    <mat-form-field appearance="outline" class="operaciones-search">
-      <mat-label>{{ 'labels.inputs.Filter' | translate }}</mat-label>
-      <input matInput [(ngModel)]="searchFilter" (keyup)="applyFilter()" />
-    </mat-form-field>
-    <button mat-stroked-button (click)="onFiltros()">
-      {{ 'labels.teller.Filtros' | translate }}
-    </button>
-  </div>
+  <section class="search-panel">
+    <h2>{{ 'labels.teller.BuscarClienteCuenta' | translate }}</h2>
+    <div class="search-row">
+      <form class="search-form" (ngSubmit)="applyFilter()">
+        <label class="search-field">
+          <img src="assets/images/teller/search.svg" width="16" height="16" alt="" />
+          <input
+            type="search"
+            name="operacionesSearch"
+            [(ngModel)]="searchFilter"
+            (ngModelChange)="applyFilter()"
+            [placeholder]="'labels.teller.BuscarClientePlaceholder' | translate"
+          />
+        </label>
+        <button type="submit" class="primary-button">{{ 'labels.teller.Buscar' | translate }}</button>
+      </form>
+      <div class="search-actions">
+        <button
+          type="button"
+          class="soft-button"
+          (click)="onOperacionManual()"
+          [matTooltip]="'labels.teller.Realizar Operación Manual' | translate"
+        >
+          {{ 'labels.teller.OperacionManualShort' | translate }}
+        </button>
+        <button
+          type="button"
+          class="soft-button"
+          (click)="onCobroCertificado()"
+          [matTooltip]="'labels.teller.CobroCertificado' | translate"
+        >
+          {{ 'labels.teller.CertificadoShort' | translate }}
+        </button>
+      </div>
+    </div>
+  </section>
 
-  <!-- Operations table -->
-  <mat-card class="operaciones-table-card">
-    <mat-card-content>
-      <div *ngIf="cashierData">
+  <section class="journal-panel">
+    <div class="journal-header">
+      <div>
+        <h2>{{ 'labels.teller.DiarioElectronico' | translate }}</h2>
+        <p>{{ 'labels.teller.MovimientosSesion' | translate: { count: operacionesCount } }}</p>
+      </div>
+      <div class="journal-filters" role="group" [attr.aria-label]="'labels.teller.Filtros' | translate">
+        <button type="button" [class.is-active]="journalFilter === 'all'" (click)="setJournalFilter('all')">
+          {{ 'labels.teller.Todos' | translate }}
+        </button>
+        <button type="button" [class.is-active]="journalFilter === 'in'" (click)="setJournalFilter('in')">
+          {{ 'labels.teller.Entradas' | translate }}
+        </button>
+        <button type="button" [class.is-active]="journalFilter === 'out'" (click)="setJournalFilter('out')">
+          {{ 'labels.teller.Salidas' | translate }}
+        </button>
+      </div>
+    </div>
+
+    @if (cashierData) {
+      <div class="journal-table-wrap">
         <table
           mat-table
           [dataSource]="dataSource"
           matSort
-          matSortActive="date"
+          matSortActive="time"
           matSortDirection="desc"
-          class="operaciones-table"
+          class="journal-table"
         >
-          <ng-container matColumnDef="date">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Date' | translate }}</th>
-            <td mat-cell *matCellDef="let transaction">{{ transaction.txnDate | dateFormat }}</td>
+          <ng-container matColumnDef="time">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.teller.HORA' | translate }}</th>
+            <td mat-cell *matCellDef="let transaction">{{ transactionTime(transaction) || '—' }}</td>
           </ng-container>
 
           <ng-container matColumnDef="transactions">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Transactions' | translate }}</th>
-            <td mat-cell *matCellDef="let transaction">{{ transaction.txnType.value }}</td>
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.teller.TIPO' | translate }}</th>
+            <td mat-cell *matCellDef="let transaction">{{ transaction.txnType?.value || '—' }}</td>
           </ng-container>
 
-          <ng-container matColumnDef="amount">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Amount' | translate }}</th>
-            <td mat-cell *matCellDef="let transaction">
-              <ng-container *ngIf="getAmountDisplay(transaction) !== null; else noAmount">{{
-                getAmountDisplay(transaction) | formatNumber
-              }}</ng-container>
-              <ng-template #noAmount>-</ng-template>
+          <ng-container matColumnDef="client">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.teller.CLIENTE' | translate }}</th>
+            <td mat-cell *matCellDef="let transaction" class="client-cell">{{ clientLabel(transaction) }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="reference">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.teller.REFERENCIA' | translate }}</th>
+            <td mat-cell *matCellDef="let transaction">{{ transaction.txnNote || '—' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="entrada">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ 'labels.teller.Entrada' | translate }}</th>
+            <td mat-cell *matCellDef="let transaction" class="num in-amount">
+              @if (inflowAmount(transaction) != null) {
+                {{ inflowAmount(transaction) | formatNumber }}
+              }
             </td>
           </ng-container>
 
-          <ng-container matColumnDef="txnNote">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Notes/Comments' | translate }}</th>
-            <td mat-cell *matCellDef="let transaction">{{ transaction.txnNote || '-' }}</td>
+          <ng-container matColumnDef="salida">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ 'labels.teller.Salida' | translate }}</th>
+            <td mat-cell *matCellDef="let transaction" class="num out-amount">
+              @if (outflowAmount(transaction) != null) {
+                {{ outflowAmount(transaction) | formatNumber }}
+              }
+            </td>
           </ng-container>
 
           <ng-container matColumnDef="invoiceAction">
-            <th mat-header-cell *matHeaderCellDef>{{ 'labels.teller.Invoice' | translate }}</th>
-            <td mat-cell *matCellDef="let transaction">
-              <button
-                *ngIf="canShowInvoiceAction(transaction)"
-                mat-icon-button
-                type="button"
-                class="invoice-action-btn"
-                [class.invoice-verified]="isInvoiceVerified(transaction)"
-                (click)="openInvoiceWidget(transaction)"
-                [matTooltip]="'labels.teller.OpenInvoiceWidget' | translate"
-                [attr.aria-label]="'labels.teller.OpenInvoiceWidget' | translate"
-              >
-                <mat-icon>receipt</mat-icon>
-              </button>
-              <span *ngIf="!canShowInvoiceAction(transaction)">-</span>
+            <th mat-header-cell *matHeaderCellDef class="invoice-col">{{ 'labels.teller.Invoice' | translate }}</th>
+            <td mat-cell *matCellDef="let transaction" class="invoice-col">
+              @if (canShowInvoiceAction(transaction)) {
+                <button
+                  type="button"
+                  class="invoice-button"
+                  [class.is-verified]="isInvoiceVerified(transaction)"
+                  (click)="openInvoiceWidget(transaction)"
+                  [matTooltip]="'labels.teller.OpenInvoiceWidget' | translate"
+                  [attr.aria-label]="'labels.teller.OpenInvoiceWidget' | translate"
+                >
+                  <img src="assets/images/teller/invoice.svg" width="15" height="15" alt="" />
+                </button>
+              }
             </td>
           </ng-container>
 
@@ -146,13 +215,12 @@
             </td>
           </tr>
         </table>
-
+      </div>
+      <div class="journal-footer">
         <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
       </div>
-
-      <div *ngIf="!cashierData" class="no-session-message">
-        {{ 'labels.text.No data found' | translate }}
-      </div>
-    </mat-card-content>
-  </mat-card>
+    } @else {
+      <p class="no-session-message">{{ 'labels.text.No data found' | translate }}</p>
+    }
+  </section>
 </div>

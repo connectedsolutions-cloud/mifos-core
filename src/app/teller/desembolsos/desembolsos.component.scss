@@ -1,42 +1,64 @@
-.tab-container {
-  padding: 0;
+.desembolsos {
+  display: flex;
+  flex-direction: column;
 }
 
-.disbursements-date-bar {
-  justify-content: center;
-  gap: 0.5rem;
-  margin-bottom: 1.5rem;
+.list-panel {
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #dbe3ea;
+  border-radius: 14px;
 }
 
-.date-text {
-  text-transform: capitalize;
-  font-size: 0.95rem;
+.list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 61px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.date-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.date-step {
+  color: #334155;
 }
 
 .date-display {
-  gap: 0.5rem;
+  display: flex;
   align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: 10px;
   cursor: pointer;
+}
 
-  &:hover {
-    .date-text {
-      text-decoration: underline;
-    }
-  }
+.date-display:hover {
+  background: #f8fafc;
 }
 
 .date-icon {
-  font-size: 1.25rem;
-  width: 1.25rem;
-  height: 1.25rem;
-  color: rgb(0 0 0 / 60%);
+  width: 16px;
+  height: 16px;
+  color: #64748b;
+  font-size: 16px;
 }
 
-.cambiar-btn {
-  margin-left: 0.25rem;
+.date-text {
+  color: #0f172a;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
 }
 
-.disbursements-date-picker-hidden {
+.date-picker-hidden {
   position: absolute;
   width: 0;
   height: 0;
@@ -45,101 +67,130 @@
   pointer-events: none;
 }
 
-.disbursements-toolbar {
-  margin-bottom: 1.5rem;
-  gap: 1rem;
-}
-
-.disbursements-search {
-  flex: 1;
-  max-width: 400px;
-}
-
-.disbursements-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.disbursement-card {
-  cursor: pointer;
-  transition: box-shadow 0.2s ease;
-  border-radius: 12px;
-
-  &:hover {
-    box-shadow: 0 4px 12px rgb(0 0 0 / 8%);
-  }
-}
-
-.disbursement-card mat-card-content {
-  padding: 1rem 1.25rem !important;
-  gap: 1rem;
-}
-
-.disbursement-status-icon {
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+.search-field {
   display: flex;
   align-items: center;
-  justify-content: center;
-
-  mat-icon {
-    font-size: 1.25rem;
-    width: 1.25rem;
-    height: 1.25rem;
-    color: white;
-  }
-
-  &.status-completado {
-    background-color: #4caf50;
-  }
-
-  &.status-enviado {
-    background-color: #03a9f4;
-  }
-
-  &.status-pendiente {
-    background-color: #ff9800;
-  }
+  gap: 10px;
+  width: 360px;
+  max-width: 100%;
+  padding: 10px 12px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
 }
 
-.disbursement-details {
-  min-width: 0;
-}
-
-.disbursement-header {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.disbursement-beneficiary {
-  font-weight: 600;
-  font-size: 1rem;
-}
-
-.disbursement-id {
-  font-size: 0.85rem;
-  color: rgb(0 0 0 / 60%);
-}
-
-.disbursement-concept {
-  font-size: 0.9rem;
-  color: rgb(0 0 0 / 70%);
-  margin-top: 0.15rem;
-}
-
-.disbursement-amount {
-  font-weight: 600;
-  font-size: 1.1rem;
+.search-field img {
   flex-shrink: 0;
 }
 
-.disbursements-empty {
-  padding: 2rem;
+.search-field input {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #0f172a;
+  font-size: 14px;
+  line-height: 16px;
+}
+
+.search-field input::placeholder {
+  color: #94a3b8;
+}
+
+.list-table-wrap {
+  overflow-x: auto;
+}
+
+.list-table {
+  width: 100%;
+  background: transparent;
+}
+
+.list-table th {
+  padding: 8px 16px;
+  border-bottom: 0;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 16px;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.list-table td {
+  padding: 16px;
+  background: #fff;
+  border-top: 1px solid #f1f5f9;
+  color: #475569;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.list-table .client-cell {
+  color: #0f172a;
+  font-weight: 500;
+}
+
+.list-table .num {
+  text-align: right;
+}
+
+.list-table .amount-cell {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.list-table .no-data-row td {
+  padding: 24px 16px;
+  color: #64748b;
   text-align: center;
-  color: rgb(0 0 0 / 50%);
+}
+
+.list-row {
+  cursor: pointer;
+}
+
+.list-table tr.mat-mdc-row:hover td {
+  background: #f0f7fc;
+}
+
+.estado-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.estado-completado {
+  background: #ecfdf3;
+  color: #166534;
+}
+
+.estado-enviado {
+  background: #e8f2fa;
+  color: #0b4f80;
+}
+
+.estado-pendiente {
+  background: #fff7ed;
+  color: #92400e;
+}
+
+@media (width <= 900px) {
+  .list-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-field {
+    width: auto;
+  }
 }

@@ -1,9 +1,121 @@
-.teller-nav-center {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 1rem;
+:host {
+  display: block;
+  background: #f3f6f8;
+  min-height: 100%;
 }
 
-.navigation-tabs {
+.teller-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 24px 32px;
+}
+
+.teller-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 72px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #dbe3ea;
+  border-radius: 14px;
+}
+
+.teller-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.teller-badge {
+  display: inline-flex;
   flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #1074b9;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.teller-identity-copy {
+  min-width: 0;
+}
+
+.teller-title {
+  margin: 0;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.teller-subtitle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+}
+
+.teller-date {
+  text-transform: lowercase;
+}
+
+.teller-segments {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  padding: 5px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+}
+
+.teller-segment {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-decoration: none;
+
+  &.is-active {
+    background: #1074b9;
+    color: #fff;
+    box-shadow:
+      0 1px 2px -1px rgb(0 0 0 / 10%),
+      0 1px 3px 0 rgb(0 0 0 / 10%);
+  }
+}
+
+.teller-body {
+  min-width: 0;
+}
+
+@media (width <= 860px) {
+  .teller-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .teller-segments {
+    align-self: flex-end;
+  }
 }

@@ -1,92 +1,121 @@
-<div class="tab-container mat-typography">
-  <h3>{{ 'refinancing.pendingCash' | translate }}</h3>
-  <p>{{ 'refinancing.pendingExplanation' | translate }}</p>
-  <p *ngIf="refinancingLoadFailed">{{ 'refinancing.loadFailed' | translate }}</p>
-  <p *ngFor="let op of filteredRefinancingPayouts">
-    <a [routerLink]="['/clients', op.clientId, 'loans-accounts', op.loanId, 'general']"
-      >{{ op.clientName }} · {{ op.loanId }}</a
-    >
-    · {{ op.undeliveredAmount | number: '1.2-2' }} {{ op.currencyCode }} · {{ op.operationDate }}
-  </p>
-  <!-- Date selection bar -->
-  <div class="disbursements-date-bar layout-row align-items-center">
-    <button mat-icon-button (click)="onPrevDate()" [attr.aria-label]="'labels.teller.Previous day' | translate">
-      <mat-icon>chevron_left</mat-icon>
-    </button>
-    <div
-      class="date-display layout-row align-items-center"
-      role="button"
-      tabindex="0"
-      (click)="datePicker.open()"
-      (keydown.enter)="$event.preventDefault(); datePicker.open()"
-      (keydown.space)="$event.preventDefault(); datePicker.open()"
-    >
-      <mat-icon class="date-icon">calendar_today</mat-icon>
-      <span class="date-text">{{ selectedDateFormatted() }}</span>
+<div class="desembolsos">
+  <section class="list-panel">
+    <h3>{{ 'refinancing.pendingCash' | translate }}</h3>
+    <p>{{ 'refinancing.pendingExplanation' | translate }}</p>
+    <p *ngIf="refinancingLoadFailed">{{ 'refinancing.loadFailed' | translate }}</p>
+    <p *ngFor="let op of filteredRefinancingPayouts">
+      <a [routerLink]="['/clients', op.clientId, 'loans-accounts', op.loanId, 'general']"
+        >{{ op.clientName }} · {{ op.loanId }}</a
+      >
+      · {{ op.undeliveredAmount | number: '1.2-2' }} {{ op.currencyCode }} · {{ op.operationDate }}
+    </p>
+    <div class="list-header">
+      <div class="date-nav">
+        <button
+          mat-icon-button
+          class="date-step"
+          (click)="onPrevDate()"
+          type="button"
+          [attr.aria-label]="'labels.teller.Previous day' | translate"
+        >
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <div
+          class="date-display"
+          role="button"
+          tabindex="0"
+          (click)="datePicker.open()"
+          (keydown.enter)="$event.preventDefault(); datePicker.open()"
+          (keydown.space)="$event.preventDefault(); datePicker.open()"
+        >
+          <mat-icon class="date-icon">calendar_today</mat-icon>
+          <span class="date-text">{{ selectedDateFormatted() }}</span>
+        </div>
+        <button
+          mat-icon-button
+          class="date-step"
+          (click)="onNextDate()"
+          type="button"
+          [attr.aria-label]="'labels.teller.Next day' | translate"
+        >
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      </div>
+
+      <mat-form-field class="date-picker-hidden" appearance="outline">
+        <input
+          matInput
+          [matDatepicker]="datePicker"
+          [(ngModel)]="selectedDateModel"
+          (ngModelChange)="onSelectedDateModelChange($event)"
+        />
+        <mat-datepicker #datePicker></mat-datepicker>
+      </mat-form-field>
+
+      <label class="search-field">
+        <img src="assets/images/teller/search.svg" width="16" height="16" alt="" />
+        <input
+          type="search"
+          name="desembolsosSearch"
+          [placeholder]="'labels.teller.BuscarClientePlaceholder' | translate"
+          [(ngModel)]="searchFilter"
+          (ngModelChange)="applyFilter()"
+        />
+      </label>
     </div>
 
-    <!-- Hidden datepicker input for selecting the selected date -->
-    <mat-form-field class="disbursements-date-picker-hidden" appearance="outline">
-      <input
-        matInput
-        [matDatepicker]="datePicker"
-        [(ngModel)]="selectedDateModel"
-        (ngModelChange)="onSelectedDateModelChange($event)"
-      />
-      <mat-datepicker #datePicker></mat-datepicker>
-    </mat-form-field>
-    <button mat-icon-button (click)="onNextDate()" [attr.aria-label]="'labels.teller.Next day' | translate">
-      <mat-icon>chevron_right</mat-icon>
-    </button>
-  </div>
+    <div class="list-table-wrap">
+      <table mat-table [dataSource]="filteredDisbursements" class="list-table">
+        <ng-container matColumnDef="cliente">
+          <th mat-header-cell *matHeaderCellDef>{{ 'labels.teller.CLIENTE' | translate }}</th>
+          <td mat-cell *matCellDef="let row" class="client-cell">{{ row.clientName }}</td>
+        </ng-container>
 
-  <!-- Search and action -->
-  <div class="disbursements-toolbar layout-row align-between align-items-center">
-    <mat-form-field appearance="outline" class="disbursements-search">
-      <mat-icon matPrefix>search</mat-icon>
-      <input
-        matInput
-        [placeholder]="'labels.teller.Buscar por cliente o ID' | translate"
-        [(ngModel)]="searchFilter"
-        (keyup)="applyFilter()"
-      />
-    </mat-form-field>
-  </div>
+        <ng-container matColumnDef="referencia">
+          <th mat-header-cell *matHeaderCellDef>{{ 'labels.teller.REFERENCIA' | translate }}</th>
+          <td mat-cell *matCellDef="let row">{{ row.clientId }} · {{ row.expectedDisbursedOnDate }}</td>
+        </ng-container>
 
-  <!-- Disbursement list -->
-  <div class="disbursements-list">
-    @for (item of filteredDisbursements; track item.id) {
-      <mat-card class="disbursement-card" (click)="onDisbursementClick(item)">
-        <mat-card-content class="layout-row align-items-center">
-          <div class="disbursement-status-icon" [class]="'status-' + item.status">
-            @switch (item.status) {
-              @case ('completado') {
-                <mat-icon>check_circle</mat-icon>
+        <ng-container matColumnDef="monto">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ 'labels.teller.MONTO' | translate }}</th>
+          <td mat-cell *matCellDef="let row" class="num amount-cell">
+            ${{ row.approvedNetDisbursalAmount | number: '1.2-2' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="estado">
+          <th mat-header-cell *matHeaderCellDef>{{ 'labels.teller.ESTADO' | translate }}</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="estado-badge" [class]="'estado-' + row.status">
+              @switch (row.status) {
+                @case ('completado') {
+                  {{ 'labels.teller.Completado' | translate }}
+                }
+                @case ('pendiente') {
+                  {{ 'labels.teller.Pendiente' | translate }}
+                }
+                @default {
+                  {{ row.status }}
+                }
               }
-              @case ('enviado') {
-                <mat-icon>send</mat-icon>
-              }
-              @case ('pendiente') {
-                <mat-icon>schedule</mat-icon>
-              }
-              @default {
-                <mat-icon>check_circle</mat-icon>
-              }
-            }
-          </div>
-          <div class="disbursement-details flex-1">
-            <div class="disbursement-header">
-              <span class="disbursement-beneficiary">{{ item.clientName }}</span>
-              <span class="disbursement-id">{{ item.clientId }} - {{ item.expectedDisbursedOnDate }}</span>
-            </div>
-          </div>
-          <div class="disbursement-amount">${{ item.approvedNetDisbursalAmount | number: '1.2-2' }}</div>
-        </mat-card-content>
-      </mat-card>
-    } @empty {
-      <div class="disbursements-empty">
-        {{ 'labels.text.No Data' | translate }}
-      </div>
-    }
-  </div>
+            </span>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: displayedColumns"
+          class="list-row"
+          (click)="onDisbursementClick(row)"
+        ></tr>
+
+        <tr class="mat-row no-data-row" *matNoDataRow>
+          <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+            {{ 'labels.text.No Data' | translate }}
+          </td>
+        </tr>
+      </table>
+    </div>
+  </section>
 </div>

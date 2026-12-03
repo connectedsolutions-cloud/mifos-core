@@ -1,47 +1,46 @@
-<div class="tab-container mat-typography">
-  <!-- Date selector bar -->
-  <div class="pagos-date-bar layout-row align-items-center">
-    <button mat-icon-button (click)="onPrevDate()" type="button" aria-label="Día anterior">
-      <mat-icon>chevron_left</mat-icon>
-    </button>
-    <div
-      class="pagos-date-display layout-row align-items-center"
-      role="button"
-      tabindex="0"
-      (click)="datePicker.open()"
-      (keydown.enter)="$event.preventDefault(); datePicker.open()"
-      (keydown.space)="$event.preventDefault(); datePicker.open()"
-    >
-      <mat-icon class="pagos-date-icon">calendar_today</mat-icon>
-      <span class="pagos-date-text">{{ selectedDateFormatted() }}</span>
+<div class="pagos">
+  <section class="list-panel">
+    <div class="list-header">
+      <div class="date-nav">
+        <button mat-icon-button class="date-step" (click)="onPrevDate()" type="button" aria-label="Día anterior">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <div
+          class="date-display"
+          role="button"
+          tabindex="0"
+          (click)="datePicker.open()"
+          (keydown.enter)="$event.preventDefault(); datePicker.open()"
+          (keydown.space)="$event.preventDefault(); datePicker.open()"
+        >
+          <mat-icon class="date-icon">calendar_today</mat-icon>
+          <span class="date-text">{{ selectedDateFormatted() }}</span>
+        </div>
+        <button mat-icon-button class="date-step" (click)="onNextDate()" type="button" aria-label="Día siguiente">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      </div>
+
+      <mat-form-field class="date-picker-hidden" appearance="outline">
+        <input
+          matInput
+          [matDatepicker]="datePicker"
+          [(ngModel)]="selectedDateModel"
+          (ngModelChange)="onSelectedDateModelChange($event)"
+        />
+        <mat-datepicker #datePicker></mat-datepicker>
+      </mat-form-field>
     </div>
-    <button mat-icon-button (click)="onNextDate()" type="button" aria-label="Día siguiente">
-      <mat-icon>chevron_right</mat-icon>
-    </button>
 
-    <!-- Hidden datepicker input for selecting the selected date -->
-    <mat-form-field class="pagos-date-picker-hidden" appearance="outline">
-      <input
-        matInput
-        [matDatepicker]="datePicker"
-        [(ngModel)]="selectedDateModel"
-        (ngModelChange)="onSelectedDateModelChange($event)"
-      />
-      <mat-datepicker #datePicker></mat-datepicker>
-    </mat-form-field>
-  </div>
-
-  <!-- Payments table -->
-  <mat-card class="pagos-table-card">
-    <mat-card-content>
-      <table mat-table [dataSource]="paymentsDataSource" class="pagos-table">
+    <div class="list-table-wrap">
+      <table mat-table [dataSource]="paymentsDataSource" class="list-table">
         <ng-container matColumnDef="cliente">
           <th mat-header-cell *matHeaderCellDef>{{ 'labels.teller.CLIENTE' | translate }}</th>
-          <td mat-cell *matCellDef="let row">{{ row.cliente }}</td>
+          <td mat-cell *matCellDef="let row" class="client-cell">{{ row.cliente }}</td>
         </ng-container>
         <ng-container matColumnDef="monto">
-          <th mat-header-cell *matHeaderCellDef>{{ 'labels.teller.MONTO' | translate }}</th>
-          <td mat-cell *matCellDef="let row">${{ row.monto | number: '1.2-2' }}</td>
+          <th mat-header-cell *matHeaderCellDef class="num">{{ 'labels.teller.MONTO' | translate }}</th>
+          <td mat-cell *matCellDef="let row" class="num amount-cell">${{ row.monto | number: '1.2-2' }}</td>
         </ng-container>
         <ng-container matColumnDef="estado">
           <th mat-header-cell *matHeaderCellDef>{{ 'labels.teller.ESTADO' | translate }}</th>
@@ -60,7 +59,7 @@
         <tr
           mat-row
           *matRowDef="let row; columns: displayedColumns"
-          class="pagos-repayment-row"
+          class="list-row"
           (click)="onRepaymentClick(row)"
         ></tr>
 
@@ -70,6 +69,6 @@
           </td>
         </tr>
       </table>
-    </mat-card-content>
-  </mat-card>
+    </div>
+  </section>
 </div>
