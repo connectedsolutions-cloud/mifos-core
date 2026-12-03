@@ -208,6 +208,7 @@
     "error.msg.sesion.comite.apply.loan.failed": "El préstamo {{params[0].value}} no se aprobó. {{params[1].value}}",
     "error.msg.sesion.comite.apply.loan.accounting.cutoff": "El préstamo {{params[0].value}} no se pudo preparar para el desembolso porque la contabilidad está cerrada para el {{params[1].value}}. Este paso registra la cartera, los cargos de caja y el monto por desembolsar. Use una fecha que la contabilidad todavía acepte y vuelva a aplicar las aprobaciones.",
     "error.msg.sesion.comite.apply.loan.processing.failed": "El préstamo {{params[0].value}} no se pudo preparar para el desembolso. Este paso registra la cartera, aplica los cargos de caja y anota el monto por desembolsar. {{params[1].value}}",
+    "error.msg.sesion.comite.apply.loan.disbursal.method.missing": "El préstamo {{params[0].value}} no tiene un método de desembolso guardado. Seleccione el método de desembolso en la solicitud, guarde los cambios y vuelva a aplicar las aprobaciones.",
     "error.msg.sesion.comite.apply.nothing.saved": "No se guardó ningún cambio de esta sesión. Corrija los préstamos indicados y vuelva a aplicar las aprobaciones.",
     "loanStatusType.active": "activo",
     "loanStatusType.approved": "aprobado",

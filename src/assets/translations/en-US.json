@@ -208,6 +208,7 @@
     "error.msg.sesion.comite.apply.loan.failed": "Loan {{params[0].value}} was not approved. {{params[1].value}}",
     "error.msg.sesion.comite.apply.loan.accounting.cutoff": "Loan {{params[0].value}} could not be prepared for disbursement because accounting is closed for {{params[1].value}}. This step posts the loan portfolio, cashier charges, and the amount payable for disbursement. Use a date accounting still accepts, then apply approvals again.",
     "error.msg.sesion.comite.apply.loan.processing.failed": "Loan {{params[0].value}} could not be prepared for disbursement. This step posts the loan portfolio, applies cashier charges, and records the amount to disburse. {{params[1].value}}",
+    "error.msg.sesion.comite.apply.loan.disbursal.method.missing": "Loan {{params[0].value}} has no saved disbursement method. Select a disbursement method in the loan application, save it, then apply approvals again.",
     "error.msg.sesion.comite.apply.nothing.saved": "Nothing in this session was saved. Fix the loans above and apply approvals again.",
     "loanStatusType.active": "active",
     "loanStatusType.approved": "approved",
