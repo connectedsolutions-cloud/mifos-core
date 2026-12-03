@@ -3418,6 +3418,10 @@
       "Confirm cancel pending step": "¿Está seguro de que desea cancelar este paso pendiente"
     },
     "teller": {
+      "PendingDisbursements": "Desembolsos de préstamos pendientes",
+      "NetDisbursementExplanation": "Efectivo neto por entregar después de cargos e impuestos retenidos. Abra el préstamo para completar su desembolso.",
+      "NetCashToDeliver": "EFECTIVO NETO POR ENTREGAR",
+      "NetAmountUnavailable": "Neto no disponible",
       "Operaciones": "Operaciones",
       "Desembolsos": "Desembolsos",
       "Pagos": "Pagos",

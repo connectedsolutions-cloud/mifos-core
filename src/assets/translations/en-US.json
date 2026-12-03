@@ -3390,6 +3390,10 @@
       "Confirm cancel pending step": "Are you sure you want to cancel this pending step"
     },
     "teller": {
+      "PendingDisbursements": "Pending loan disbursements",
+      "NetDisbursementExplanation": "Net cash to deliver after withheld charges and tax. Open the loan to complete its native disbursement.",
+      "NetCashToDeliver": "NET CASH TO DELIVER",
+      "NetAmountUnavailable": "Net amount unavailable",
       "Operaciones": "Operations",
       "Desembolsos": "Disbursements",
       "Pagos": "Payments",

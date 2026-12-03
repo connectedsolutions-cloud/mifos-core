@@ -1,14 +1,18 @@
 <div class="desembolsos">
   <section class="list-panel">
-    <h3>{{ 'refinancing.pendingCash' | translate }}</h3>
-    <p>{{ 'refinancing.pendingExplanation' | translate }}</p>
-    <p *ngIf="refinancingLoadFailed">{{ 'refinancing.loadFailed' | translate }}</p>
-    <p *ngFor="let op of filteredRefinancingPayouts">
-      <a [routerLink]="['/clients', op.clientId, 'loans-accounts', op.loanId, 'general']"
-        >{{ op.clientName }} · {{ op.loanId }}</a
-      >
-      · {{ op.undeliveredAmount | number: '1.2-2' }} {{ op.currencyCode }} · {{ op.operationDate }}
-    </p>
+    <h3>{{ 'labels.teller.PendingDisbursements' | translate }}</h3>
+    <p>{{ 'labels.teller.NetDisbursementExplanation' | translate }}</p>
+    <ng-container *ngIf="refinancingPayouts.length || refinancingLoadFailed">
+      <h4>{{ 'refinancing.pendingCash' | translate }}</h4>
+      <p>{{ 'refinancing.pendingExplanation' | translate }}</p>
+      <p *ngIf="refinancingLoadFailed">{{ 'refinancing.loadFailed' | translate }}</p>
+      <p *ngFor="let op of filteredRefinancingPayouts">
+        <a [routerLink]="['/clients', op.clientId, 'loans-accounts', op.loanId, 'general']"
+          >{{ op.clientName }} · {{ op.loanId }}</a
+        >
+        · {{ op.undeliveredAmount | number: '1.2-2' }} {{ op.currencyCode }} · {{ op.operationDate }}
+      </p>
+    </ng-container>
     <div class="list-header">
       <div class="date-nav">
         <button
@@ -73,13 +77,20 @@
 
         <ng-container matColumnDef="referencia">
           <th mat-header-cell *matHeaderCellDef>{{ 'labels.teller.REFERENCIA' | translate }}</th>
-          <td mat-cell *matCellDef="let row">{{ row.clientId }} · {{ row.expectedDisbursedOnDate }}</td>
+          <td mat-cell *matCellDef="let row">
+            {{ row.accountNo }} · {{ row.expectedDisbursedOnDate }}
+            <small *ngIf="row.externalId"> · {{ row.externalId }}</small>
+          </td>
         </ng-container>
 
         <ng-container matColumnDef="monto">
-          <th mat-header-cell *matHeaderCellDef class="num">{{ 'labels.teller.MONTO' | translate }}</th>
+          <th mat-header-cell *matHeaderCellDef class="num">{{ 'labels.teller.NetCashToDeliver' | translate }}</th>
           <td mat-cell *matCellDef="let row" class="num amount-cell">
-            ${{ row.approvedNetDisbursalAmount | number: '1.2-2' }}
+            @if (row.approvedNetDisbursalAmount !== null) {
+              ${{ row.approvedNetDisbursalAmount | number: '1.2-2' }}
+            } @else {
+              {{ 'labels.teller.NetAmountUnavailable' | translate }}
+            }
           </td>
         </ng-container>
 

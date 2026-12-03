@@ -18,19 +18,25 @@ export type DisbursementStatus = 'completado' | 'enviado' | 'pendiente';
 
 export interface DisbursementItem {
   id: string;
+  accountNo: string;
+  externalId: string;
   clientName: string;
   clientId: string;
   expectedDisbursedOnDate: string;
-  approvedNetDisbursalAmount: number;
+  approvedNetDisbursalAmount: number | null;
   status: DisbursementStatus;
 }
 
 interface LoanDisbursementDetail {
   netDisbursalAmount?: number | null;
+  actualDisbursementDate?: string | number[] | null;
 }
 
 interface LoanForDisbursement {
   id: number;
+  accountNo?: string | null;
+  externalId?: string | null;
+  netDisbursalAmount?: number | null;
   clientName?: string | null;
   clientId?: number | null;
   principal?: number | null;
@@ -246,10 +252,13 @@ export class DesembolsosComponent implements OnInit {
       this.filteredDisbursements = [...this.disbursements];
       return;
     }
-    this.filteredDisbursements = this.disbursements.filter(
-      (d) =>
-        d.clientName.toLowerCase().includes(q) || d.clientId.toLowerCase().includes(q) || d.id.toLowerCase().includes(q)
-    );
+    this.filteredDisbursements = this.disbursements.filter((d) => [
+        d.clientName,
+        d.clientId,
+        d.id,
+        d.accountNo,
+        d.externalId
+      ].some((value) => value.toLowerCase().includes(q)));
   }
 
   onNewDisbursement(): void {
@@ -274,19 +283,21 @@ export class DesembolsosComponent implements OnInit {
   }
 
   private mapLoanToDisbursementItem(loan: LoanForDisbursement): DisbursementItem {
-    const details = loan.disbursementDetails ?? [];
-    let approvedNetDisbursalAmount = details.reduce((sum, detail) => {
-      const amount = Number(detail.netDisbursalAmount ?? 0);
-      return sum + (Number.isFinite(amount) ? amount : 0);
-    }, 0);
-
-    if (approvedNetDisbursalAmount <= 0) {
-      const fallbackPrincipal = Number(loan.principal ?? 0);
-      approvedNetDisbursalAmount = Number.isFinite(fallbackPrincipal) ? fallbackPrincipal : 0;
-    }
+    // The server's net amount includes withheld charges and tax. Gross principal is never cash proof.
+    const net = loan.netDisbursalAmount;
+    const pendingDetails = (loan.disbursementDetails ?? []).filter((detail) => !detail.actualDisbursementDate);
+    const validNet = (amount: number | null | undefined): amount is number =>
+      typeof amount === 'number' && Number.isFinite(amount) && amount >= 0;
+    const approvedNetDisbursalAmount = validNet(net)
+      ? net
+      : pendingDetails.length > 0 && pendingDetails.every((detail) => validNet(detail.netDisbursalAmount))
+        ? pendingDetails.reduce((sum, detail) => sum + detail.netDisbursalAmount!, 0)
+        : null;
 
     return {
       id: String(loan.id),
+      accountNo: loan.accountNo || String(loan.id),
+      externalId: loan.externalId || '',
       clientName: loan.clientName || '-',
       clientId: loan.clientId != null ? String(loan.clientId) : '-',
       expectedDisbursedOnDate: this.getExpectedDisbursedOnDateDisplay(loan),
