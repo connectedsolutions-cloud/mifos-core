@@ -3530,6 +3530,14 @@
       "OperacionManualSuccess": "Transaction posted successfully"
     },
     "pendientes": {
+      "fundingBankHelp": "Select the source bank account for this bank-to-vault withdrawal.",
+      "loadingBanks": "Loading bank accounts…",
+      "bankLoadFailed": "Bank accounts could not be loaded. Retry before completing this step.",
+      "retryBanks": "Reload accounts",
+      "noFundingBanks": "No active Treasury bank account is available in the comité currency. Configure an account in Treasury, then reload this list.",
+      "configureBanks": "Open Treasury",
+      "fundingBankDefault": "A saved account or the only available account is selected automatically. With several accounts, choose the source bank.",
+
       "additionalInfo": "Additional information",
       "stepNote": "Step note",
       "totalDisbursementComiteSession": "Total to disburse (comité session)",

@@ -3569,6 +3569,14 @@
       "PreviewDte": "Vista previa DTE"
     },
     "pendientes": {
+      "fundingBankHelp": "Seleccione la cuenta bancaria de origen para este retiro de banco a bóveda.",
+      "loadingBanks": "Cargando cuentas bancarias…",
+      "bankLoadFailed": "No se pudieron cargar las cuentas bancarias. Reintente antes de completar este paso.",
+      "retryBanks": "Recargar cuentas",
+      "noFundingBanks": "No hay una cuenta bancaria activa en Tesorería para la moneda del comité. Configure una cuenta en Tesorería y recargue esta lista.",
+      "configureBanks": "Abrir Tesorería",
+      "fundingBankDefault": "Se selecciona automáticamente la cuenta guardada o la única disponible. Si hay varias, elija el banco de origen.",
+
       "additionalInfo": "Información adicional",
       "stepNote": "Notas",
       "totalDisbursementComiteSession": "Total a desembolsar (sesión comité)",

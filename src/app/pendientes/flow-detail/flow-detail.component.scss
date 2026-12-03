@@ -20,6 +20,7 @@
 
   .step-actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 24px;
   }
@@ -91,4 +92,12 @@
 .error-message {
   color: #f44336;
   margin-top: 8px;
+}
+
+.treasury-bank-section {
+  .treasury-bank-field {
+    width: 100%;
+    max-width: 36rem;
+    margin-bottom: 16px;
+  }
 }

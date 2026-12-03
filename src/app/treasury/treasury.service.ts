@@ -12,8 +12,10 @@ export class TreasuryService {
     return this.http.get<any[]>(`${this.base}/bankaccounts`);
   }
 
-  getBankPicker(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.base}/bankaccounts`, { params: new HttpParams().set('picker', 'true') });
+  getBankPicker(skipCache = false): Observable<any[]> {
+    let params = new HttpParams().set('picker', 'true');
+    if (skipCache) params = params.set('_', String(Date.now()));
+    return this.http.get<any[]>(`${this.base}/bankaccounts`, { params });
   }
 
   createBank(body: any): Observable<any> {

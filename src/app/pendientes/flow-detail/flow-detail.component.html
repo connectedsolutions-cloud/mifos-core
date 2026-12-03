@@ -38,16 +38,37 @@
         <h4 class="step-note-title">{{ 'labels.pendientes.stepNote' | translate }}</h4>
         <p class="step-note-content">{{ step.note }}</p>
       </mat-card-content>
-      <mat-card-actions class="step-actions">
+      <mat-card-content
+        *ngIf="step.name === 'transferencia_cheque_boveda' && !isStepFinished(step)"
+        class="treasury-bank-section"
+      >
+        <p>{{ 'labels.pendientes.fundingBankHelp' | translate }}</p>
+        <p *ngIf="treasuryBanksLoading" role="status">{{ 'labels.pendientes.loadingBanks' | translate }}</p>
+        <div *ngIf="!treasuryBanksLoading && treasuryBanksError" role="alert">
+          <p>{{ 'labels.pendientes.bankLoadFailed' | translate }}</p>
+          <button mat-button (click)="loadTreasuryBanks()">{{ 'labels.pendientes.retryBanks' | translate }}</button>
+        </div>
+        <div *ngIf="!treasuryBanksLoading && !treasuryBanksError && banksForStep(step).length === 0" role="status">
+          <p>{{ 'labels.pendientes.noFundingBanks' | translate }}</p>
+          <a mat-button routerLink="/treasury">{{ 'labels.pendientes.configureBanks' | translate }}</a>
+          <button mat-button (click)="loadTreasuryBanks()">{{ 'labels.pendientes.retryBanks' | translate }}</button>
+        </div>
         <mat-form-field
-          *ngIf="step.name === 'transferencia_cheque_boveda' && !isStepFinished(step)"
+          *ngIf="!treasuryBanksLoading && !treasuryBanksError && banksForStep(step).length > 0"
           class="treasury-bank-field"
         >
           <mat-label>{{ 'labels.text.treasury.chooseBank' | translate }}</mat-label>
-          <mat-select (selectionChange)="treasuryBankAccountId = $event.value">
-            <mat-option *ngFor="let bank of treasuryBanks" [value]="bank.id">{{ bankLabel(bank) }}</mat-option>
+          <mat-select
+            [value]="treasuryBankSelections[step.id]"
+            (selectionChange)="treasuryBankSelections[step.id] = $event.value"
+            required
+          >
+            <mat-option *ngFor="let bank of banksForStep(step)" [value]="bank.id">{{ bankLabel(bank) }}</mat-option>
           </mat-select>
+          <mat-hint>{{ 'labels.pendientes.fundingBankDefault' | translate }}</mat-hint>
         </mat-form-field>
+      </mat-card-content>
+      <mat-card-actions class="step-actions">
         <button
           mat-raised-button
           color="warn"
@@ -61,7 +82,9 @@
           mat-raised-button
           color="primary"
           *ngIf="canComplete(step)"
-          [disabled]="isStepFinished(step)"
+          [disabled]="
+            isStepFinished(step) || (step.name === 'transferencia_cheque_boveda' && !bankSelectionReady(step))
+          "
           (click)="completeStep(step)"
         >
           {{ 'labels.buttons.Complete' | translate }}
