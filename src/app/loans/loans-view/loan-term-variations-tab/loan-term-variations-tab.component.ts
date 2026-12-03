@@ -27,6 +27,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { isCredesalCumulativeInterestPauseLoan } from '../credesal-interest-pause';
 
 @Component({
   selector: 'mifosx-loan-term-variations-tab',
@@ -77,6 +78,7 @@ export class LoanTermVariationsTabComponent {
 
   loanId: number;
   clientId: AnyKindOfDictionary;
+  isCredesalCumulative = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -90,6 +92,7 @@ export class LoanTermVariationsTabComponent {
     this.clientId = this.route.parent.parent.snapshot.paramMap.get('clientId');
     this.route.data.subscribe((data: { loanDetailsData: any }) => {
       this.loanId = data.loanDetailsData.id;
+      this.isCredesalCumulative = isCredesalCumulativeInterestPauseLoan(data.loanDetailsData);
       this.loanTermVariationsData = [];
       data.loanDetailsData.loanTermVariations?.forEach((item: any) => {
         item.days = dates.calculateDiff(new Date(item.termVariationApplicableFrom), new Date(item.dateValue)) + 1;
@@ -212,7 +215,7 @@ export class LoanTermVariationsTabComponent {
 
   deleteInterestPause(variation: any) {
     const deleteStandingInstructionDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `interest pause from ${variation.startDate} to ${variation.endDate}` }
+      data: { deleteContext: `interest pause from ${variation.termVariationApplicableFrom} to ${variation.dateValue}` }
     });
     deleteStandingInstructionDialogRef.afterClosed().subscribe((response: any) => {
       if (response.delete) {
@@ -224,8 +227,8 @@ export class LoanTermVariationsTabComponent {
   }
 
   updateInterestPause(variation: any) {
-    const startDate: Date = this.dates.parseDate(variation.startDate);
-    const endDate: Date = this.dates.parseDate(variation.endDate);
+    const startDate: Date = this.dates.parseDate(variation.termVariationApplicableFrom);
+    const endDate: Date = this.dates.parseDate(variation.dateValue);
     const formfields: FormfieldBase[] = [
       new DatepickerBase({
         controlName: 'startDate',
@@ -276,7 +279,13 @@ export class LoanTermVariationsTabComponent {
       .then(() => this.router.navigate([url]));
   }
 
-  allowActions(termType: string): boolean {
-    return termType === 'interestPause';
+  allowActions(variation: any): boolean {
+    if (variation.termType.value !== 'interestPause') {
+      return false;
+    }
+    return (
+      !this.isCredesalCumulative ||
+      new Date(variation.termVariationApplicableFrom) > new Date(this.settingsService.businessDate)
+    );
   }
 }

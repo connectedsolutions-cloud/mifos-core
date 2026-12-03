@@ -1,3 +1,18 @@
+.account-status-history {
+  margin: 0 16px 8px;
+}
+
+.account-status-history table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.account-status-history th,
+.account-status-history td {
+  padding: 4px 8px;
+  text-align: left;
+}
+
 .loan-simulation {
   display: flex;
   flex-direction: column;

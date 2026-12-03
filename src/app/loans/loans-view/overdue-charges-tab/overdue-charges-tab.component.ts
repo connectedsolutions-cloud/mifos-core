@@ -17,6 +17,7 @@ import {
 } from '@angular/material/table';
 import { ActivatedRoute } from '@angular/router';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
+import { MoraFreezeControlComponent } from '../mora-freeze-control/mora-freeze-control.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 /**
@@ -31,6 +32,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   ],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
+    MoraFreezeControlComponent,
     MatTable,
     MatSort,
     MatColumnDef,

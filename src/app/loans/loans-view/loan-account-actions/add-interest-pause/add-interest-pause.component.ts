@@ -6,6 +6,7 @@ import { LoansService } from 'app/loans/loans.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { DateFormatPipe } from '../../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { isCredesalCumulativeInterestPauseLoan } from '../../credesal-interest-pause';
 
 @Component({
   selector: 'mifosx-add-interest-pause',
@@ -27,9 +28,10 @@ export class AddInterestPauseComponent implements OnInit {
   /** Minimum Date allowed. */
   minDate = new Date(2000, 0, 1);
   /** Maximum Date allowed. */
-  maxDate = new Date();
+  maxDate: Date | null = new Date();
   startDate = new Date();
   maturityDate: Date | null = null;
+  isCredesalCumulative = false;
   /** Interest Pause Loan Form */
   interestPauseLoanForm: UntypedFormGroup;
 
@@ -57,9 +59,14 @@ export class AddInterestPauseComponent implements OnInit {
    */
   ngOnInit() {
     this.maturityDate = new Date(this.dataObject.timeline.expectedMaturityDate);
-    this.maxDate = new Date(this.dataObject.timeline.expectedMaturityDate);
+    this.isCredesalCumulative = isCredesalCumulativeInterestPauseLoan(this.dataObject);
+    this.maxDate = this.isCredesalCumulative ? null : new Date(this.dataObject.timeline.expectedMaturityDate);
     this.startDate = new Date(this.settingsService.businessDate);
-    if (this.startDate > this.maxDate) {
+    if (this.isCredesalCumulative) {
+      this.startDate.setDate(this.startDate.getDate() + 1);
+      this.minDate = this.startDate;
+    }
+    if (this.maxDate && this.startDate > this.maxDate) {
       this.startDate = this.maxDate;
     }
     this.createInterestPauseLoanForm();

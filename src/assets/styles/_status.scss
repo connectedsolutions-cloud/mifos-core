@@ -36,6 +36,14 @@
   color: $status-active-overdue;
 }
 
+.status-restricted {
+  color: $status-restricted;
+}
+
+.status-frozen {
+  color: $status-frozen;
+}
+
 .status-matured {
   color: $status-matured;
 }
@@ -82,6 +90,14 @@
   &.status-active-overdue,
   &.status-block {
     background-color: $status-active-overdue;
+  }
+
+  &.status-restricted {
+    background-color: $status-restricted;
+  }
+
+  &.status-frozen {
+    background-color: $status-frozen;
   }
 
   &.status-matured {

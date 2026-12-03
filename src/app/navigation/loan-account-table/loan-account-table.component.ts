@@ -109,4 +109,30 @@ export class LoanAccountTableComponent {
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
   }
+
+  loanControlClass(loanAccount: any): string {
+    switch (loanAccount.accountControlStatus) {
+      case 'BLOCKED':
+        return 'status-block';
+      case 'RESTRICTED':
+        return 'status-restricted';
+      case 'FROZEN':
+        return 'status-frozen';
+      default:
+        return loanAccount.inArrears ? 'status-active-overdue' : 'status-active';
+    }
+  }
+
+  loanControlName(loanAccount: any): string {
+    switch (loanAccount.accountControlStatus) {
+      case 'BLOCKED':
+        return 'Blocked';
+      case 'RESTRICTED':
+        return 'Restricted';
+      case 'FROZEN':
+        return 'Frozen';
+      default:
+        return loanAccount.status?.value;
+    }
+  }
 }

@@ -1,5 +1,6 @@
 <div class="container mat-elevation-z8">
   <mat-card>
+    <p *ngIf="isCredesalCumulative">{{ 'labels.descriptions.Credesal Interest Pause' | translate }}</p>
     <div class="m-b-20 layout-column" *ngIf="maturityDate">
       <span class="m-r-10">{{ 'Maturity Date' | translateKey: 'inputs' }} : {{ maturityDate | dateFormat }}</span>
     </div>
@@ -49,7 +50,7 @@
             mat-raised-button
             color="primary"
             [disabled]="!interestPauseLoanForm.valid"
-            *mifosxHasPermission="'DISBURSE_LOAN'"
+            *mifosxHasPermission="'CREATE_INTEREST_PAUSE'"
           >
             {{ 'labels.buttons.Submit' | translate }}
           </button>

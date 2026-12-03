@@ -34,13 +34,28 @@
   <ng-container matColumnDef="Status">
     <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Status' | translate }}</th>
     <td mat-cell *matCellDef="let loanAccount">
-      <span [className]="loanAccount.inArrears ? 'status-active-overdue' : (loanAccount.status.code | statusLookup)">
+      <span
+        [className]="
+          loanAccount.accountControlStatus && loanAccount.accountControlStatus !== 'NONE'
+            ? loanControlClass(loanAccount)
+            : loanAccount.inArrears
+              ? 'status-active-overdue'
+              : (loanAccount.status.code | statusLookup)
+        "
+      >
         <fa-icon
-          matTooltip="{{ loanAccount.status.value }}"
+          matTooltip="{{
+            loanAccount.accountControlStatus && loanAccount.accountControlStatus !== 'NONE'
+              ? ('labels.status.' + loanControlName(loanAccount) | translate)
+              : loanAccount.status.value
+          }}"
           matTooltipPosition="right"
           icon="circle"
           size="md"
         ></fa-icon>
+        <span *ngIf="loanAccount.accountControlStatus && loanAccount.accountControlStatus !== 'NONE'">
+          {{ 'labels.status.' + loanControlName(loanAccount) | translate }}
+        </span>
       </span>
     </td>
   </ng-container>

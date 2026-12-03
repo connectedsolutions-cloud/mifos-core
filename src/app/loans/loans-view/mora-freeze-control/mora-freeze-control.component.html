@@ -1,0 +1,79 @@
+<mat-card *ngIf="state" class="m-b-20">
+  <mat-card-content>
+    <h3>{{ 'labels.inputs.Mora freeze' | translate }}</h3>
+    <p>{{ (state.moraFrozen ? 'labels.inputs.Mora frozen' : 'labels.inputs.Mora running') | translate }}</p>
+    <p>{{ 'labels.inputs.Mora freeze explanation' | translate }}</p>
+    <p *ngIf="state.wholeLoanFrozen">{{ 'labels.inputs.Mora whole loan frozen' | translate }}</p>
+    <form *ngIf="active" (ngSubmit)="submit()" class="layout-column">
+      <mat-form-field>
+        <mat-label>{{ 'labels.inputs.Effective Date' | translate }}</mat-label>
+        <input
+          matInput
+          type="date"
+          name="effectiveDate"
+          [(ngModel)]="effectiveDate"
+          [max]="maxDate"
+          [min]="lastEventDate"
+          required
+        />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ 'labels.inputs.Reason' | translate }}</mat-label>
+        <textarea matInput name="reason" [(ngModel)]="reason" maxlength="500"></textarea>
+      </mat-form-field>
+      <p>{{ 'labels.inputs.Mora backdating explanation' | translate }}</p>
+      <ng-container *ngIf="!state.moraFrozen">
+        <button
+          *mifosxHasPermission="'FREEZEMORA_LOAN'"
+          mat-raised-button
+          color="primary"
+          type="submit"
+          [disabled]="busy || !validDate"
+        >
+          {{ 'labels.buttons.Freeze mora' | translate }}
+        </button>
+      </ng-container>
+      <ng-container *ngIf="state.moraFrozen">
+        <button
+          *mifosxHasPermission="'UNFREEZEMORA_LOAN'"
+          mat-raised-button
+          color="primary"
+          type="submit"
+          [disabled]="busy || !validDate"
+        >
+          {{ 'labels.buttons.Unfreeze mora' | translate }}
+        </button>
+      </ng-container>
+    </form>
+    <h4>{{ 'labels.inputs.Mora freeze history' | translate }}</h4>
+    <mat-form-field>
+      <mat-label>{{ 'labels.inputs.Action' | translate }}</mat-label>
+      <mat-select [(ngModel)]="historyAction">
+        <mat-option value="">{{ 'labels.inputs.All' | translate }}</mat-option>
+        <mat-option value="MORA_FREEZE">{{ 'labels.buttons.Freeze mora' | translate }}</mat-option>
+        <mat-option value="MORA_UNFREEZE">{{ 'labels.buttons.Unfreeze mora' | translate }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <table class="table" *ngIf="visibleHistory.length">
+      <thead>
+        <tr>
+          <th>{{ 'labels.inputs.Effective Date' | translate }}</th>
+          <th>{{ 'labels.inputs.Action' | translate }}</th>
+          <th>{{ 'labels.inputs.Reason' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let event of visibleHistory">
+          <td>{{ event.effectiveDate | dateFormat }}</td>
+          <td>
+            {{
+              (event.action === 'MORA_FREEZE' ? 'labels.buttons.Freeze mora' : 'labels.buttons.Unfreeze mora')
+                | translate
+            }}
+          </td>
+          <td>{{ event.reason }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </mat-card-content>
+</mat-card>

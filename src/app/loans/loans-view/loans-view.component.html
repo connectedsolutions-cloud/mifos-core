@@ -2,7 +2,7 @@
   <div
     class="account-status-ribbon"
     [ngClass]="iconLoanStatusColor() | statusLookup"
-    matTooltip="{{ 'labels.status.' + loanDetailsData.status.value | translate }}"
+    matTooltip="{{ 'labels.status.' + accountStatusLabelKey() | translate }}"
   ></div>
   <mat-card-header class="header account-header">
     <div class="account-header-body">
@@ -22,7 +22,7 @@
           <mifosx-account-status-mark
             accountKind="loan"
             [statusCode]="loanDetailsData.status.code"
-            [statusLabel]="'labels.status.' + loanDetailsData.status.value | translate"
+            [statusLabel]="'labels.status.' + accountStatusLabelKey() | translate"
             [colorCode]="iconLoanStatusColor()"
             [stepDates]="{
               submitted: loanDetailsData.timeline?.submittedOnDate,
@@ -33,7 +33,7 @@
           <h3 class="account-header-title">
             <mifosx-long-text textValue="{{ loanDetailsData.loanProductName }}"></mifosx-long-text>
           </h3>
-          <span class="account-header-status">{{ 'labels.status.' + loanDetailsData.status.value | translate }}</span>
+          <span class="account-header-status">{{ 'labels.status.' + accountStatusLabelKey() | translate }}</span>
           <span class="account-header-spacer"></span>
           <button
             mat-icon-button
@@ -240,6 +240,26 @@
       >
     </p>
   </section>
+  <section class="account-status-history" *ngIf="accountStatusHistory.length">
+    <h4>{{ 'labels.heading.Account status history' | translate }}</h4>
+    <table>
+      <tr>
+        <th>{{ 'labels.inputs.Status' | translate }}</th>
+        <th>{{ 'labels.inputs.Action' | translate }}</th>
+        <th>{{ 'labels.inputs.Effective Date' | translate }}</th>
+        <th>{{ 'labels.inputs.Reason' | translate }}</th>
+        <th>{{ 'labels.inputs.User' | translate }}</th>
+      </tr>
+      <tr *ngFor="let event of accountStatusHistory">
+        <td>{{ 'labels.status.' + accountStatusName(event.status) | translate }}</td>
+        <td>{{ 'labels.inputs.' + (event.action === 'SET' ? 'Applied' : 'Cleared') | translate }}</td>
+        <td>{{ event.effectiveDate | dateFormat }}</td>
+        <td>{{ event.reason }}</td>
+        <td>{{ event.createdByUsername }}</td>
+      </tr>
+    </table>
+  </section>
+
   <mat-card-content>
     <mifosx-loan-navigation
       [loanId]="loanId"

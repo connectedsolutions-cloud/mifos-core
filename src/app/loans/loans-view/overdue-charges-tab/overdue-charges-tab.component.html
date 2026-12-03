@@ -1,4 +1,8 @@
 <div class="container">
+  <mifosx-mora-freeze-control
+    [loanId]="loanDetails.id"
+    [active]="loanDetails.status?.active"
+  ></mifosx-mora-freeze-control>
   <table class="charges-table" mat-table [dataSource]="dataSource" matSort>
     <ng-container matColumnDef="name">
       <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Name' | translate }}</th>

@@ -42,6 +42,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanProducts } from 'app/products/loan-products/loan-products';
 import { CREDESAL_LOAN_STAFF_ASSIGNMENT_DATATABLE } from './credesal-loan-staff-assignment';
 import { LoanNavigationComponent } from './navigation/loan-navigation.component';
+import { canAddInterestPause } from './credesal-interest-pause';
+import { AccountStatusActionDialogComponent } from './account-status-action-dialog.component';
 
 @Component({
   selector: 'mifosx-loans-view',
@@ -67,12 +69,14 @@ import { LoanNavigationComponent } from './navigation/loan-navigation.component'
     StatusLookupPipe,
     AccountStatusMarkComponent,
     DateFormatPipe,
-    FormatNumberPipe
+    FormatNumberPipe,
+    AccountStatusActionDialogComponent
   ]
 })
 export class LoansViewComponent implements OnInit {
   /** Loan Details Data */
   loanDetailsData: any;
+  accountStatusHistory: any[] = [];
   committeeFunding: CommitteeFunding | null = null;
   /** Loan Datatables */
   loanDatatables: any;
@@ -146,6 +150,7 @@ export class LoansViewComponent implements OnInit {
       }
     }
     this.setConditionalButtons();
+    this.loadAccountStatusHistory();
     this.loadCommitteeFunding();
     if (this.router.url.includes('clients')) {
       this.entityType = 'Client';
@@ -177,6 +182,7 @@ export class LoansViewComponent implements OnInit {
         });
         this.status = this.loanDetailsData.status.value;
         this.setConditionalButtons();
+        this.loadAccountStatusHistory();
         this.loadCommitteeFunding();
         this.loanDelinquencyClassification();
         this.cdr.detectChanges();
@@ -316,7 +322,7 @@ export class LoansViewComponent implements OnInit {
           taskPermissionName: 'DISBURSALLASTUNDO_LOAN'
         });
       }
-      if (this.recalculateInterest) {
+      if (canAddInterestPause(this.loanDetailsData)) {
         this.buttonConfig.addButton({
           name: 'Add Interest Pause',
           icon: 'calendar',
@@ -400,6 +406,37 @@ export class LoansViewComponent implements OnInit {
         });
       }
     }
+    this.applyAccountControlButtons();
+  }
+
+  private applyAccountControlButtons(): void {
+    if (this.status !== 'Active') {
+      return;
+    }
+    const control = this.loanDetailsData?.accountControlStatus || 'NONE';
+    if (control === 'BLOCKED') {
+      this.buttonConfig.buttonsArray = [
+        {
+          name: 'Unblock',
+          icon: 'lock-open',
+          taskPermissionName: 'UNBLOCK_LOAN'
+        }
+      ];
+      this.buttonConfig.optionArray = [];
+      this.buttonConfig.optionPaymentArray = [];
+      return;
+    }
+    if (control === 'FROZEN') {
+      this.buttonConfig.addButton({ name: 'Unfreeze', icon: 'lock-open', taskPermissionName: 'UNFREEZE_LOAN' });
+      return;
+    }
+    if (control === 'RESTRICTED') {
+      this.buttonConfig.addButton({ name: 'Unrestrict', icon: 'eye', taskPermissionName: 'UNRESTRICT_LOAN' });
+      return;
+    }
+    this.buttonConfig.addButton({ name: 'Block', icon: 'ban', taskPermissionName: 'BLOCK_LOAN' });
+    this.buttonConfig.addButton({ name: 'Restrict', icon: 'eye-slash', taskPermissionName: 'RESTRICT_LOAN' });
+    this.buttonConfig.addButton({ name: 'Freeze', icon: 'pause', taskPermissionName: 'FREEZE_LOAN' });
   }
 
   loanAction(actionName: string) {
@@ -449,6 +486,14 @@ export class LoansViewComponent implements OnInit {
       case 'Undo Re-Amortize':
       case 'Undo Charge-Off':
         this.undoLoanAction(actionName);
+        break;
+      case 'Block':
+      case 'Unblock':
+      case 'Restrict':
+      case 'Unrestrict':
+      case 'Freeze':
+      case 'Unfreeze':
+        this.openAccountStatusDialog(actionName);
         break;
       default:
         const navigationExtras: NavigationExtras = {
@@ -534,6 +579,10 @@ export class LoansViewComponent implements OnInit {
   }
 
   iconLoanStatusColor() {
+    const control = this.loanDetailsData?.accountControlStatus;
+    if (control === 'BLOCKED' || control === 'RESTRICTED' || control === 'FROZEN') {
+      return control;
+    }
     if (this.loanDetailsData.chargedOff) {
       return 'loanStatusType.chargeoff';
     }
@@ -546,7 +595,76 @@ export class LoansViewComponent implements OnInit {
     return this.loanDetailsData.status.code;
   }
 
+  accountStatusName(status: string): string {
+    switch (status) {
+      case 'BLOCKED':
+        return 'Blocked';
+      case 'RESTRICTED':
+        return 'Restricted';
+      case 'FROZEN':
+        return 'Frozen';
+      default:
+        return status;
+    }
+  }
+
+  accountStatusLabelKey(): string {
+    switch (this.loanDetailsData?.accountControlStatus) {
+      case 'BLOCKED':
+        return 'Blocked';
+      case 'RESTRICTED':
+        return 'Restricted';
+      case 'FROZEN':
+        return 'Frozen';
+      default:
+        return this.loanDetailsData.status.value;
+    }
+  }
+
+  private loadAccountStatusHistory(): void {
+    this.loansService.getAccountStatusHistory(String(this.loanId)).subscribe((rows) => {
+      this.accountStatusHistory = rows || [];
+    });
+  }
+
+  private openAccountStatusDialog(actionName: string): void {
+    const commands: Record<string, string> = {
+      Block: 'block',
+      Unblock: 'unblock',
+      Restrict: 'restrict',
+      Unrestrict: 'unrestrict',
+      Freeze: 'freeze',
+      Unfreeze: 'unfreeze'
+    };
+    const dialogRef = this.dialog.open(AccountStatusActionDialogComponent, {
+      data: {
+        title: this.translateService.instant('labels.menus.' + actionName),
+        reasonRequired: actionName === 'Block',
+        helpText: actionName === 'Block' ? this.translateService.instant('labels.inputs.Block reason examples') : '',
+        effectiveDate: this.dateUtils.formatDate(this.settingsService.businessDate, this.settingsService.dateFormat)
+      }
+    });
+    dialogRef.afterClosed().subscribe((result: { effectiveDate: string; reason: string } | undefined) => {
+      if (!result?.effectiveDate) {
+        return;
+      }
+      this.loansService
+        .loanActionButtons(this.loanId, commands[actionName], {
+          effectiveDate: result.effectiveDate,
+          dateFormat: this.settingsService.dateFormat,
+          locale: this.settingsService.language.code,
+          reason: result.reason
+        })
+        .subscribe(() => {
+          this.reload();
+        });
+    });
+  }
+
   loanStatusTooltip() {
+    if (this.loanDetailsData?.accountControlStatus && this.loanDetailsData.accountControlStatus !== 'NONE') {
+      return this.accountStatusLabelKey();
+    }
     if (this.loanDetailsData.chargedOff) {
       return 'Chargeoff';
     }
