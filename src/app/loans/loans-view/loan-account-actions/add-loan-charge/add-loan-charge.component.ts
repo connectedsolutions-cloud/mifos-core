@@ -69,7 +69,9 @@ export class AddLoanChargeComponent implements OnInit {
     private settingsService: SettingsService
   ) {
     this.route.data.subscribe((data: { actionButtonData: any }) => {
-      this.loanChargeOptions = data.actionButtonData.chargeOptions;
+      this.loanChargeOptions = (data.actionButtonData.chargeOptions || []).filter(
+        (charge: any) => charge.chargeTimeType?.id !== 19
+      );
     });
     this.loanId = this.route.snapshot.params['loanId'];
   }

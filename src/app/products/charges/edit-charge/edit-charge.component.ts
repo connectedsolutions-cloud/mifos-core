@@ -220,6 +220,10 @@ export class EditChargeComponent implements OnInit {
       if (chargeTimeType === 18 && this.chargeForm.get('chargeAppliesTo')?.value === 1) {
         this.chargeForm.get('delinquencyRangeId')?.setValidators(Validators.required);
         this.chargeForm.get('chargeCalculationType')?.setValue(7);
+      } else if (chargeTimeType === 19 && this.chargeForm.get('chargeAppliesTo')?.value === 1) {
+        this.chargeForm.get('delinquencyRangeId')?.clearValidators();
+        this.chargeForm.get('penalty')?.setValue(true);
+        this.chargeForm.get('chargeCalculationType')?.setValue(1);
       } else {
         this.chargeForm.get('delinquencyRangeId')?.clearValidators();
         if (chargeTimeType !== 18 && currentChargeCalculationType === 7) {
@@ -264,6 +268,9 @@ export class EditChargeComponent implements OnInit {
       if (chargeTimeType === 18 && chargeCalculationType.id !== 7) {
         return false;
       }
+      if (chargeTimeType === 19 && chargeCalculationType.id !== 1) {
+        return false;
+      }
       if (chargeTimeType !== 18 && chargeCalculationType.id === 7) {
         return false;
       }
@@ -297,6 +304,9 @@ export class EditChargeComponent implements OnInit {
    */
   submit() {
     const charges = this.chargeForm.getRawValue();
+    if (charges.chargeTimeType === 19) {
+      charges.penalty = true;
+    }
     charges.locale = this.settingsService.language.code;
     if (charges.taxGroupId.value === '') {
       delete charges.taxGroupId;

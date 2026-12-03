@@ -188,6 +188,9 @@ export class CreateChargeComponent implements OnInit {
       if (chargeTimeType === 18 && chargeCalculationType.id !== 7) {
         return false;
       }
+      if (chargeTimeType === 19 && chargeCalculationType.id !== 1) {
+        return false;
+      }
       if (chargeTimeType !== 18 && chargeCalculationType.id === 7) {
         return false;
       }
@@ -297,6 +300,9 @@ export class CreateChargeComponent implements OnInit {
           this.chargeForm.get('delinquencyRangeId')?.setValidators(Validators.required);
           this.chargeForm.get('delinquencyRangeId')?.updateValueAndValidity();
           break;
+        case 19: // Daily mora; amount is a monthly percentage.
+          this.chargeForm.get('penalty').setValue(true);
+          break;
         case 9: // Overdue Fee
           this.chargeForm.get('penalty').setValue(true);
           this.chargeForm.addControl('addFeeFrequency', new UntypedFormControl(false));
@@ -327,6 +333,8 @@ export class CreateChargeComponent implements OnInit {
       }
       if (chargeTimeType === 18 && this.chargeForm.get('chargeAppliesTo').value === 1) {
         this.chargeForm.get('chargeCalculationType').setValue(7);
+      } else if (chargeTimeType === 19 && this.chargeForm.get('chargeAppliesTo').value === 1) {
+        this.chargeForm.get('chargeCalculationType').setValue(1);
       } else if (
         chargeTimeType != null &&
         chargeTimeType !== 18 &&
@@ -348,6 +356,9 @@ export class CreateChargeComponent implements OnInit {
    */
   submit() {
     const chargeFormData = this.chargeForm.value;
+    if (chargeFormData.chargeTimeType === 19) {
+      chargeFormData.penalty = true;
+    }
     const locale = this.settingsService.language.code;
     const prevFeeOnMonthDay: Date = this.chargeForm.value.feeOnMonthDay;
     const monthDayFormat = 'dd MMM';

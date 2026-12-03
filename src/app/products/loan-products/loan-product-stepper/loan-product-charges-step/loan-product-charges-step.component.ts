@@ -78,9 +78,10 @@ export class LoanProductChargesStepComponent implements OnInit {
   ngOnInit() {
     this.chargeData = this.loanProductsTemplate.chargeOptions;
     this.overdueChargeData = this.loanProductsTemplate.penaltyOptions
-      ? this.loanProductsTemplate.penaltyOptions.filter(
-          (penalty: any) => penalty.chargeTimeType.code === 'chargeTimeType.overdueInstallment'
-        )
+      ? this.loanProductsTemplate.penaltyOptions.filter((penalty: any) => [
+            'chargeTimeType.overdueInstallment',
+            'chargeTimeType.credesalDailyMora'
+          ].includes(penalty.chargeTimeType.code))
       : [];
 
     this.chargesDataSource = this.loanProductsTemplate.charges || [];

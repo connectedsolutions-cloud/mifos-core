@@ -38,6 +38,7 @@ export enum ChargeAppliesToCode {
   ChargeTimeTypeInstalmentFee = 'chargeTimeType.instalmentFee',
   ChargeTimeTypeMonthlyFee = 'chargeTimeType.monthlyFee',
   ChargeTimeTypeOverdueInstallment = 'chargeTimeType.overdueInstallment',
+  ChargeTimeTypeCredesalDailyMora = 'chargeTimeType.credesalDailyMora',
   ChargeTimeTypeSavingsActivation = 'chargeTimeType.savingsActivation',
   ChargeTimeTypeSavingsNoActivityFee = 'chargeTimeType.savingsNoActivityFee',
   ChargeTimeTypeSharespurchase = 'chargeTimeType.sharespurchase',

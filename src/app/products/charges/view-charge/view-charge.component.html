@@ -46,7 +46,10 @@
         </div>
 
         <div class="flex-50 mat-body-strong">
-          {{ 'labels.inputs.Amount' | translate }}
+          {{
+            (chargeData.chargeTimeType.id === 19 ? 'labels.inputs.Monthly Mora Rate Percent' : 'labels.inputs.Amount')
+              | translate
+          }}
         </div>
 
         <div class="flex-50">
