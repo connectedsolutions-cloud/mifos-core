@@ -81,9 +81,7 @@ export class EditCashierComponent implements OnInit {
         Validators.required
       ],
       isFullDay: [
-        this.cashierData.data.isFullDay,
-        Validators.required
-      ]
+        { value: true, disabled: true }]
     });
   }
 
@@ -91,7 +89,7 @@ export class EditCashierComponent implements OnInit {
    * Submits edit cashier form.
    */
   submit() {
-    const editCashierFormData = this.editCashierForm.value;
+    const editCashierFormData = this.editCashierForm.getRawValue();
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const prevStartDate: Date = this.editCashierForm.value.startDate;
@@ -105,6 +103,7 @@ export class EditCashierComponent implements OnInit {
     const data = {
       ...editCashierFormData,
       staffId: this.cashierData.data.staffId,
+      isFullDay: true,
       dateFormat,
       locale
     };

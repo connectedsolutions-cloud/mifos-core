@@ -77,7 +77,8 @@ export class CreateCashierComponent implements OnInit {
         '',
         Validators.required
       ],
-      isFullDay: [false]
+      isFullDay: [
+        { value: true, disabled: true }]
     });
   }
 
@@ -85,7 +86,7 @@ export class CreateCashierComponent implements OnInit {
    * Submits Create cashier form.
    */
   submit() {
-    const createCashierFormData = this.createCashierForm.value;
+    const createCashierFormData = this.createCashierForm.getRawValue();
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const prevStartDate: Date = this.createCashierForm.value.startDate;
@@ -98,6 +99,7 @@ export class CreateCashierComponent implements OnInit {
     }
     const data = {
       ...createCashierFormData,
+      isFullDay: true,
       dateFormat,
       locale
     };
