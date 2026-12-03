@@ -103,7 +103,10 @@ export class DisburseComponent implements OnInit {
         Validators.required
       ],
       externalId: '',
-      paymentTypeId: '',
+      paymentTypeId: [
+        '',
+        Validators.required
+      ],
       note: '',
       applyRefinancingSurplusAsRepayment: [false]
     });
@@ -112,6 +115,7 @@ export class DisburseComponent implements OnInit {
   setDisbursementLoanDetails() {
     this.paymentTypes = this.dataObject.paymentTypeOptions;
     this.disbursementLoanForm.patchValue({
+      paymentTypeId: this.dataObject.disbursalMethodPaymentTypeId ?? '',
       transactionAmount: this.dataObject.amount
       // actualDisbursementDate: new Date(this.dataObject.date)
     });
@@ -161,8 +165,24 @@ export class DisburseComponent implements OnInit {
     return Number((Number(this.dataObject.amount) - net).toFixed(precision));
   }
 
+  get configuredPaymentMethod(): any | null {
+    return (
+      (this.paymentTypes ?? []).find((method: any) => method.id === this.dataObject.disbursalMethodPaymentTypeId) ??
+      null
+    );
+  }
+
+  get netDeliveryLabel(): string {
+    return this.configuredPaymentMethod?.isCashPayment === true
+      ? 'labels.inputs.Net cash to deliver'
+      : 'labels.inputs.Net amount to deliver';
+  }
+
   /** Submits the disbursement form */
   submit() {
+    if (!this.configuredPaymentMethod) {
+      return;
+    }
     const disbursementLoanFormData = this.disbursementLoanForm.value;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -183,6 +203,7 @@ export class DisburseComponent implements OnInit {
     }
     // Disbursement records the approved template principal; deductions only affect cash delivered.
     data['transactionAmount'] = Number(this.dataObject.amount);
+    data['paymentTypeId'] = this.configuredPaymentMethod.id;
     this.loanService.loanActionButtons(this.loanId, 'disburse', data).subscribe((response: any) => {
       this.router.navigate(['../../general'], { relativeTo: this.route, queryParams: { loanRefresh: Date.now() } });
     });

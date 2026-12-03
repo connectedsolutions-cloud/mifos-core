@@ -83,8 +83,25 @@
           </td>
         </ng-container>
 
+        <ng-container matColumnDef="metodo">
+          <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Payment Type' | translate }}</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="payment-method-flag" [class.payment-method-flag--cash]="row.isCashPayment === true">
+              {{
+                (row.isCashPayment === true
+                  ? 'disbursalFlow.cash'
+                  : row.isCashPayment === false
+                    ? 'disbursalFlow.nonCash'
+                    : 'disbursalFlow.methodMissing'
+                ) | translate
+              }}
+            </span>
+            <small *ngIf="row.paymentMethodName"> · {{ row.paymentMethodName }}</small>
+          </td>
+        </ng-container>
+
         <ng-container matColumnDef="monto">
-          <th mat-header-cell *matHeaderCellDef class="num">{{ 'labels.teller.NetCashToDeliver' | translate }}</th>
+          <th mat-header-cell *matHeaderCellDef class="num">{{ 'labels.inputs.Net amount to deliver' | translate }}</th>
           <td mat-cell *matCellDef="let row" class="num amount-cell">
             @if (row.approvedNetDisbursalAmount !== null) {
               ${{ row.approvedNetDisbursalAmount | number: '1.2-2' }}

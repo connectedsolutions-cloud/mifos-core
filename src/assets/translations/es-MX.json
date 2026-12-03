@@ -1,4 +1,18 @@
 {
+  "disbursalFlow": {
+    "createCashPending": "Crear pendiente de fondos en efectivo",
+    "pendingExists": "El pendiente de fondos ya existe. Ábralo para revisar su avance.",
+    "approvalsSaved": "Las aprobaciones están guardadas. Cree el pendiente cuando los préstamos en efectivo necesiten fondos.",
+    "cash": "Efectivo",
+    "nonCash": "Transferencia / cheque",
+    "methodMissing": "Método de desembolso sin configurar",
+    "netExplanation": "El principal registra el crédito. El monto neto se entrega por el método configurado en el préstamo, después de los cargos e impuestos retenidos aplicables.",
+    "openPending": "Abrir pendiente de fondos",
+    "summary": "Resumen de desembolsos seleccionados",
+    "loanCount": "Número de préstamos",
+    "summaryHelp": "Los totales corresponden a los préstamos seleccionados y su método configurado. Solo el efectivo pasa por banco, bóveda y caja. La aprobación y la entrega al cliente son pasos separados.",
+    "incompleteSummary": "Revise los métodos o montos faltantes antes de preparar fondos en efectivo."
+  },
   "recoveryReceipt": {
     "unsupportedLoan": "Seleccione un préstamo ordinario activo. Para refinanciamientos, utilice su flujo de devolución existente.",
     "bankMovement": "Movimiento bancario",
@@ -1513,6 +1527,7 @@
       "User Profile": "Perfil de usuario"
     },
     "inputs": {
+      "Net amount to deliver": "Monto neto por desembolsar",
       "Disbursement principal": "Principal a desembolsar",
       "Withheld charges and tax": "Cargos e impuestos retenidos",
       "Net cash to deliver": "Efectivo neto por entregar",
@@ -3424,7 +3439,7 @@
     },
     "teller": {
       "PendingDisbursements": "Desembolsos de préstamos pendientes",
-      "NetDisbursementExplanation": "Efectivo neto por entregar después de cargos e impuestos retenidos. Abra el préstamo para completar su desembolso.",
+      "NetDisbursementExplanation": "Monto neto por entregar según el método de desembolso configurado. Abra el préstamo para completar su desembolso.",
       "NetCashToDeliver": "EFECTIVO NETO POR ENTREGAR",
       "NetAmountUnavailable": "Neto no disponible",
       "Operaciones": "Operaciones",

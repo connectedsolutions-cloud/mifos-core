@@ -134,4 +134,19 @@ describe('Cashier pending loan disbursements', () => {
       'general'
     ]);
   });
+  it('exposes server configured cash/noncash methods and retains unknown explicitly', () => {
+    load([
+      { ...loans[0], disbursalMethodPaymentTypeName: 'Cash Payment', disbursalMethodIsCashPayment: true },
+      { ...loans[1], disbursalMethodPaymentTypeName: 'Money Transfer', disbursalMethodIsCashPayment: false },
+      { id: 1, principal: 100, netDisbursalAmount: 90 }
+    ]);
+    expect(component.disbursements.map((x) => x.isCashPayment)).toEqual([
+      true,
+      false,
+      null
+    ]);
+    component.searchFilter = 'transfer';
+    component.applyFilter();
+    expect(component.filteredDisbursements.map((x) => x.id)).toEqual(['545']);
+  });
 });

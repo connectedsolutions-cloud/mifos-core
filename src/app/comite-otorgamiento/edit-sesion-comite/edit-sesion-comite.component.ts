@@ -613,13 +613,36 @@ export class EditSesionComiteComponent implements OnInit {
     );
   }
 
+  get fundingPendingFlowIds(): number[] {
+    return this.session?.fundingPendingFlowIds ?? [];
+  }
+
+  get canCreateCashFunding(): boolean {
+    const rows = this.session?.disbursalSummary;
+    return (
+      this.fundingPendingFlowIds.length === 0 &&
+      Array.isArray(rows) &&
+      rows.length > 0 &&
+      rows.every((row: any) => row.unknownMethodCount === 0 && row.missingAmountCount === 0) &&
+      rows.filter((row: any) => Number(row.cashAmount) > 0).length === 1
+    );
+  }
+
   openCrearPendienteTransferirFondosDialog(): void {
+    if (!this.canCreateCashFunding || this.actionInProgress) {
+      return;
+    }
+    this.actionInProgress = true;
     const dialogRef = this.dialog.open(CrearPendienteTransferirFondosDialogComponent, {
       width: '500px',
       data: { sessionId: this.sessionId }
     });
     dialogRef.afterClosed().subscribe((result) => {
+      this.actionInProgress = false;
       if (result) {
+        if (result.id) {
+          this.session.fundingPendingFlowIds = [result.id];
+        }
         this.loadSession();
       }
     });
@@ -757,7 +780,9 @@ export class EditSesionComiteComponent implements OnInit {
       case 'closed':
         return 'This session is closed. Delete stays available while it has no recorded committee funding.';
       case 'applied':
-        return 'The approvals are saved. Create the pending transfer when the funds should move.';
+        return this.translate.instant(
+          this.fundingPendingFlowIds.length ? 'disbursalFlow.pendingExists' : 'disbursalFlow.approvalsSaved'
+        );
       case 'finished':
         return 'These are the loans selected in this session.';
       default:

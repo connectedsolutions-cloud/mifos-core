@@ -87,17 +87,85 @@
         </button>
       </ng-container>
       <ng-container *ngIf="session.status === 'applied'">
-        <button
-          mat-raised-button
-          color="primary"
-          type="button"
-          *mifosxHasPermission="'start_pending_flow'"
-          (click)="openCrearPendienteTransferirFondosDialog()"
-        >
-          Crear pendiente y transferir fondos
-        </button>
+        <ng-container *ngIf="!fundingPendingFlowIds.length">
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            *mifosxHasPermission="'start_pending_flow'"
+            [disabled]="!canCreateCashFunding || actionInProgress"
+            (click)="openCrearPendienteTransferirFondosDialog()"
+          >
+            {{ 'disbursalFlow.createCashPending' | translate }}
+          </button>
+        </ng-container>
       </ng-container>
+      <a
+        *ngFor="let flowId of fundingPendingFlowIds"
+        mat-raised-button
+        color="primary"
+        [routerLink]="['/pendientes/flows', flowId]"
+      >
+        {{ 'disbursalFlow.openPending' | translate }} #{{ flowId }}
+      </a>
     </div>
+  </section>
+
+  <section class="disbursal-overview" *ngIf="session.disbursalSummary?.length">
+    <h3>{{ 'disbursalFlow.summary' | translate }}</h3>
+    <div *ngFor="let summary of session.disbursalSummary" class="disbursal-overview__currency">
+      <strong>{{ summary.currencyCode }}</strong>
+      <dl>
+        <div>
+          <dt>{{ 'disbursalFlow.loanCount' | translate }}</dt>
+          <dd>{{ summary.loanCount }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'labels.inputs.Net amount to deliver' | translate }}</dt>
+          <dd>
+            {{
+              summary.missingAmountCount
+                ? ('labels.teller.NetAmountUnavailable' | translate)
+                : (summary.totalNetAmount | number: '1.2-2')
+            }}
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'disbursalFlow.cash' | translate }}</dt>
+          <dd>
+            {{
+              summary.missingAmountCount
+                ? ('labels.teller.NetAmountUnavailable' | translate)
+                : (summary.cashAmount | number: '1.2-2')
+            }}
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'disbursalFlow.nonCash' | translate }}</dt>
+          <dd>
+            {{
+              summary.missingAmountCount
+                ? ('labels.teller.NetAmountUnavailable' | translate)
+                : (summary.nonCashAmount | number: '1.2-2')
+            }}
+          </dd>
+        </div>
+        <div *ngIf="summary.unknownMethodCount">
+          <dt>{{ 'disbursalFlow.methodMissing' | translate }} ({{ summary.unknownMethodCount }})</dt>
+          <dd>
+            {{
+              summary.missingAmountCount
+                ? ('labels.teller.NetAmountUnavailable' | translate)
+                : (summary.unknownAmount | number: '1.2-2')
+            }}
+          </dd>
+        </div>
+      </dl>
+      <p *ngIf="summary.unknownMethodCount || summary.missingAmountCount">
+        {{ 'disbursalFlow.incompleteSummary' | translate }}
+      </p>
+    </div>
+    <p>{{ 'disbursalFlow.summaryHelp' | translate }}</p>
   </section>
 
   <div class="apply-error" *ngIf="applyError">

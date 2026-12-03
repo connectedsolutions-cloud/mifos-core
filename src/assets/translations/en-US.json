@@ -1,4 +1,18 @@
 {
+  "disbursalFlow": {
+    "createCashPending": "Create cash funding pending item",
+    "pendingExists": "The funding pending item already exists. Open it to review its progress.",
+    "approvalsSaved": "Approvals are saved. Create a pending item when the selected cash loans need funding.",
+    "cash": "Cash",
+    "nonCash": "Transfer / cheque",
+    "methodMissing": "Payment method not configured",
+    "netExplanation": "Principal records the loan. The net amount is delivered using the loan configured payment method after applicable retained charges and tax.",
+    "openPending": "Open funding pending item",
+    "summary": "Selected loan disbursal summary",
+    "loanCount": "Number of loans",
+    "summaryHelp": "Totals follow the selected loans and their configured payment methods. Only cash funding moves through bank, vault and cashier. Approval and actual payout are separate steps.",
+    "incompleteSummary": "Review missing payment methods or amounts before cash funding."
+  },
   "recoveryReceipt": {
     "unsupportedLoan": "Select an active ordinary loan. For refinancing, use its existing recovery flow.",
     "bankMovement": "Bank movement",
@@ -1481,6 +1495,7 @@
       "User Profile": "User Profile"
     },
     "inputs": {
+      "Net amount to deliver": "Net amount to disburse",
       "Disbursement principal": "Principal to disburse",
       "Withheld charges and tax": "Withheld charges and tax",
       "Net cash to deliver": "Net cash to deliver",
@@ -3396,7 +3411,7 @@
     },
     "teller": {
       "PendingDisbursements": "Pending loan disbursements",
-      "NetDisbursementExplanation": "Net cash to deliver after withheld charges and tax. Open the loan to complete its native disbursement.",
+      "NetDisbursementExplanation": "Net amount to deliver using the configured disbursal payment method. Open the loan to complete its native disbursement.",
       "NetCashToDeliver": "NET CASH TO DELIVER",
       "NetAmountUnavailable": "Net amount unavailable",
       "Operaciones": "Operations",

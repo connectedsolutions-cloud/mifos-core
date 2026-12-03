@@ -448,3 +448,46 @@
 ::ng-deep .participants-dropdown-panel {
   background-color: #fff;
 }
+
+.disbursal-overview {
+  margin-block: 16px;
+  padding: 24px;
+  border: 1px solid #c3d9ec;
+  border-radius: 12px;
+  background: #e8f2fa;
+  color: #0b4f80;
+}
+
+.disbursal-overview h3 {
+  margin: 0 0 16px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.disbursal-overview dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  margin: 12px 0 16px;
+}
+
+.disbursal-overview dl > div {
+  min-width: 140px;
+  flex: 1;
+}
+
+.disbursal-overview dt {
+  font-size: 12px;
+}
+
+.disbursal-overview dd {
+  margin: 4px 0 0;
+  font-size: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.disbursal-overview p {
+  font-size: 12px;
+  margin: 8px 0 0;
+}

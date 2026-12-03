@@ -18,6 +18,8 @@ export type DisbursementStatus = 'completado' | 'enviado' | 'pendiente';
 
 export interface DisbursementItem {
   id: string;
+  paymentMethodName: string;
+  isCashPayment: boolean | null;
   accountNo: string;
   externalId: string;
   clientName: string;
@@ -34,6 +36,8 @@ interface LoanDisbursementDetail {
 
 interface LoanForDisbursement {
   id: number;
+  disbursalMethodPaymentTypeName?: string | null;
+  disbursalMethodIsCashPayment?: boolean | null;
   accountNo?: string | null;
   externalId?: string | null;
   netDisbursalAmount?: number | null;
@@ -100,6 +104,7 @@ export class DesembolsosComponent implements OnInit {
   displayedColumns: string[] = [
     'cliente',
     'referencia',
+    'metodo',
     'monto',
     'estado'
   ];
@@ -257,7 +262,8 @@ export class DesembolsosComponent implements OnInit {
         d.clientId,
         d.id,
         d.accountNo,
-        d.externalId
+        d.externalId,
+        d.paymentMethodName
       ].some((value) => value.toLowerCase().includes(q)));
   }
 
@@ -296,6 +302,8 @@ export class DesembolsosComponent implements OnInit {
 
     return {
       id: String(loan.id),
+      paymentMethodName: loan.disbursalMethodPaymentTypeName || '',
+      isCashPayment: loan.disbursalMethodIsCashPayment ?? null,
       accountNo: loan.accountNo || String(loan.id),
       externalId: loan.externalId || '',
       clientName: loan.clientName || '-',

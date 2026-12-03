@@ -25,7 +25,10 @@
           </mat-form-field>
 
           <section class="cash-delivery" aria-labelledby="cash-delivery-title" aria-live="polite">
-            <h3 id="cash-delivery-title">{{ 'labels.inputs.Net cash to deliver' | translate }}</h3>
+            <h3 id="cash-delivery-title">{{ netDeliveryLabel | translate }}</h3>
+            <p class="cash-delivery__method">
+              {{ configuredPaymentMethod?.name || ('disbursalFlow.methodMissing' | translate) }}
+            </p>
             <p class="cash-delivery__amount">
               @if (netCashToDeliver !== null) {
                 <span class="cash-delivery__currency">{{ currency?.code }}</span>
@@ -54,7 +57,7 @@
                 <dd>{{ dataObject.availableDisbursementAmountWithOverApplied | formatNumber }}</dd>
               </div>
             </dl>
-            <p class="cash-delivery__explanation">{{ 'tooltips.Disbursement principal and net cash' | translate }}</p>
+            <p class="cash-delivery__explanation">{{ 'disbursalFlow.netExplanation' | translate }}</p>
           </section>
 
           <ng-container *ngIf="dataObject.canApplyRefinancingSurplusAsRepayment">
@@ -76,11 +79,11 @@
 
           <mat-form-field>
             <mat-label>{{ 'labels.inputs.Payment Type' | translate }}</mat-label>
-            <mat-select formControlName="paymentTypeId">
-              <mat-option *ngFor="let paymentType of paymentTypes" [value]="paymentType.id">
-                {{ paymentType.name }}
-              </mat-option>
-            </mat-select>
+            <input
+              matInput
+              [value]="configuredPaymentMethod?.name || ('disbursalFlow.methodMissing' | translate)"
+              readonly
+            />
           </mat-form-field>
 
           <div class="flex-fill">
@@ -133,7 +136,7 @@
           <button
             mat-raised-button
             color="primary"
-            [disabled]="!disbursementLoanForm.valid"
+            [disabled]="!disbursementLoanForm.valid || !configuredPaymentMethod"
             *mifosxHasPermission="'DISBURSE_LOAN'"
           >
             {{ 'labels.buttons.Submit' | translate }}
