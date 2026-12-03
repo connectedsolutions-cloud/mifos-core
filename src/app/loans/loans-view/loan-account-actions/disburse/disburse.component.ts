@@ -8,7 +8,6 @@ import { LoansService } from 'app/loans/loans.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 import { Currency } from 'app/shared/models/general.model';
-import { InputAmountComponent } from '../../../../shared/input-amount/input-amount.component';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { FormatNumberPipe } from '../../../../pipes/format-number.pipe';
@@ -25,7 +24,6 @@ import { MatCheckbox } from '@angular/material/checkbox';
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     MatCheckbox,
-    InputAmountComponent,
     MatSlideToggle,
     CdkTextareaAutosize,
     FormatNumberPipe
@@ -139,6 +137,30 @@ export class DisburseComponent implements OnInit {
     }
   }
 
+  /** The native command takes principal; only display the server net for its quoted amount. */
+  get netCashToDeliver(): number | null {
+    const net = this.dataObject.netDisbursalAmount;
+    const principal = Number(this.dataObject.amount);
+    const requested = Number(this.disbursementLoanForm.controls.transactionAmount.value);
+    return typeof net === 'number' &&
+      Number.isFinite(net) &&
+      net >= 0 &&
+      Number.isFinite(principal) &&
+      net <= principal &&
+      requested === principal
+      ? net
+      : null;
+  }
+
+  get withheldChargesAndTax(): number | null {
+    const net = this.netCashToDeliver;
+    if (net === null) {
+      return null;
+    }
+    const precision = this.currency?.decimalPlaces ?? 2;
+    return Number((Number(this.dataObject.amount) - net).toFixed(precision));
+  }
+
   /** Submits the disbursement form */
   submit() {
     const disbursementLoanFormData = this.disbursementLoanForm.value;
@@ -159,7 +181,8 @@ export class DisburseComponent implements OnInit {
     if (!this.dataObject.canApplyRefinancingSurplusAsRepayment || !data.applyRefinancingSurplusAsRepayment) {
       delete data.applyRefinancingSurplusAsRepayment;
     }
-    data['transactionAmount'] = data['transactionAmount'] * 1;
+    // Disbursement records the approved template principal; deductions only affect cash delivered.
+    data['transactionAmount'] = Number(this.dataObject.amount);
     this.loanService.loanActionButtons(this.loanId, 'disburse', data).subscribe((response: any) => {
       this.router.navigate(['../../general'], { relativeTo: this.route, queryParams: { loanRefresh: Date.now() } });
     });

@@ -1512,6 +1512,10 @@
       "User Profile": "Perfil de usuario"
     },
     "inputs": {
+      "Disbursement principal": "Principal a desembolsar",
+      "Withheld charges and tax": "Cargos e impuestos retenidos",
+      "Net cash to deliver": "Efectivo neto por entregar",
+      "Available principal with over applied": "Principal disponible (con sobreaplicación)",
       "Apply remaining refinance proceeds as a repayment": "Aplicar el remanente del refinanciamiento como abono a este préstamo",
       "Mora freeze": "Congelamiento de mora",
       "Mora frozen": "El cálculo exclusivo de mora está congelado",
@@ -4563,6 +4567,7 @@
   },
   "not_found_subtitle": "Vaya... Parece que esta página no existe.",
   "tooltips": {
+    "Disbursement principal and net cash": "El principal registra el crédito. El efectivo por entregar descuenta los cargos e impuestos retenidos según el monto aprobado por el servidor.",
     "Ready for Comite locked": "Este crédito ya forma parte de un comité y ya no se puede desmarcar.",
     "Refinancing surplus repayment explanation": "Después de cancelar los préstamos seleccionados y descontar los cargos de desembolso, todo el remanente se aplicará como abono a este préstamo en la fecha de desembolso. No se entregará dinero al cliente ni se depositará en ahorros. Se aplicarán las reglas de distribución de pagos del préstamo.",
     "A borrower loan counter (cycle)": "Se utiliza un contador (ciclo) de Créditos del prestatario para rastrear cuántas veces el cliente ha tomado este producto en particular.",

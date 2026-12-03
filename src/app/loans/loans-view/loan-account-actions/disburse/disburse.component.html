@@ -24,13 +24,39 @@
             </mat-error>
           </mat-form-field>
 
-          <mifosx-input-amount
-            [currency]="currency"
-            [isRequired]="true"
-            [inputFormControl]="disbursementLoanForm.controls.transactionAmount"
-            [inputLabel]="'Transaction Amount'"
-          >
-          </mifosx-input-amount>
+          <mat-form-field>
+            <mat-label>{{ 'labels.inputs.Disbursement principal' | translate }}</mat-label>
+            <span matTextPrefix>{{ currency?.code }}&nbsp;</span>
+            <input matInput [value]="dataObject.amount | formatNumber" readonly />
+          </mat-form-field>
+
+          <section aria-live="polite">
+            <p>{{ 'tooltips.Disbursement principal and net cash' | translate }}</p>
+            <mat-form-field>
+              <mat-label>{{ 'labels.inputs.Withheld charges and tax' | translate }}</mat-label>
+              <input
+                matInput
+                [value]="
+                  withheldChargesAndTax === null
+                    ? ('labels.teller.NetAmountUnavailable' | translate)
+                    : (withheldChargesAndTax | formatNumber)
+                "
+                readonly
+              />
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>{{ 'labels.inputs.Net cash to deliver' | translate }}</mat-label>
+              <input
+                matInput
+                [value]="
+                  netCashToDeliver === null
+                    ? ('labels.teller.NetAmountUnavailable' | translate)
+                    : (netCashToDeliver | formatNumber)
+                "
+                readonly
+              />
+            </mat-form-field>
+          </section>
 
           <ng-container *ngIf="dataObject.canApplyRefinancingSurplusAsRepayment">
             <p *ngIf="!disbursementLoanForm.controls.applyRefinancingSurplusAsRepayment.value">
@@ -46,7 +72,7 @@
 
           <!-- Display Available Disbursement Amount with Over Applied if available -->
           <mat-form-field>
-            <mat-label>{{ 'labels.inputs.Available Disbursement Amount (with Over Applied)' | translate }}</mat-label>
+            <mat-label>{{ 'labels.inputs.Available principal with over applied' | translate }}</mat-label>
             <input matInput [value]="dataObject.availableDisbursementAmountWithOverApplied | formatNumber" readonly />
           </mat-form-field>
 
