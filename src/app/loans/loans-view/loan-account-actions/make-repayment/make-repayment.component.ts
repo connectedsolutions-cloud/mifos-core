@@ -14,8 +14,10 @@ import { InputAmountComponent } from '../../../../shared/input-amount/input-amou
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { FormatNumberPipe } from '../../../../pipes/format-number.pipe';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { TreasuryBankHintComponent } from 'app/treasury/treasury-bank-hint.component';
+import { CopyFeedbackService } from 'app/shared/copy-feedback.service';
 
 /**
  * Loan Make Repayment Component
@@ -30,6 +32,7 @@ import { TreasuryBankHintComponent } from 'app/treasury/treasury-bank-hint.compo
     MatSlideToggle,
     CdkTextareaAutosize,
     FormatNumberPipe,
+    FaIconComponent,
     TreasuryBankHintComponent
   ]
 })
@@ -57,7 +60,13 @@ export class MakeRepaymentComponent implements OnInit {
   balloonPreviewError = '';
   balloonPreviewBusy = false;
   private balloonPreviewSerial = 0;
+  private previousBalloonId: number | null = null;
+  private regularPaymentAmount: number | string;
   private destroyRef = inject(DestroyRef);
+  private copyFeedback = inject(CopyFeedbackService);
+  copiedAmountKey: string | null = null;
+  private copyResetTimer: ReturnType<typeof setTimeout> | null = null;
+  private schedulePeriods: any[] = [];
 
   /**
    * @param {FormBuilder} formBuilder Form Builder.
@@ -77,6 +86,11 @@ export class MakeRepaymentComponent implements OnInit {
     private loanViewRefreshService: LoanViewRefreshService
   ) {
     this.loanId = this.route.snapshot.params['loanId'];
+    this.destroyRef.onDestroy(() => {
+      if (this.copyResetTimer) {
+        clearTimeout(this.copyResetTimer);
+      }
+    });
   }
 
   /**
@@ -113,7 +127,7 @@ export class MakeRepaymentComponent implements OnInit {
     if (this.route.parent) {
       this.route.parent.data.subscribe((data: any) => {
         if (data['loanDetailsData']) {
-          this.updateMaxDateForSimulatedLoan(data['loanDetailsData']);
+          this.rememberLoan(data['loanDetailsData']);
         }
       });
     }
@@ -121,7 +135,7 @@ export class MakeRepaymentComponent implements OnInit {
     // Also check current route data
     this.route.data.subscribe((data: any) => {
       if (data['loanDetailsData']) {
-        this.updateMaxDateForSimulatedLoan(data['loanDetailsData']);
+        this.rememberLoan(data['loanDetailsData']);
       }
     });
 
@@ -129,7 +143,7 @@ export class MakeRepaymentComponent implements OnInit {
     // This is a fallback and ensures we have the data even if route data isn't available
     if (this.loanId) {
       this.loanService.getLoanAccountAssociationDetails(this.loanId).subscribe((loanData: any) => {
-        this.updateMaxDateForSimulatedLoan(loanData);
+        this.rememberLoan(loanData);
       });
     }
 
@@ -143,6 +157,51 @@ export class MakeRepaymentComponent implements OnInit {
   /**
    * Updates maxDate to allow future dates if loan is simulated
    */
+  private rememberLoan(loanData: any): void {
+    this.updateMaxDateForSimulatedLoan(loanData);
+    if (loanData?.repaymentSchedule?.periods) {
+      this.schedulePeriods = loanData.repaymentSchedule.periods;
+    }
+  }
+
+  showBalloonPaymentPolicy(): boolean {
+    const balloonId = this.repaymentLoanForm?.value?.balloonId;
+    if (!balloonId) {
+      return false;
+    }
+    const transactionDate = this.calendarDate(this.repaymentLoanForm.value.transactionDate);
+    const balloon = this.balloonOptions.find((option) => option.id === balloonId);
+    const balloonDue = this.calendarDate(balloon?.dueDate);
+    if (transactionDate == null || balloonDue == null || transactionDate >= balloonDue) {
+      return false;
+    }
+    return this.schedulePeriods.some((period) => this.isPendingRegularRepayment(period, transactionDate));
+  }
+
+  private isPendingRegularRepayment(period: any, transactionDate: number): boolean {
+    if (period?.balloonOperationId != null || period?.period == null) {
+      return false;
+    }
+    const due = this.calendarDate(period.dueDate);
+    return due != null && due <= transactionDate && Number(period.totalOutstandingForPeriod) > 0;
+  }
+
+  private calendarDate(value: any): number | null {
+    if (value instanceof Date) {
+      return isNaN(value.getTime()) ? null : Date.UTC(value.getFullYear(), value.getMonth(), value.getDate());
+    }
+    if (Array.isArray(value) && value.length >= 3) {
+      return Date.UTC(Number(value[0]), Number(value[1]) - 1, Number(value[2]));
+    }
+    if (typeof value === 'string' && value) {
+      const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+      if (match) {
+        return Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+      }
+    }
+    return null;
+  }
+
   private updateMaxDateForSimulatedLoan(loanData: any): void {
     // Check if loan is simulated (support both isSimulation and simulated properties)
     const isSimulated = loanData?.isSimulation === true || loanData?.simulated === true;
@@ -210,8 +269,30 @@ export class MakeRepaymentComponent implements OnInit {
     });
     this.repaymentLoanForm.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.balloonPaymentPreview = undefined;
+      this.balloonPreviewError = '';
+      this.balloonPreviewBusy = false;
       this.balloonPreviewSerial++;
     });
+    this.repaymentLoanForm.controls.balloonId.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((balloonId: number | null) => {
+        const amount = this.repaymentLoanForm.controls.transactionAmount;
+        if (this.previousBalloonId == null) this.regularPaymentAmount = amount.value;
+        const balloon = this.balloonOptions.find((option) => option.id === balloonId);
+        if (balloon) {
+          const outstanding = [
+            'principal',
+            'interest',
+            'fee',
+            'penalty'
+          ].reduce((total, key) => total + Number(balloon.outstanding?.[key] || 0), 0);
+          const digits = this.dataObject.currency?.decimalPlaces ?? 2;
+          amount.setValue(Number(outstanding.toFixed(digits)));
+        } else if (balloonId == null && this.previousBalloonId != null) {
+          amount.setValue(this.regularPaymentAmount);
+        }
+        this.previousBalloonId = balloonId;
+      });
   }
 
   /**
@@ -235,7 +316,54 @@ export class MakeRepaymentComponent implements OnInit {
   }
 
   showDetails(): boolean {
-    return !this.isCapitalizedIncome() && !this.isBuyDownFee();
+    return !this.isCapitalizedIncome() && !this.isBuyDownFee() && !this.repaymentLoanForm?.value?.balloonId;
+  }
+
+  allocationRows(): { key: string; label: string; amount: number }[] {
+    const components = this.balloonPaymentPreview?.components ?? {};
+    return [
+      { key: 'allocation-principal', label: 'balloon.principal', amount: components.principal },
+      { key: 'allocation-interest', label: 'balloon.interest', amount: components.interest },
+      { key: 'allocation-fee', label: 'balloon.fee', amount: components.fee },
+      { key: 'allocation-penalty', label: 'balloon.penalty', amount: components.penalty }
+    ];
+  }
+
+  portionRows(): { key: string; label: string; amount: number }[] {
+    return [
+      { key: 'penalty', label: 'labels.inputs.Penalties', amount: this.dataObject?.penaltyChargesPortion },
+      { key: 'fee', label: 'labels.inputs.Fees', amount: this.dataObject?.feeChargesPortion },
+      { key: 'interest', label: 'labels.inputs.Interest', amount: this.dataObject?.interestPortion },
+      { key: 'principal', label: 'labels.inputs.Principal', amount: this.dataObject?.principalPortion },
+      { key: 'total', label: 'labels.inputs.Total', amount: this.portionTotal() }
+    ];
+  }
+
+  portionTotal(): number {
+    return [
+      this.dataObject?.penaltyChargesPortion,
+      this.dataObject?.feeChargesPortion,
+      this.dataObject?.interestPortion,
+      this.dataObject?.principalPortion
+    ].reduce((sum, value) => sum + (Number(value) || 0), 0);
+  }
+
+  copyDisplayedAmount(event: Event, key: string): void {
+    const figure = (event.currentTarget as HTMLElement).querySelector('.copy-amount-figure')?.textContent?.trim() ?? '';
+    if (!figure) {
+      return;
+    }
+    const labelKey = this.portionRows().find((row) => row.key === key)?.label;
+    if (!this.copyFeedback.copy(figure, { labelKey })) {
+      return;
+    }
+    this.copiedAmountKey = key;
+    if (this.copyResetTimer) {
+      clearTimeout(this.copyResetTimer);
+    }
+    this.copyResetTimer = setTimeout(() => {
+      this.copiedAmountKey = null;
+    }, 1200);
   }
 
   isCapitalizedIncome(): boolean {
@@ -271,18 +399,22 @@ export class MakeRepaymentComponent implements OnInit {
       .previewBalloonPayment(this.loanId, value.balloonId, { transactionDate: date, amount: value.transactionAmount })
       .subscribe({
         next: (result: any) => {
+          if (serial !== this.balloonPreviewSerial) return;
           this.balloonPreviewBusy = false;
-          if (serial === this.balloonPreviewSerial) this.balloonPaymentPreview = result;
+          this.balloonPaymentPreview = result;
         },
         error: (error: any) => {
+          if (serial !== this.balloonPreviewSerial) return;
           this.balloonPreviewBusy = false;
-          this.balloonPreviewError = error?.error?.defaultUserMessage || 'Refresh the balloon payment preview.';
+          this.balloonPreviewError =
+            error?.error?.errors?.[0]?.defaultUserMessage ||
+            error?.error?.defaultUserMessage ||
+            'Refresh the balloon payment preview.';
         }
       });
   }
 
   submit() {
-    if (this.repaymentLoanForm.value.balloonId && !this.balloonPaymentPreview) return;
     const repaymentLoanFormData = this.repaymentLoanForm.value;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -301,7 +433,7 @@ export class MakeRepaymentComponent implements OnInit {
     }
     delete data.skipInterestRefund;
     if (!data.balloonId) delete data.balloonId;
-    else data.balloonQuoteHash = this.balloonPaymentPreview.quoteHash;
+    else if (this.balloonPaymentPreview?.quoteHash) data.balloonQuoteHash = this.balloonPaymentPreview.quoteHash;
     this.loanService.submitLoanActionButton(this.loanId, data, this.command).subscribe(() => {
       // Flag loan view to cache-bust GET on return (see docs/autorefresh_frontend.md).
       this.loanViewRefreshService.setShouldRefresh();

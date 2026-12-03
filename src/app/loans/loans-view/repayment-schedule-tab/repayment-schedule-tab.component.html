@@ -35,7 +35,9 @@
         {{ 'labels.inputs.Paid Date' | translate }}
       </th>
       <td mat-cell class="center" *matCellDef="let item" [ngClass]="installmentStyle(item)">
-        {{ (item.balloonRestructured ? null : item.obligationsMetOnDate) | dateFormat }}
+        <ng-container *ngIf="item.obligationsMetOnDate && !item.balloonRestructured">
+          {{ item.obligationsMetOnDate | dateFormat }}
+        </ng-container>
       </td>
       <td mat-footer-cell *matFooterCellDef></td>
     </ng-container>

@@ -13,3 +13,197 @@
 .right-label {
   padding-right: 25px !important;
 }
+
+.portion-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 0 12px;
+  padding-right: 25px;
+}
+
+.portion-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+}
+
+.portion-total {
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid #e4ebf0;
+}
+
+.copy-amount {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.copy-amount fa-icon {
+  position: absolute;
+  right: calc(100% + 6px);
+  color: #5c6b78;
+  font-size: 12px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.copy-amount:hover fa-icon,
+.copy-amount:focus-visible fa-icon,
+.copy-amount.is-copied fa-icon {
+  opacity: 1;
+}
+
+.copy-amount.is-copied fa-icon {
+  color: #1b7a45;
+}
+
+.copy-amount:focus-visible {
+  outline: 2px solid #0d71ae;
+  outline-offset: 2px;
+}
+
+.balloon-preview {
+  margin-bottom: 22px;
+}
+
+.payment-policy {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid #e7d3a1;
+  border-radius: 4px;
+  background: #f8f1e3;
+  color: #1c2833;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.payment-allocation {
+  margin: 4px 0 12px;
+  padding: 10px 12px 8px;
+  border: 1px solid #e4ebf0;
+  border-radius: 4px;
+  background: #f7fafc;
+}
+
+.payment-allocation-title {
+  margin: 0 0 8px;
+  color: #1c2833;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.payment-allocation-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.payment-allocation-grid > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+}
+
+.payment-allocation-grid dt {
+  margin: 0;
+  color: #5c6b78;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.payment-allocation-grid dd {
+  flex-shrink: 0;
+  margin: 0;
+  color: #1c2833;
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+  text-align: right;
+}
+
+.payment-allocation-days {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid #e4ebf0;
+  color: #5c6b78;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.payment-allocation-change {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  color: #1c2833;
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+}
+
+.payment-allocation-arrow {
+  color: #5c6b78;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+:host-context(.dark-theme) .payment-policy {
+  border-color: #8a5a12;
+  background: #3a2e1c;
+  color: rgb(255 255 255 / 87%);
+}
+
+:host-context(.dark-theme) .payment-allocation {
+  border-color: #3d4650;
+  background: #2a2d31;
+}
+
+:host-context(.dark-theme) .payment-allocation-title,
+:host-context(.dark-theme) .payment-allocation-grid dd,
+:host-context(.dark-theme) .payment-allocation-change {
+  color: rgb(255 255 255 / 87%);
+}
+
+:host-context(.dark-theme) .payment-allocation-grid dt,
+:host-context(.dark-theme) .payment-allocation-days,
+:host-context(.dark-theme) .payment-allocation-arrow {
+  color: #b7c2cb;
+}
+
+:host-context(.dark-theme) .payment-allocation-days,
+:host-context(.dark-theme) .portion-total {
+  border-top-color: #3d4650;
+}
+
+:host-context(.dark-theme) .copy-amount fa-icon {
+  color: #b7c2cb;
+}
+
+:host-context(.dark-theme) .copy-amount.is-copied fa-icon {
+  color: #7dcea0;
+}

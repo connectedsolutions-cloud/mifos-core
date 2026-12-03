@@ -11,8 +11,10 @@
                 >{{ 'balloon.payBalloon' | translate }} #{{ balloon.id }} — {{ balloon.name }}</mat-option
               >
             </mat-select>
-            <mat-hint>{{ 'balloon.paymentPolicy' | translate }}</mat-hint>
           </mat-form-field>
+          <p class="payment-policy" *ngIf="showBalloonPaymentPolicy()" role="status">
+            {{ 'balloon.paymentPolicy' | translate }}
+          </p>
 
           <mat-form-field (click)="transactionDatePicker.open()">
             <mat-label>{{ 'labels.inputs.Transaction Date' | translate }}</mat-label>
@@ -33,55 +35,58 @@
           </mat-form-field>
 
           <ng-container *ngIf="repaymentLoanForm.value.balloonId">
-            <button mat-stroked-button type="button" (click)="previewBalloonPayment()" [disabled]="balloonPreviewBusy">
+            <button
+              mat-stroked-button
+              type="button"
+              class="balloon-preview"
+              (click)="previewBalloonPayment()"
+              [disabled]="balloonPreviewBusy"
+            >
               {{ 'balloon.paymentPreview' | translate }}
             </button>
             <p role="alert" *ngIf="balloonPreviewError">{{ balloonPreviewError }}</p>
-            <div *ngIf="balloonPaymentPreview" role="status">
-              <p>{{ 'balloon.paymentAllocation' | translate }}:</p>
-              <p>
-                {{ 'balloon.principal' | translate }}: {{ balloonPaymentPreview.components.principal | formatNumber }} ·
-                {{ 'balloon.interest' | translate }}: {{ balloonPaymentPreview.components.interest | formatNumber }} ·
-                {{ 'balloon.fee' | translate }}: {{ balloonPaymentPreview.components.fee | formatNumber }} ·
-                {{ 'balloon.penalty' | translate }}: {{ balloonPaymentPreview.components.penalty | formatNumber }}
-              </p>
-              <p>
-                {{ 'balloon.days' | translate }}: {{ balloonPaymentPreview.before.delinquentDays }} →
-                {{ balloonPaymentPreview.after.delinquentDays }}
+            <div class="payment-allocation" *ngIf="balloonPaymentPreview" role="status">
+              <p class="payment-allocation-title">{{ 'balloon.paymentAllocation' | translate }}</p>
+              <dl class="payment-allocation-grid">
+                <div *ngFor="let row of allocationRows()">
+                  <dt>{{ row.label | translate }}</dt>
+                  <dd>
+                    <button
+                      type="button"
+                      class="copy-amount"
+                      [class.is-copied]="copiedAmountKey === row.key"
+                      (click)="copyDisplayedAmount($event, row.key)"
+                      [attr.aria-label]="('labels.text.Copy' | translate) + ' ' + (row.label | translate)"
+                    >
+                      <fa-icon [icon]="copiedAmountKey === row.key ? 'check' : 'copy'"></fa-icon>
+                      <span class="copy-amount-figure">{{ row.amount | formatNumber }}</span>
+                    </button>
+                  </dd>
+                </div>
+              </dl>
+              <p class="payment-allocation-days">
+                <span>{{ 'balloon.days' | translate }}</span>
+                <span class="payment-allocation-change">
+                  <span>{{ balloonPaymentPreview.before.delinquentDays }}</span>
+                  <span class="payment-allocation-arrow">→</span>
+                  <span>{{ balloonPaymentPreview.after.delinquentDays }}</span>
+                </span>
               </p>
             </div>
           </ng-container>
-          <div class="layout-row-wrap" *ngIf="showDetails()">
-            <div class="flex-50 mat-body-strong">
-              {{ 'labels.inputs.Penalties' | translate }}
-            </div>
-
-            <div class="flex-50 r-amount right-label">
-              {{ dataObject.penaltyChargesPortion | formatNumber }}
-            </div>
-
-            <div class="flex-50 mat-body-strong">
-              {{ 'labels.inputs.Fees' | translate }}
-            </div>
-
-            <div class="flex-50 r-amount right-label">
-              {{ dataObject.feeChargesPortion | formatNumber }}
-            </div>
-
-            <div class="flex-50 mat-body-strong">
-              {{ 'labels.inputs.Interest' | translate }}
-            </div>
-
-            <div class="flex-50 r-amount right-label">
-              {{ dataObject.interestPortion | formatNumber }}
-            </div>
-
-            <div class="flex-50 mat-body-strong">
-              {{ 'labels.inputs.Principal' | translate }}
-            </div>
-
-            <div class="flex-50 r-amount right-label">
-              {{ dataObject.principalPortion | formatNumber }}
+          <div class="portion-lines" *ngIf="showDetails()">
+            <div class="portion-line" *ngFor="let row of portionRows()" [class.portion-total]="row.key === 'total'">
+              <span class="mat-body-strong">{{ row.label | translate }}</span>
+              <button
+                type="button"
+                class="copy-amount"
+                [class.is-copied]="copiedAmountKey === row.key"
+                (click)="copyDisplayedAmount($event, row.key)"
+                [attr.aria-label]="('labels.text.Copy' | translate) + ' ' + (row.label | translate)"
+              >
+                <fa-icon [icon]="copiedAmountKey === row.key ? 'check' : 'copy'"></fa-icon>
+                <span class="copy-amount-figure">{{ row.amount | formatNumber }}</span>
+              </button>
             </div>
           </div>
 
@@ -139,7 +144,7 @@
             </mat-form-field>
 
             <mat-form-field>
-              <mat-label> {{ 'labels.inputs.Cheque' | translate }} #</mat-label>
+              <mat-label>{{ 'labels.inputs.Cheque Number' | translate }}</mat-label>
               <input matInput formControlName="checkNumber" />
             </mat-form-field>
 
@@ -176,7 +181,7 @@
           <button
             mat-raised-button
             color="primary"
-            [disabled]="!repaymentLoanForm.valid || (repaymentLoanForm.value.balloonId && !balloonPaymentPreview)"
+            [disabled]="!repaymentLoanForm.valid"
             *mifosxHasPermission="'REPAYMENT_LOAN'"
           >
             {{ 'labels.buttons.Submit' | translate }}
