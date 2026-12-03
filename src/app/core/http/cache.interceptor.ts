@@ -35,9 +35,23 @@ export class CacheInterceptor implements HttpInterceptor {
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     // Saved reports change per user and must reflect a star click immediately.
     // The list is loaded again when the saved tab opens, so a cached GET hides new saves.
+    // Balloon balances, proposals and product settings change during the workflow.
+    // Reusing a cached response can hide submissions or show an obsolete repayment balance.
+    const balloonState =
+      /\/(?:loans|clients)\/[^/]+\/balloons(?:[/?]|$)/.test(request.url) ||
+      /\/loanproducts\/[^/]+\/balloon-configuration(?:[/?]|$)/.test(request.url);
+    // Comité session status drives Start, Undo, Apply, and Delete. A cached GET
+    // keeps those buttons on the status from before the command.
+    const comiteSession = /\/comite-otorgamiento(?:[/?]|$)/.test(request.url);
     // Employee edits, including badge color, must show on the view and the list.
     const staffRecord = /\/staff(?:[/?]|$)/.test(request.url);
-    if (request.method !== 'GET' || request.url.includes('/reports/saved') || staffRecord) {
+    if (
+      request.method !== 'GET' ||
+      request.url.includes('/reports/saved') ||
+      balloonState ||
+      comiteSession ||
+      staffRecord
+    ) {
       return next.handle(request);
     }
 
