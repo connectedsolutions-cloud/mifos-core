@@ -35,6 +35,7 @@ import { Dates } from 'app/core/utils/dates';
 import { SystemService } from 'app/system/system.service';
 import { GlobalConfiguration } from 'app/system/configurations/global-configurations-tab/configuration.model';
 import { TranslateService } from '@ngx-translate/core';
+import { isPercentageLoanCharge, loanChargeInputAmount } from 'app/loans/loan-application-payload';
 import { NgIf, CurrencyPipe } from '@angular/common';
 import { MatTooltip } from '@angular/material/tooltip';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
@@ -227,8 +228,8 @@ export class ChargesTabComponent implements OnInit {
     const formfields: FormfieldBase[] = [
       new InputBase({
         controlName: 'amount',
-        label: 'Amount',
-        value: charge.amount || charge.amountOrPercentage,
+        label: isPercentageLoanCharge(charge) ? 'Percentage' : 'Amount',
+        value: loanChargeInputAmount(charge),
         type: 'number',
         required: true
       })

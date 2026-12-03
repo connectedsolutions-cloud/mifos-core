@@ -4,11 +4,13 @@ import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { SKIP_ERROR_HANDLER } from 'app/core/http/http-context.tokens';
 
 /** rxjs Imports */
-import { Observable } from 'rxjs';
+import { EMPTY, Observable } from 'rxjs';
+import { expand, map, reduce } from 'rxjs/operators';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
 import { DisbursementData } from './models/loan-account.model';
 import { LoanProducts } from 'app/products/loan-products/loan-products';
+import { loanChargeInputAmount, mapLoanCollateralForRequest } from './loan-application-payload';
 
 /**
  * Loans service.
@@ -355,6 +357,16 @@ export class LoansService {
     return this.http.get(`/loans/${loanId}/freezehistory`);
   }
 
+  getMoraFreeze(loanId: string): Observable<any> {
+    return this.http.get(`/loans/${loanId}/mora-freeze`);
+  }
+
+  changeMoraFreeze(loanId: string, freeze: boolean, data: any): Observable<any> {
+    return this.http.post(`/loans/${loanId}`, data, {
+      params: new HttpParams().set('command', freeze ? 'freezeMora' : 'unfreezeMora')
+    });
+  }
+
   addInterestPauseToLoan(loanId: any, data?: any): Observable<any> {
     return this.http.post(`/loans/${loanId}/interest-pauses`, data);
   }
@@ -631,6 +643,18 @@ export class LoansService {
     return this.http.get(`/loans/${accountId}/transactions/${transactionId}`);
   }
 
+  getLoanTransactions(loanId: string): Observable<any[]> {
+    const load = (page: number) =>
+      this.http.get<any>(`/loans/${loanId}/transactions`, {
+        params: new HttpParams().set('size', '200').set('page', String(page)).set('sort', 'id,asc')
+      });
+    return load(0).pipe(
+      expand((response: any, index: number) => (response?.last === false && index < 15 ? load(index + 1) : EMPTY)),
+      map((response: any) => response?.content || response?.pageItems || (Array.isArray(response) ? response : [])),
+      reduce((all: any[], items: any[]) => all.concat(items), [] as any[])
+    );
+  }
+
   /**
    * @param {string} accountId Loans Account Id
    * @param {string} transactionId Transaction Id
@@ -700,7 +724,8 @@ export class LoansService {
     loansAccountTemplate: any,
     calendarOptions: any,
     locale: string,
-    dateFormat: string
+    dateFormat: string,
+    forUpdate = false
   ): any {
     const loansAccountData = {
       ...loansAccount,
@@ -712,7 +737,7 @@ export class LoansService {
           }
           const mappedCharge: any = {
             chargeId,
-            amount: charge.amount
+            amount: loanChargeInputAmount(charge)
           };
           if (charge.id && charge.id !== chargeId) {
             mappedCharge.id = charge.id;
@@ -729,10 +754,16 @@ export class LoansService {
           return mappedCharge;
         })
         .filter(Boolean),
-      disbursementData: loansAccount.disbursementData.map((item: any) => ({
-        expectedDisbursementDate: this.dateUtils.formatDate(item.expectedDisbursementDate, dateFormat),
-        principal: item.principal
-      })),
+      disbursementData: (loansAccount.disbursementData ?? []).map((item: any) => {
+        const disbursement: any = {
+          expectedDisbursementDate: this.dateUtils.formatDate(item.expectedDisbursementDate, dateFormat),
+          principal: item.principal
+        };
+        if (item.id != null) {
+          disbursement.id = item.id;
+        }
+        return disbursement;
+      }),
       interestChargedFromDate: this.dateUtils.formatDate(loansAccount.interestChargedFromDate, dateFormat),
       repaymentsStartingFromDate: this.dateUtils.formatDate(loansAccount.repaymentsStartingFromDate, dateFormat),
       submittedOnDate: this.dateUtils.formatDate(loansAccount.submittedOnDate, dateFormat),
@@ -742,10 +773,9 @@ export class LoansService {
     };
 
     if (loansAccount.collateral) {
-      loansAccountData.collateral = loansAccount.collateral.map((collateralEle: any) => ({
-        clientCollateralId: collateralEle.type.collateralId,
-        quantity: collateralEle.value
-      }));
+      loansAccountData.collateral = loansAccount.collateral.map((collateralEle: any) =>
+        mapLoanCollateralForRequest(collateralEle)
+      );
     }
 
     if (loansAccountTemplate.clientId && loansAccountTemplate.group?.id) {
@@ -787,7 +817,7 @@ export class LoansService {
     const loanScheduleType =
       loansAccountTemplate?.loanScheduleType?.code || loansAccountTemplate?.product?.loanScheduleType?.code;
     const multiDisburseLoan = loansAccountData.multiDisburseLoan || loansAccountTemplate?.multiDisburseLoan;
-    if (!multiDisburseLoan || loanScheduleType !== LoanProducts.LOAN_SCHEDULE_TYPE_PROGRESSIVE) {
+    if (forUpdate || !multiDisburseLoan || loanScheduleType !== LoanProducts.LOAN_SCHEDULE_TYPE_PROGRESSIVE) {
       delete loansAccountData.allowFullTermForTranche;
     }
 

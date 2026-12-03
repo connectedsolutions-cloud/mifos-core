@@ -102,4 +102,24 @@ describe('LoansAccountTermsStepComponent refinancing', () => {
     expect(component.loansAccountTermsForm.get('refinancingMode').value).toBe('SINGLE_REFINANCE');
     expect(component.loansAccountTermsForm.get('loanIdToClose').value).toBe(17);
   });
+
+  it('does not fill cash payment while editing an application that has none', () => {
+    component.loanId = 527;
+    component.paymentTypes = [{ id: 4, isCashPayment: true }];
+    component.loansAccountTermsForm.patchValue({ disbursalMethodPaymentTypeId: '' });
+
+    component.setDefaultDisbursalMethodIfEmpty();
+
+    expect(component.loansAccountTermsForm.get('disbursalMethodPaymentTypeId').value).toBe('');
+  });
+
+  it('defaults cash payment when creating an application', () => {
+    component.loanId = null;
+    component.paymentTypes = [{ id: 4, isCashPayment: true }];
+    component.loansAccountTermsForm.patchValue({ disbursalMethodPaymentTypeId: '' });
+
+    component.setDefaultDisbursalMethodIfEmpty();
+
+    expect(component.loansAccountTermsForm.get('disbursalMethodPaymentTypeId').value).toBe(4);
+  });
 });

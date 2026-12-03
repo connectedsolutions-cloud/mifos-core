@@ -276,7 +276,7 @@
       <ng-container matColumnDef="amount">
         <th mat-header-cell class="r-amount" *matHeaderCellDef>{{ 'labels.inputs.Amount' | translate }}</th>
         <td mat-cell class="r-amount" *matCellDef="let charge">
-          {{ charge.amount | formatNumber }}
+          {{ chargeInputAmount(charge) | formatNumber }}<span *ngIf="isPercentageCharge(charge)">%</span>
         </td>
       </ng-container>
 

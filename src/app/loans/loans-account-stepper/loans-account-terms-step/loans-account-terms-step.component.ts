@@ -777,7 +777,7 @@ export class LoansAccountTermsStepComponent implements OnInit, OnChanges {
    * Sets disbursal method to "Cash Payment" when no value is set.
    */
   setDefaultDisbursalMethodIfEmpty(): void {
-    if (!this.paymentTypes?.length || !this.loansAccountTermsForm) {
+    if (this.loanId != null || !this.paymentTypes?.length || !this.loansAccountTermsForm) {
       return;
     }
     const current = this.loansAccountTermsForm.get('disbursalMethodPaymentTypeId')?.value;

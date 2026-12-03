@@ -7,7 +7,6 @@ import { LoansAccountChargesStepComponent } from '../loans-account-stepper/loans
 
 /** Custom Services */
 import { SettingsService } from 'app/settings/settings.service';
-import { Dates } from 'app/core/utils/dates';
 import { MatStepper, MatStepperIcon, MatStep, MatStepLabel } from '@angular/material/stepper';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { LoansAccountScheduleStepComponent } from '../loans-account-stepper/loans-account-schedule-step/loans-account-schedule-step.component';
@@ -63,7 +62,6 @@ export class EditLoansAccountComponent {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private dateUtils: Dates,
     private loansService: LoansService,
     private settingsService: SettingsService
   ) {
@@ -128,83 +126,16 @@ export class EditLoansAccountComponent {
   submit() {
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
-    const loanType = 'individual';
-    const uniqueCharges = new Map<number | string, any>();
-    (this.loansAccount.charges ?? []).forEach((charge: any) => {
-      const chargeId = charge.chargeId;
-      if (chargeId == null) {
-        return;
-      } // Skip malformed entries
-      uniqueCharges.set(chargeId, charge);
-    });
-
-    const loansAccountData = {
-      ...this.loansAccount,
-      clientId: this.loansAccountAndTemplate.clientId,
-      charges: Array.from(uniqueCharges.values()).map((charge: any) => {
-        const result: any = {
-          chargeId: charge.chargeId,
-          amount: charge.amount,
-          dueDate: charge.dueDate && this.dateUtils.formatDate(charge.dueDate, dateFormat)
-        };
-        if (charge.id && charge.id !== charge.chargeId) {
-          result.id = charge.id;
-        }
-        return result;
-      }),
-      collateral: this.loansAccount.collateral.map((collateralEle: any) => ({
-        type: collateralEle.type,
-        value: collateralEle.value,
-        description: collateralEle.description
-      })),
-      disbursementData: this.loansAccount.disbursementData.map((item: any) => ({
-        expectedDisbursementDate: this.dateUtils.formatDate(item.expectedDisbursementDate, dateFormat),
-        principal: item.principal
-      })),
-      interestChargedFromDate: this.dateUtils.formatDate(this.loansAccount.interestChargedFromDate, dateFormat),
-      repaymentsStartingFromDate: this.dateUtils.formatDate(this.loansAccount.repaymentsStartingFromDate, dateFormat),
-      submittedOnDate: this.dateUtils.formatDate(this.loansAccount.submittedOnDate, dateFormat),
-      expectedDisbursementDate: this.dateUtils.formatDate(this.loansAccount.expectedDisbursementDate, dateFormat),
-      dateFormat,
+    const loansAccountData = this.loansService.buildLoanRequestPayload(
+      this.loansAccount,
+      this.loansAccountAndTemplate,
+      this.loansAccountProductTemplate?.calendarOptions,
       locale,
-      loanType
-    };
-    delete loansAccountData.isValid;
-    if (loansAccountData.syncRepaymentsWithMeeting) {
-      loansAccountData.calendarId = this.loansAccountProductTemplate.calendarOptions[0].id;
-      delete loansAccountData.syncRepaymentsWithMeeting;
-    }
+      dateFormat,
+      true
+    );
 
-    if (loansAccountData.recalculationRestFrequencyDate) {
-      loansAccountData.recalculationRestFrequencyDate = this.dateUtils.formatDate(
-        this.loansAccount.recalculationRestFrequencyDate,
-        dateFormat
-      );
-    }
-
-    if (loansAccountData.interestCalculationPeriodType === 0) {
-      loansAccountData.allowPartialPeriodInterestCalculation = false;
-    }
-    if (
-      !loansAccountData.isLoanProductLinkedToFloatingRate ||
-      loansAccountData.isLoanProductLinkedToFloatingRate === false
-    ) {
-      delete loansAccountData.isFloatingInterestRate;
-    }
-    loansAccountData.principal = loansAccountData.principalAmount;
-    delete loansAccountData.principalAmount;
-    delete loansAccountData.multiDisburseLoan;
-
-    // Remove allowFullTermForTranche - this parameter is not supported by the PUT endpoint for editing loans
-    // It's only supported during loan creation when multiDisburseLoan is true AND loanScheduleType is PROGRESSIVE
-    delete loansAccountData.allowFullTermForTranche;
-
-    // In Fineract, the POST and PUT endpoints for /v1/loans have a typo in the field
-    // allowPartialPeriodInterestCalculation. Until that is fixed, we need to replace the field name in the payload.
-    loansAccountData.allowPartialPeriodInterestCalcualtion = loansAccountData.allowPartialPeriodInterestCalculation;
-    delete loansAccountData.allowPartialPeriodInterestCalculation;
-
-    this.loansService.updateLoansAccount(this.loanId, loansAccountData).subscribe((response: any) => {
+    this.loansService.updateLoansAccount(this.loanId, loansAccountData).subscribe(() => {
       this.router.navigate(['../'], { relativeTo: this.route });
     });
   }

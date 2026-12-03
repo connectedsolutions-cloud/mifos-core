@@ -35,6 +35,11 @@ import { MatStepperPrevious, MatStepperNext } from '@angular/material/stepper';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import {
+  isPercentageLoanCharge,
+  loanChargeInputAmount,
+  withLoanChargeInputAmount
+} from 'app/loans/loan-application-payload';
 
 /**
  * Recurring Deposit Account Charges Step
@@ -143,13 +148,15 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
   ngOnInit() {
     if (this.loansAccountTemplate && this.loansAccountTemplate.charges) {
       this.chargesDataSource =
-        this.loansAccountTemplate.charges.map((charge: any) => {
-          return {
-            ...charge,
-            id: charge.id,
-            chargeId: charge.chargeId
-          };
-        }) || [];
+        this.loansAccountTemplate.charges
+          .filter((charge: any) => charge.chargeTimeType?.id !== 19)
+          .map((charge: any) => {
+            return {
+              ...charge,
+              id: charge.id,
+              chargeId: charge.chargeId
+            };
+          }) || [];
     }
     this.dataSource = new MatTableDataSource<any>(this.activeClientMembers);
   }
@@ -160,7 +167,11 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
   ngOnChanges() {
     if (this.loansAccountProductTemplate) {
       this.loanPurposeOptions = this.loansAccountProductTemplate.loanPurposeOptions;
-      this.chargeData = this.loansAccountProductTemplate.chargeOptions;
+      // Product mora is a monthly rate definition. COB creates the dated
+      // monetary charges; it must not be submitted as a flat loan charge.
+      this.chargeData = (this.loansAccountProductTemplate.chargeOptions || []).filter(
+        (charge: any) => charge.chargeTimeType?.id !== 19
+      );
       // filter chargeData to have charges that have chargePaymentMode not 'Account Transfer' if no savings account is linked
       const hasLinkedGSIMAccount = this.loansAccountTemplate?.gsimData?.groupId != null;
       if (!this.loansSavingsAccountLinked && !hasLinkedGSIMAccount) {
@@ -169,7 +180,9 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
         );
       }
       if (this.loansAccountProductTemplate.overdueCharges) {
-        this.overDueChargesDataSource = this.loansAccountProductTemplate.overdueCharges;
+        this.overDueChargesDataSource = this.loansAccountProductTemplate.overdueCharges.filter(
+          (charge: any) => charge.chargeTimeType?.id !== 19
+        );
       }
       const isModification = this.loanId != null;
       if (
@@ -178,19 +191,23 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
         this.chargesDataSource.length === 0
       ) {
         this.chargesDataSource =
-          this.loansAccountProductTemplate.charges.map((charge: any) => ({
-            ...charge,
-            chargeId: charge.chargeId || charge.id
-          })) || [];
+          this.loansAccountProductTemplate.charges
+            .filter((charge: any) => charge.chargeTimeType?.id !== 19)
+            .map((charge: any) => ({
+              ...charge,
+              chargeId: charge.chargeId || charge.id
+            })) || [];
       } else if (isModification && this.loansAccountTemplate && this.loansAccountTemplate.charges) {
         this.chargesDataSource =
-          this.loansAccountTemplate.charges.map((charge: any) => {
-            return {
-              ...charge,
-              id: charge.id,
-              chargeId: charge.chargeId
-            };
-          }) || [];
+          this.loansAccountTemplate.charges
+            .filter((charge: any) => charge.chargeTimeType?.id !== 19)
+            .map((charge: any) => {
+              return {
+                ...charge,
+                id: charge.id,
+                chargeId: charge.chargeId
+              };
+            }) || [];
       }
     }
   }
@@ -216,8 +233,8 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
     const formfields: FormfieldBase[] = [
       new InputBase({
         controlName: 'amount',
-        label: 'Amount',
-        value: charge.amount,
+        label: isPercentageLoanCharge(charge) ? 'Percentage' : 'Amount',
+        value: loanChargeInputAmount(charge),
         type: 'number',
         required: false
       })
@@ -231,7 +248,7 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
     const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
-        const newCharge = { ...charge, amount: response.data.value.amount };
+        const newCharge = withLoanChargeInputAmount(charge, response.data.value.amount);
         this.chargesDataSource.splice(this.chargesDataSource.indexOf(charge), 1, newCharge);
         this.chargesDataSource = this.chargesDataSource.concat([]);
       }
@@ -327,6 +344,14 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
         this.pristine = false;
       }
     });
+  }
+
+  chargeInputAmount(charge: any): any {
+    return loanChargeInputAmount(charge);
+  }
+
+  isPercentageCharge(charge: any): boolean {
+    return isPercentageLoanCharge(charge);
   }
 
   get isValid() {

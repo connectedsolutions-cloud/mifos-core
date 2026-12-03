@@ -24,6 +24,7 @@ import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { YesnoPipe } from '../../../pipes/yesno.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { isPercentageLoanCharge, loanChargeInputAmount } from 'app/loans/loan-application-payload';
 
 /**
  * Create Loans Account Preview Step
@@ -103,6 +104,14 @@ export class LoansAccountPreviewStepComponent implements OnChanges {
   productEnableDownPayment = false;
 
   constructor() {}
+
+  chargeInputAmount(charge: any): any {
+    return loanChargeInputAmount(charge);
+  }
+
+  isPercentageCharge(charge: any): boolean {
+    return isPercentageLoanCharge(charge);
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     this.productEnableDownPayment = this.loansAccountProductTemplate.product.enableDownPayment;

@@ -20,6 +20,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { LoansAccountScheduleStepComponent } from '../../loans-account-stepper/loans-account-schedule-step/loans-account-schedule-step.component';
 import { LoansAccountPreviewStepComponent } from '../../loans-account-stepper/loans-account-preview-step/loans-account-preview-step.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { loanChargeInputAmount } from 'app/loans/loan-application-payload';
 
 @Component({
   selector: 'mifosx-create-glim-account',
@@ -191,7 +192,7 @@ export class CreateGlimAccountComponent {
           }
           const mappedCharge: any = {
             chargeId,
-            amount: charge.amount
+            amount: loanChargeInputAmount(charge)
           };
           if (charge.id && charge.id !== chargeId) {
             mappedCharge.id = charge.id;

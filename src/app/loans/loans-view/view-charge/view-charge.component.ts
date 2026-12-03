@@ -23,6 +23,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { isPercentageLoanCharge, loanChargeInputAmount } from 'app/loans/loan-application-payload';
 
 /**
  * View Charge Component.
@@ -143,8 +144,8 @@ export class ViewChargeComponent {
     const formfields: FormfieldBase[] = [
       new InputBase({
         controlName: 'amount',
-        label: 'Amount',
-        value: this.chargeData.amount || this.chargeData.amountOrPercentage,
+        label: isPercentageLoanCharge(this.chargeData) ? 'Percentage' : 'Amount',
+        value: loanChargeInputAmount(this.chargeData),
         type: 'number',
         required: true
       }),
