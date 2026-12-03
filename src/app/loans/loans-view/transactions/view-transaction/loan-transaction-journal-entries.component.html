@@ -1,0 +1,55 @@
+<div class="m-t-15 m-b-15">
+  <mat-expansion-panel (opened)="load()">
+    <mat-expansion-panel-header>
+      <mat-panel-title>{{ 'labels.heading.GL postings' | translate }}</mat-panel-title>
+    </mat-expansion-panel-header>
+
+    <div *ngIf="loading">{{ 'labels.buttons.Loading' | translate }}</div>
+
+    <div *ngIf="loaded && !groups.length">{{ 'labels.text.No data found' | translate }}</div>
+
+    <div *ngFor="let group of groups" class="m-b-15">
+      <div class="layout-row-wrap">
+        <div class="flex-50 mat-body-strong">{{ 'labels.inputs.Journal Number' | translate }}</div>
+        <div class="flex-50">
+          <a [routerLink]="['/accounting/journal-entries/transactions/view', group.transactionId]">
+            {{ group.referenceNumber || group.transactionId }}
+          </a>
+        </div>
+        <div class="flex-50 mat-body-strong">{{ 'labels.inputs.Office' | translate }}</div>
+        <div class="flex-50">{{ group.officeName }}</div>
+        <div class="flex-50 mat-body-strong">{{ 'labels.inputs.Transaction Date' | translate }}</div>
+        <div class="flex-50">{{ journalDate(group.transactionDate) }}</div>
+      </div>
+
+      <table mat-table [dataSource]="group.lines" class="m-t-10">
+        <ng-container matColumnDef="glAccountCode">
+          <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Account Code' | translate }}</th>
+          <td mat-cell *matCellDef="let line">{{ line.glAccountCode }}</td>
+        </ng-container>
+        <ng-container matColumnDef="glAccountName">
+          <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Account Name' | translate }}</th>
+          <td mat-cell *matCellDef="let line">{{ line.glAccountName }}</td>
+        </ng-container>
+        <ng-container matColumnDef="debit">
+          <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Debit' | translate }}</th>
+          <td mat-cell *matCellDef="let line">
+            <span *ngIf="line.entryType?.value === 'DEBIT'">{{ journalAmount(line) }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="credit">
+          <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Credit' | translate }}</th>
+          <td mat-cell *matCellDef="let line">
+            <span *ngIf="line.entryType?.value === 'CREDIT'">{{ journalAmount(line) }}</span>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </div>
+
+    <button *ngIf="groups.length" type="button" mat-stroked-button color="primary" (click)="print()">
+      {{ 'labels.buttons.Print' | translate }}
+    </button>
+  </mat-expansion-panel>
+</div>

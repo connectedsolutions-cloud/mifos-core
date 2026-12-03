@@ -1,5 +1,6 @@
 /** Angular Imports */
 import { Component, OnInit } from '@angular/core';
+import { isShareAccountEnabled } from 'app/shared/print-documents/certificate-print-eligibility';
 import { ActivatedRoute, Router, RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -63,6 +64,13 @@ export class SharesAccountViewComponent implements OnInit {
   buttonConfig: SharesButtonsConfiguration;
 
   entityType: string;
+  readonly isAccountEnabled = isShareAccountEnabled;
+
+  openCertificates(): void {
+    if (isShareAccountEnabled(this.sharesAccountData)) {
+      this.router.navigate(['certificates'], { relativeTo: this.route });
+    }
+  }
 
   /**
    * Fetches shares account data from `resolve`

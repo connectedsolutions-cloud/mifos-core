@@ -1,0 +1,168 @@
+{
+  "id": "preferred-share-certificate",
+  "version": "2026-11-19.1",
+  "landscape": true,
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "text": "Certificado No. {{certificate_number}}"
+      },
+      {
+        "type": "paragraph",
+        "text": "CREDESAL SOCIEDAD COOPERATIVA DE RESPONSABILIDAD LIMITADA DE CAPITAL VARIABLE, que se abrevia, CREDESAL,\nS.C. DE R.L. DE C.V., se constituyó mediante escritura pública otorgada en la ciudad de San Miguel, Departamento de San Miguel,\nRepública de El Salvador, para un plazo indeterminado, el día DIECIOCHO de NOVIEMBRE de dos mil veintidós, ante los oficios del\nNotario FÁTIMA MORENA MELARA MARTÍNEZ, inscrita en el Registro de Comercio al número 21 del Libro 4666 del Registro de\nSociedades, del folio 73 al folio 98, el día 24 de NOVIEMBRE de dos mil veintidós.\n"
+      },
+      {
+        "type": "heading",
+        "text": "CAPITAL SOCIAL MINIMO US${{minimum_capital}} ({{minimum_capital_words}})\n"
+      },
+      {
+        "type": "paragraph",
+        "text": "Certificamos que el Señor (a): {{holder_name}}"
+      },
+      {
+        "type": "paragraph",
+        "text": "Es propietario de: {{share_count}} ({{share_count_words}}) ACCIONES PREFERIDAS"
+      },
+      {
+        "type": "paragraph",
+        "text": "Por un valor de {{unit_price_words}}, cada una: DEL NÚMERO {{serial_start}} AL NÚMERO {{serial_end}}"
+      },
+      {
+        "type": "paragraph",
+        "text": "Extiendo el presente Certificado, en el Municipio de {{issue_city}} departamento de {{issue_department}}, al {{issue_date_words}}."
+      },
+      {
+        "type": "signature",
+        "text": "{{president_name}} / Director Presidente"
+      }
+    ],
+    [
+      {
+        "type": "heading",
+        "text": "ACCIONES PREFERIDAS DE VOTO LIMITADO"
+      },
+      {
+        "type": "heading",
+        "text": "PRINCIPALES DERECHOS Y OBLIGACIONES"
+      },
+      {
+        "type": "heading",
+        "text": "DERECHOS"
+      },
+      {
+        "type": "paragraph",
+        "text": "1. Ejercer su voto como accionista"
+      },
+      {
+        "type": "paragraph",
+        "text": "2. Derecho preferente suscribir acciones de su clase"
+      },
+      {
+        "type": "paragraph",
+        "text": "3. Derecho para hacerse representar por otra persona en la Juntas Generales de Accionistas"
+      },
+      {
+        "type": "paragraph",
+        "text": "4. Derecho a recibir una retribución mínima del 6% por ciento anualmente por la Junta General de Accionistas"
+      },
+      {
+        "type": "heading",
+        "text": "OBLIGACIONES"
+      },
+      {
+        "type": "paragraph",
+        "text": "1. Concurrir a las Juntas Generales Extraordinarias de Accionistas para ejercer su derecho a voto, siempre que sea invitado por\nla Sociedad"
+      },
+      {
+        "type": "paragraph",
+        "text": "2. Cumplir con el pago de llamamientos de capital o suscripción de acciones de clase"
+      },
+      {
+        "type": "paragraph",
+        "text": "3. Informar a la Administración de la Sociedad sobre cualquier gravamen en los certificados de las acciones, transferencias,\nventas y otros movimientos"
+      },
+      {
+        "type": "heading",
+        "text": "INFORMACIÓN DEL TITULAR"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "DUI",
+          "NIT",
+          "Fecha Expedición DUI",
+          "Dirección",
+          "Teléfono"
+        ],
+        "rows": [
+          [
+            "{{holder_dui}}",
+            "{{holder_nit}}",
+            "{{holder_dui_issue_date}}",
+            "{{holder_address}}",
+            "{{holder_phone}}"
+          ]
+        ],
+        "source": null,
+        "columns": null
+      },
+      {
+        "type": "heading",
+        "text": "INFORMACIÓN DE (LOS) BENEFICIARIO(S)"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Nombre",
+          "DUI",
+          "Parentesco",
+          "Porcentaje %",
+          "Dirección"
+        ],
+        "rows": null,
+        "source": "beneficiaries",
+        "columns": [
+          "name",
+          "dui",
+          "relationship",
+          "percentage",
+          "address"
+        ]
+      },
+      {
+        "type": "heading",
+        "text": "ENDOSO"
+      },
+      {
+        "type": "paragraph",
+        "text": "A favor de __________________________________________________________"
+      },
+      {
+        "type": "paragraph",
+        "text": "Cantidad de Acciones que ampara _______________________________________"
+      },
+      {
+        "type": "paragraph",
+        "text": "Número de Acciones __________________________________________________"
+      },
+      {
+        "type": "paragraph",
+        "text": "Fecha de Emisión de Certificado _________________________________________"
+      },
+      {
+        "type": "paragraph",
+        "text": "Transferencia por endoso a _____________________________________________"
+      },
+      {
+        "type": "paragraph",
+        "text": "Fecha ______________________________________________________________"
+      },
+      {
+        "type": "paragraph",
+        "text": "Transferencia por endoso a _____________________________________________"
+      }
+    ]
+
+  ]
+}

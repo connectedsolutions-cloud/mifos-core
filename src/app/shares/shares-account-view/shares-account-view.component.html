@@ -80,6 +80,9 @@
     </div>
 
     <mat-menu #accountMenu="matMenu">
+      <button mat-menu-item [disabled]="!isAccountEnabled(sharesAccountData)" (click)="openCertificates()">
+        {{ 'labels.inputs.Print Certificate' | translate }}
+      </button>
       <ng-container *ngFor="let item of buttonConfig.singleButtons">
         <button mat-menu-item *mifosxHasPermission="item.taskPermissionName" (click)="doAction(item.name)">
           <mat-icon matListIcon>

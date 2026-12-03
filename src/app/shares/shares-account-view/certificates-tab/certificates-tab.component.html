@@ -1,4 +1,7 @@
 <div class="container m-t-20">
+  <button mat-stroked-button class="m-b-20" [disabled]="!canPrintSelectedCertificate" (click)="printCertificate()">
+    {{ 'labels.inputs.Print Certificate' | translate }}
+  </button>
   <p *ngIf="certificates.length === 0">{{ 'labels.inputs.No certificates' | translate }}</p>
 
   <table mat-table [dataSource]="certificates" *ngIf="certificates.length > 0">
@@ -64,8 +67,13 @@
     <button mat-raised-button color="primary" *ngIf="selected.status === 'APERTURADO'" (click)="emitCertificate()">
       {{ 'labels.inputs.Emit Certificate' | translate }}
     </button>
-    <button mat-stroked-button class="m-l-10" (click)="printCertificate()">
-      {{ 'labels.inputs.Print Certificate' | translate }}
+    <button
+      mat-stroked-button
+      class="m-l-10"
+      *ngIf="downloadedCertificateId === selected.id && !selected.printed"
+      (click)="confirmPrinted()"
+    >
+      {{ 'printDocuments.confirmPrinted' | translate }}
     </button>
   </div>
 </div>

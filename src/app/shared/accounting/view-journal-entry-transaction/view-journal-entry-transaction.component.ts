@@ -26,6 +26,7 @@ import { DatetimeFormatPipe } from '../../../pipes/datetime-format.pipe';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { YesnoPipe } from '@pipes/yesno.pipe';
+import { downloadJournalPartidas } from '../gl-partida';
 
 @Component({
   selector: 'mifosx-view-journal-entry-transaction',
@@ -189,6 +190,10 @@ export class ViewJournalEntryTransactionComponent implements OnInit {
 
   goBack(): void {
     this.location.back();
+  }
+
+  printPartidas(): void {
+    void downloadJournalPartidas(this.dataSource?.data ?? []);
   }
 
   journalEntryColor(): string {

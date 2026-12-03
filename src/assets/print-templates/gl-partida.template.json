@@ -1,0 +1,47 @@
+{
+  "id": "gl-partida",
+  "version": "2026-11-30.1",
+  "landscape": false,
+  "pages": [
+    [
+      {
+        "type": "heading",
+        "text": "CREDESAL, SOCIEDAD COOPERATIVA DE RESPONSABILIDAD LIMITADA DE CAPITAL VARIABLE."
+      },
+      {
+        "type": "heading",
+        "text": "PARTIDA CONTABLE"
+      },
+      {
+        "type": "paragraph",
+        "text": "Número de partida: {{journal_number}}"
+      },
+      {
+        "type": "paragraph",
+        "text": "Identificador: {{gl_transaction_id}}"
+      },
+      {
+        "type": "paragraph",
+        "text": "Fecha: {{transaction_date}}    Sucursal: {{office_name}}"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Código",
+          "Cuenta",
+          "Débito",
+          "Crédito"
+        ],
+        "rows": null,
+        "source": "lines",
+        "columns": [
+          "account_code",
+          "account_name",
+          "debit",
+          "credit"
+        ]
+      }
+    ]
+
+  ]
+}

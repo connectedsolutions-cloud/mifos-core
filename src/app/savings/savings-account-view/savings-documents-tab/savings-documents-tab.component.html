@@ -1,3 +1,11 @@
+<button
+  mat-stroked-button
+  class="m-b-20"
+  *ngIf="entityId"
+  (click)="printDocuments.download('savings-contract', entityId)"
+>
+  {{ 'printDocuments.savings-contract' | translate }}
+</button>
 <mifosx-entity-documents-tab
   [entityType]="entityType"
   [entityId]="entityId"

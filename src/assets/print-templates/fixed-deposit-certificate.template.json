@@ -1,0 +1,127 @@
+{
+  "id": "fixed-deposit-certificate",
+  "version": "2026-11-19.1",
+  "landscape": true,
+  "pages": [
+    [
+      {
+        "type": "heading",
+        "text": "CERTIFICADO DE DEPÓSITO A PLAZO"
+      },
+      {
+        "type": "paragraph",
+        "text": "Certificado No. {{certificate_number}}"
+      },
+      {
+        "type": "paragraph",
+        "text": "Valor US$: {{principal}}     Cuenta No. {{account_number}}"
+      },
+      {
+        "type": "paragraph",
+        "text": "CREDESAL SOCIEDAD COOPERATIVA DE RESPONSABILIDAD LIMITADA DE CAPITAL VARIABLE. Adelante se llamará, CREDESAL, S.C. DE R.L. DE C.V., hace constar que en esta fecha ha recibido de: {{holder_name}}, la suma de {{principal_words}}, para el plazo de {{term_description}}, al interés del {{annual_rate}}% anual, el cual puede ser modificado por acuerdo de Junta Directiva de CREDESAL, S.C. DE R.L. DE C.V., para su renovación por periodos iguales. La forma de pago de los intereses devengados por el Depósito que ampara el presente certificado será: {{payment_schedule}} {{opening_date_words}}, pagados por medio de {{payment_channel}} NO.: {{interest_account_number}} a favor de {{interest_account_holder}}."
+      },
+      {
+        "type": "paragraph",
+        "text": "El presente certificado vencerá el día: {{maturity_date}}"
+      },
+      {
+        "type": "paragraph",
+        "text": "Este depósito está sujeto a las condiciones siguientes:"
+      },
+      {
+        "type": "paragraph",
+        "text": "1. Por tratarse de un depósito a plazo fijo, es pagadero en los 5 días hábiles posteriores al día de su vencimiento, mediante la entrega de\neste certificado debidamente endosado."
+      },
+      {
+        "type": "paragraph",
+        "text": "2. Si este certificado no fuera presentado para su cancelación según el número anterior, automáticamente se prorrogará por el plazo de\nun periodo igual a la tasa de interés vigente, aprobado por la Junta Directiva de CREDESAL, S.C. DE R.L. DE C.V."
+      },
+      {
+        "type": "paragraph",
+        "text": "3. En caso que el socio depositante no desee prorrogar el depósito que ampara el presente certificado, deberá presentarse como máximo\ndentro de los 5 días hábiles siguientes a la fecha de su vencimiento, durante los cuales no devengara intereses."
+      },
+      {
+        "type": "paragraph",
+        "text": "4. En caso de deterioro, destrucción o extravío de este certificado, será repuesto con base a la normativa establecida en el Código de\nComercio, para la reposición de títulos valores a costa del titular."
+      },
+      {
+        "type": "paragraph",
+        "text": "5. Los intereses devengados por este depósito a plazo fijo, se pagarán de la siguiente manera: {{payment_frequency}} por medio de {{payment_channel}}"
+      },
+      {
+        "type": "paragraph",
+        "text": "Se extiende el presente certificado en la ciudad de {{issue_city}}, {{issue_date_words}}"
+      },
+      {
+        "type": "signature",
+        "text": "Firma Autorizada y Sello | Firma Cajero | {{holder_name}} / Firma del Socio(s) Ahorrante(s)"
+      }
+    ],
+    [
+      {
+        "type": "heading",
+        "text": "BENEFICIARIO(S)"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Nombre",
+          "Edad",
+          "Parentesco",
+          "Porcentaje %",
+          "Dirección"
+        ],
+        "rows": null,
+        "source": "beneficiaries",
+        "columns": [
+          "name",
+          "age",
+          "relationship",
+          "percentage",
+          "address"
+        ]
+      },
+      {
+        "type": "heading",
+        "text": "ENDOSO"
+      },
+      {
+        "type": "paragraph",
+        "text": "Nombre: __________________________________________________________"
+      },
+      {
+        "type": "paragraph",
+        "text": "DUI: __________________________    NIT: __________________________"
+      },
+      {
+        "type": "signature",
+        "text": "{{holder_name}} / Endoso (Firma)"
+      },
+      {
+        "type": "heading",
+        "text": "PIGNORACIÓN"
+      },
+      {
+        "type": "paragraph",
+        "text": "Fecha Pignoración: ___________________     Fecha Liberación: ___________________"
+      },
+      {
+        "type": "paragraph",
+        "text": "Monto DPF: _________________________     Monto Préstamo: ____________________"
+      },
+      {
+        "type": "paragraph",
+        "text": "No. Préstamo: _______________________     Tasa de Interés: ____________________"
+      },
+      {
+        "type": "paragraph",
+        "text": "Forma de Pago: _____________________     Cuota: _____________________________"
+      },
+      {
+        "type": "signature",
+        "text": "{{holder_name}} / Firma del Socio(s) Ahorrante(s) |   Firma Autorizado"
+      }
+    ]
+
+  ]
+}

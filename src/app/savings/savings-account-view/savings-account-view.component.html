@@ -77,6 +77,13 @@
     </div>
 
     <mat-menu #accountMenu="matMenu">
+      <button
+        mat-menu-item
+        *ngIf="savingsAccountData.clientId"
+        (click)="printDocuments.download('savings-contract', savingsAccountData.id)"
+      >
+        {{ 'printDocuments.savings-contract' | translate }}
+      </button>
       <ng-container *ngFor="let item of buttonConfig.singleButtons">
         <button mat-menu-item *mifosxHasPermission="item.taskPermissionName" (click)="doAction(item.name)">
           <mat-icon matListIcon>

@@ -38,6 +38,7 @@ import { TransactionPaymentDetailComponent } from '../../../../shared/transactio
 import { DateFormatPipe } from '../../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { TreasuryLinkComponent } from 'app/treasury/treasury-link.component';
+import { LoanTransactionJournalEntriesComponent } from './loan-transaction-journal-entries.component';
 
 /** Custom Dialogs */
 
@@ -69,7 +70,8 @@ import { TreasuryLinkComponent } from 'app/treasury/treasury-link.component';
     TransactionPaymentDetailComponent,
     CurrencyPipe,
     DateFormatPipe,
-    TreasuryLinkComponent
+    TreasuryLinkComponent,
+    LoanTransactionJournalEntriesComponent
   ]
 })
 export class ViewTransactionComponent implements OnInit {

@@ -85,6 +85,13 @@
     </div>
 
     <mat-menu #accountMenu="matMenu">
+      <button
+        mat-menu-item
+        [disabled]="!canPrintCertificate(fixedDepositsAccountData)"
+        (click)="printDocuments.download('fixed-deposit-certificate', fixedDepositsAccountData.id)"
+      >
+        {{ 'printDocuments.fixed-deposit-certificate' | translate }}
+      </button>
       <ng-container *ngFor="let button of buttonConfig.singleButtons">
         <button mat-menu-item (click)="doAction(button.name)">
           <i ngClass="{{ button.icon }}"></i> {{ button.name | translateKey: 'menus' }}

@@ -1,5 +1,7 @@
 /** Angular Imports */
 import { Component, OnInit } from '@angular/core';
+import { canPrintFixedDepositCertificate } from 'app/shared/print-documents/certificate-print-eligibility';
+import { PrintDocumentsService } from 'app/shared/print-documents/print-documents.service';
 import { ActivatedRoute, Router, RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -69,6 +71,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
   entityType: string;
   currency: Currency;
   showTransactions = false;
+  readonly canPrintCertificate = canPrintFixedDepositCertificate;
 
   /**
    * Fetches fixed deposits account data from `resolve`
@@ -79,6 +82,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
    * @param {MatDialog} dialog Mat Dialog
    */
   constructor(
+    public printDocuments: PrintDocumentsService,
     private route: ActivatedRoute,
     private router: Router,
     private fixedDepositsService: FixedDepositsService,

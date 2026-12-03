@@ -1,0 +1,184 @@
+{
+  "id": "savings-contract",
+  "version": "2026-11-19.1",
+  "landscape": false,
+  "pages": [
+    [
+      {
+        "type": "heading",
+        "text": "CREDESAL, SOCIEDAD COOPERATIVA DE RESPONSABILIDAD LIMITADA DE CAPITAL VARIABLE."
+      },
+      {
+        "type": "heading",
+        "text": "CONTRATO PARA LA APERTURA DE CUENTA DE AHORROS"
+      },
+      {
+        "type": "heading",
+        "text": "CUENTA DE AHORRO DÓLARES DE LOS ESTADOS UNIDOS DE AMÉRICA"
+      },
+      {
+        "type": "paragraph",
+        "text": "Valor Apertura US$ {{opening_amount}}                        Cuenta No. {{account_number}}"
+      },
+      {
+        "type": "paragraph",
+        "text": "CREDESAL S.C. de R.L. de C.V., del domicilio de la ciudad de Santiago de María, departamento de Usulután, y {{holders_description_name}} de {{holder_age_words}} años, ocupación {{holder_occupation}} del domicilio de {{holder_domicile}} "
+      },
+      {
+        "type": "paragraph",
+        "text": "Quienes en delante se denominarán, respectivamente \"CREDESAL\" y Ahorrante(s) celebran el siguiente contrato: "
+      },
+      {
+        "type": "paragraph",
+        "text": "1.Los retiros podrán ser efectuados, por medio de la red de agencias de CREDESAL; y por otros medios que pone\na disposición del (de los) ahorrante(s) y que el (los) Ahorrante(s) aceptan y contratan,"
+      },
+      {
+        "type": "paragraph",
+        "text": "2. En la apertura de la cuenta \"CREDESAL\" aceptará cantidades de dinero en un mínimo de {{minimum_opening_words}} para\nser acreditadas en cuentas de ahorro a favor del (de los) ahorrante(s)."
+      },
+      {
+        "type": "paragraph",
+        "text": "3.Los depósitos de ahorros no tendrán límite y se harán en cantidades que el(los) ahorrante(s) abone(n) a su\ncuenta y devengarán intereses desde la fecha de entrega."
+      },
+      {
+        "type": "paragraph",
+        "text": "4. El(los) Ahorrante(s) podrá(n) retirar los fondos depositados total o parcialmente en las fechas que lo solicite\nsin perjuicio del derecho irrenunciable que confiere a \"CREDESAL\"."
+      },
+      {
+        "type": "paragraph",
+        "text": "5.\"CREDESAL\" recibirá y entregará fondos únicamente en sus oficinas."
+      },
+      {
+        "type": "paragraph",
+        "text": "6.\"CREDESAL\" reconocerá al (a los) ahorrante(s) interés del {{annual_rate}} % anual sobre saldos diarios y se capitalizarán\n{{interest_destination}}."
+      },
+      {
+        "type": "paragraph",
+        "text": "7.En la apertura de la cuenta \"CREDESAL\" proporcionará al (a los) ahorrante (s) una libreta, que es intransferible,\nen la que se anotarán las entregas y retiros de la cuenta de ahorros, así como los intereses y capitalizaciones en\nla misma. El (los) ahorrante(s) deberá(n) presentar a \"CREDESAL\", la libreta cada vez que se efectué(n) una\noperación de entrega o retiro y, en todo caso, {{interest_destination}}, para anotar los intereses devengados."
+      },
+      {
+        "type": "paragraph",
+        "text": "8.En caso de destrucción, extravió o robo de la libreta, el(los) ahorrante(s) se obliga(n) a dar aviso inmediato a\n\"CREDESAL\" la que expedirá un ejemplar de reposición, asentando como primera partida el saldo actual de la\ncuenta. El (los) ahorrante(s) firmará una declaración relatando el caso ocurrido y expresará(n) su conformidad\ncon el saldo que figure en la nueva libreta."
+      },
+      {
+        "type": "paragraph",
+        "text": "9.\"CREDESAL\" podrá clausurar la cuenta de ahorros en cualquier tiempo, por decisión de la Junta Directiva,\navisando por escrito al (a los) ahorrante(s) sobre lo decidido y abonándole los intereses hasta la fecha de la\nclausura."
+      },
+      {
+        "type": "paragraph",
+        "text": "10. Los fondos podrán quedar a disposición del (de los) ahorrante(s) sobre lo decidido y abonándole los intereses\nhasta la fecha de clausura de la cuenta de ahorros si no hubiere cuentas a su cargo en \"CREDESAL\"."
+      },
+      {
+        "type": "paragraph",
+        "text": "11. El (los) ahorrante(s) únicamente deberá(n) utilizar los formularios que \"CREDESAL\" proporcione para efectuar\nentregas o retiros de cuenta."
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "text": "12. El (los) ahorrante(s) hace(n) constar que conocen y aceptan las condiciones para el manejo de la cuenta de\nAhorro que se consigan en este contrato."
+      },
+      {
+        "type": "paragraph",
+        "text": "13. El(los) ahorrantes de una cuenta de ahorro podrá(n) designar uno o más beneficiarios a efecto de que, a su\nfallecimiento, se les entregue a éstos los fondos depositados, con sus respectivos intereses. El(los) ahorrante(s)\nseñalará(n) la proporción en que el saldo de la cuenta deberá distribuirse entre sus beneficiarios, y en caso de\nque no lo hiciere, se entenderá que la distribución será en partes Iguales. Los derechos que correspondan al\nbeneficiario de una cuenta de Ahorro estarán dispuestos en el Art. 1,334 del código Civil."
+      },
+      {
+        "type": "paragraph",
+        "text": "14. Se tendrán por prescritos y pasarán a favor de la Reserva Legal los saldos a cargo de CREDESAL y a favor del\nahorrante(s) provenientes de depósitos o cualesquiera otras cuentas que hubieren cumplido diez o más años de\npermanecer inactivas. Se entenderá que una cuenta ha permanecido inactiva, cuando su titular no haya\nefectuado con CREDESAL, acto alguno que muestre su conocimiento de la existencia del saldo a su favor o su\npropósito de continuar manteniéndolo como tal en CREDESAL. En ambos casos, el plazo de la prescripción se\nempezará a contar a partir de la fecha en que se ejecutó el último acto."
+      },
+      {
+        "type": "paragraph",
+        "text": "15.Si la(s) firma(s) del (de los) retiro(s) fuese(n) falsificada(s) y no permite(n) detectar su falsificación, el(los)\nAhorrante(s) exime(n) a CREDESAL de toda responsabilidad por el pago efectuado. La sociedad cooperativa sólo\nresponderá ante el(los) ahorrante(s) cuando el retiro haya sido pagado con evidentes señales de alteración, o si\nla firma es ostensiblemente distinta a la registrada por el(los) ahorrante(s)."
+      },
+      {
+        "type": "paragraph",
+        "text": "16.El(los) Ahorrante(s) quedan entendidos que en la cuenta de ahorros no se admitirán sobregiros, pero si por\ncualquier circunstancia o por razón de algún cargo se produjere un sobregiro en esta cuenta, el (los) ahorrante(s)\nse obliga(n) a pagarlo en el plazo máximo de 24 horas después de originado más los intereses, tasas y comisiones\nvigentes a la fecha de acuerdo a la publicación que CREDESAL efectuare de conformidad a la Ley."
+      },
+      {
+        "type": "paragraph",
+        "text": "17.En caso de existir Ejecución Judicial por sobregiro, CREDESAL será depositario de los bienes embargados sin\nobligación de rendir fianza, pero responderá por los deterioros que éstos sufran, siempre que fueran imputables\na CREDESAL. El(los) ahorrantes se obliga(n) a pagar los gastos ocasionados, inclusive los llamados personales\nimputables a Él (Ellos). CREDESAL y el(los) Ahorrante(s) de común acuerdo se somete(n) expresamente a la\njurisdicción de los tribunales de Santiago de María, departamento de Usulután."
+      },
+      {
+        "type": "paragraph",
+        "text": "18.El(los) ahorrante(s) declara(n) bajo juramento que los datos proporcionados en el perfil de la cuenta son\nverdaderos y que no se depositará(n) valores provenientes de ninguna actividad ilícita, asimismo no admitirá(n)\nque terceros efectúen depósitos o transferencias en su(s) cuenta(s) con fondos provenientes de actividades\nilícitas."
+      },
+      {
+        "type": "paragraph",
+        "text": "19.En lo que se especifican en este contrato, las partes se sujetan a Io dispuesto en las leyes mercantiles de El\nSalvador, por legislación mercantil las partes contratantes entienden para estos efectos el Código de Comercio,\nLey de Procedimientos Mercantiles, Código Civil en lo que fuere aplicable, Ley Contra el Lavado de Dinero y\nActivos, Ley de Protección al Consumidor, Reglamento a la Ley de Protección al Consumidor. Las partes\ncontratantes aceptan cualquier reforma futura a dichas Leyes; y cualquier otra nueva Ley que se refiera a la\nregulación de cuentas de ahorros."
+      },
+      {
+        "type": "paragraph",
+        "text": "20.El(los) Ahorrante(s) reconoce(n) y acepta(n) que toda obligación derivada de su relación con CREDESAL será\npagadera única y exclusivamente por CREDESAL sujeto a las leyes, incluyendo cualquier acto, orden, decreto y/o\nregulación gubernamental, y bajo la jurisdicción exclusiva de los tribunales de la República de El Salvador. De\nninguna manera se podrá hacer responsable a cualquier entidad afiliada o vinculada a CREDESAL."
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "text": "21.CREDESAL recibirá depósitos a la cuenta de ahorros en sus agencias y por cualquier medio o establecimiento\nque CREDESAL. En la cuenta de ahorros se recibirán billetes, monedas, cheques de Bancos establecidos en la\nRepública de El Salvador."
+      },
+      {
+        "type": "paragraph",
+        "text": "22.Los depósitos efectuados con cheques a cargo de bancos locales, quedarán sujetos al período de\ncompensación correspondiente a cada uno de los servicios. En caso de rechazos de cheque(s), giros o cualquier\nOtro documento, ya sea dentro o fuera del período de compensación, se cargará a la cuenta de ahorros el valor\ndel cheque o giro más los costos, gastos, comisiones e impuestos que esto haya ocasionado."
+      },
+      {
+        "type": "paragraph",
+        "text": "23. El(los) ahorrante(s) podrá(n) ordenar por escrito, transferencias de dinero entre sus propias cuentas, a favor\nde terceros o a favor de CREDESAL. Tales órdenes serán comprobantes suficientes para legítimo descargo y\nliberan de toda responsabilidad a CREDESAL."
+      },
+      {
+        "type": "paragraph",
+        "text": "24. El (los) Ahorrante(s) autoriza(n) a CREDESAL para que cargue a esta cuenta las cantidades que le adeudare(n)\na esta misma en concepto de intereses, préstamos, comisiones e impuestos por servicios varios, por\ntransferencias de dinero, así como también por cualquier clase de deudas y servicios que tuviese(n) pendientes\nde pago con CREDESAL, mientras dure este contrato."
+      },
+      {
+        "type": "paragraph",
+        "text": "25.El(los) ahorrante(s) declara(n) expresamente que CREDESAL le(s) ha leído y explicado en forma clara, veraz,\noportuna y satisfactoria, las obligaciones y condiciones del presente contrato y por ello ras las acepta (n).\nLugar y Fecha {{signing_place_date}}"
+      },
+      {
+        "type": "heading",
+        "text": "FIRMAS CONTRATANTES"
+      },
+      {
+        "type": "signature",
+        "text": "1. __________________________ | 2. __________________________"
+      },
+      {
+        "type": "signature",
+        "text": "3. __________________________ | 4. __________________________"
+      },
+      {
+        "type": "signature",
+        "text": "Autoriza: {{authorizer_name}}   código: {{authorizer_code}}"
+      },
+      {
+        "type": "paragraph",
+        "text": "AGENCIA {{branch_name}}, DEPARTAMENTO DE {{branch_department}}."
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "text": "26. Cláusula Adicional de Ahorrante(s) por este medio se da(n) por enterado(s) que cierta información personal\nha sido y seguirá siendo recabada por CREDESAL y que se encuentra sujeta a reserva bajo responsabilidad de\nCREDESAL. Por lo que el(los) ahorrante(s) expresamente autoriza(n) a CREDESAL a tratar sus datos personales de\nmanera manual o automatizada, así como a compartir Información personal, entre sociedades miembros del\nmismo conglomerado financiero, proveedores que presten servicios necesarios para el desarrollo de las\nactividades financieras de CREDESAL, y entidades especializadas en la prestación de servicios de información, a\nefecto de cumplir con los fines relacionados con las funciones permitidas a CREDESAL por ley u obligaciones\ncontractuales, incluso por contacto y envío de publicidad."
+      },
+      {
+        "type": "heading",
+        "text": "FIRMAS CONTRATANTES"
+      },
+      {
+        "type": "signature",
+        "text": "1. __________________________ | 2. __________________________"
+      },
+      {
+        "type": "signature",
+        "text": "3. __________________________ | 4. __________________________"
+      },
+      {
+        "type": "signature",
+        "text": "Autoriza: {{authorizer_name}}   código: {{authorizer_code}}"
+      },
+      {
+        "type": "paragraph",
+        "text": "AGENCIA {{branch_name}}, DEPARTAMENTO DE {{branch_department}}."
+      }
+    ]
+
+  ]
+}

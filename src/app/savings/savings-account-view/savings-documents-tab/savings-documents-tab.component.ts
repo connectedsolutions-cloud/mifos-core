@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { PrintDocumentsService } from 'app/shared/print-documents/print-documents.service';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { SavingsService } from 'app/savings/savings.service';
@@ -28,6 +29,7 @@ export class SavingsDocumentsTabComponent {
    * @param {ActivatedRoute} route Activated Route.
    */
   constructor(
+    public printDocuments: PrintDocumentsService,
     private route: ActivatedRoute,
     private savingsService: SavingsService,
     private settingsService: SettingsService,

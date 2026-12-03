@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { canPrintShareCertificate } from 'app/shared/print-documents/certificate-print-eligibility';
 import { ActivatedRoute } from '@angular/router';
 import {
   MatTable,
@@ -15,6 +16,10 @@ import {
 import { MatButton } from '@angular/material/button';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { SharesService } from '../../shares.service';
+import { PrintDocumentsService } from 'app/shared/print-documents/print-documents.service';
+import { MatDialog } from '@angular/material/dialog';
+import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'mifosx-certificates-tab',
@@ -37,6 +42,12 @@ import { SharesService } from '../../shares.service';
 export class CertificatesTabComponent implements OnInit {
   certificates: any[] = [];
   selected: any;
+  sharesAccountData: any;
+
+  get canPrintSelectedCertificate(): boolean {
+    return canPrintShareCertificate(this.sharesAccountData, this.selected);
+  }
+  downloadedCertificateId: number | null = null;
   columns = [
     'displayNumber',
     'status',
@@ -48,6 +59,9 @@ export class CertificatesTabComponent implements OnInit {
   private shareAccountId: string;
 
   constructor(
+    public printDocuments: PrintDocumentsService,
+    private dialog: MatDialog,
+    private translate: TranslateService,
     private route: ActivatedRoute,
     private sharesService: SharesService
   ) {}
@@ -56,6 +70,9 @@ export class CertificatesTabComponent implements OnInit {
     this.shareAccountId =
       this.route.parent?.parent?.snapshot.paramMap.get('shareAccountId') ||
       this.route.parent?.snapshot.paramMap.get('shareAccountId');
+    this.route.parent?.data.subscribe((data) => {
+      this.sharesAccountData = data['sharesAccountData'];
+    });
     this.load();
   }
 
@@ -81,8 +98,17 @@ export class CertificatesTabComponent implements OnInit {
     });
   }
 
-  printCertificate(): void {
+  async printCertificate(): Promise<void> {
+    if (!this.canPrintSelectedCertificate) {
+      return;
+    }
     const certificate = this.selected;
+    if (certificate.shareClassCode === '1AP') {
+      if (await this.printDocuments.download('preferred-share-certificate', certificate.id)) {
+        this.downloadedCertificateId = certificate.id;
+      }
+      return;
+    }
     const popup = window.open('', '_blank', 'noopener,noreferrer,width=800,height=900');
     if (!popup) {
       return;
@@ -91,7 +117,31 @@ export class CertificatesTabComponent implements OnInit {
     popup.document.close();
     popup.focus();
     popup.print();
-    this.sharesService.markShareCertificatePrinted(certificate.id).subscribe(() => this.load());
+    this.downloadedCertificateId = certificate.id;
+  }
+
+  confirmPrinted(): void {
+    const id = this.selected?.id;
+    if (id == null || id !== this.downloadedCertificateId) {
+      return;
+    }
+    this.dialog
+      .open(ConfirmationDialogComponent, {
+        data: {
+          heading: this.translate.instant('printDocuments.confirmPrinted'),
+          dialogContext: this.translate.instant('printDocuments.confirmPrintedHelp'),
+          type: 'warning'
+        }
+      })
+      .afterClosed()
+      .subscribe((result: any) => {
+        if (result?.confirm) {
+          this.sharesService.markShareCertificatePrinted(id).subscribe(() => {
+            this.downloadedCertificateId = null;
+            this.load();
+          });
+        }
+      });
   }
 
   private printDocument(certificate: any): string {

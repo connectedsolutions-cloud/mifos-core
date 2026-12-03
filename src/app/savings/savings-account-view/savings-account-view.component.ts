@@ -1,5 +1,6 @@
 /** Angular Imports */
 import { Component, OnInit } from '@angular/core';
+import { PrintDocumentsService } from 'app/shared/print-documents/print-documents.service';
 import { ActivatedRoute, Router, RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -85,6 +86,7 @@ export class SavingsAccountViewComponent implements OnInit {
    * @param {SavingsService} savingsService Savings Service
    */
   constructor(
+    public printDocuments: PrintDocumentsService,
     private route: ActivatedRoute,
     private router: Router,
     private savingsService: SavingsService,

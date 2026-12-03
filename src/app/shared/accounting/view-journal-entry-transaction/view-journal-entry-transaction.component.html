@@ -171,6 +171,9 @@
     </table>
 
     <div class="layout-row layout-align-center m-t-15 m-b-15 gap-5px layout-xs-column">
+      <button type="button" mat-stroked-button color="primary" (click)="printPartidas()">
+        {{ 'labels.buttons.Print' | translate }}
+      </button>
       <button type="button" color="primary" mat-raised-button (click)="goBack()">
         {{ 'labels.buttons.Back' | translate }}
       </button>

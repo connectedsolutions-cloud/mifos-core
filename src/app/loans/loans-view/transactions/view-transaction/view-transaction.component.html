@@ -149,3 +149,9 @@
     </mat-card-content>
   </mat-card>
 </div>
+
+<div class="partidas" *mifosxHasPermission="'READ_JOURNALENTRY'">
+  <mifosx-loan-transaction-journal-entries
+    [transactionId]="transactionData.id"
+  ></mifosx-loan-transaction-journal-entries>
+</div>
