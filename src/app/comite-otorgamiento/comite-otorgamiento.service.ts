@@ -96,4 +96,24 @@ export class ComiteOtorgamientoService {
   closeSession(sessionId: number): Observable<any> {
     return this.http.post(`${this.resourceUrl}/${sessionId}?command=close`, {});
   }
+
+  undoSession(sessionId: number): Observable<any> {
+    return this.http.post(
+      `${this.resourceUrl}/${sessionId}?command=undo`,
+      {},
+      {
+        context: new HttpContext().set(SKIP_ERROR_HANDLER, true)
+      }
+    );
+  }
+
+  deleteSession(sessionId: number): Observable<any> {
+    return this.http.post(
+      `${this.resourceUrl}/${sessionId}?command=delete`,
+      {},
+      {
+        context: new HttpContext().set(SKIP_ERROR_HANDLER, true)
+      }
+    );
+  }
 }
