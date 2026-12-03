@@ -39,6 +39,29 @@ describe('comiteApplyErrorText', () => {
     expect(text).toContain('No se guardó ningún cambio de esta sesión.');
   });
 
+  it('shows the missing committee fee credit account with its loan and charge', () => {
+    const text = comiteApplyErrorText(
+      {
+        errors: [
+          {
+            userMessageGlobalisationCode: 'error.msg.sesion.comite.apply.charge.credit.account.missing',
+            defaultUserMessage: 'Missing credit account',
+            args: [
+              { value: '000000540' },
+              { value: '881' }]
+          }
+        ]
+      },
+      (key, params) => {
+        const values = (params as { params?: Array<{ value?: string }> })?.params || [];
+        return key === 'error.msg.sesion.comite.apply.charge.credit.account.missing'
+          ? `Préstamo ${values[0]?.value}: configure la cuenta de crédito del cargo ${values[1]?.value}.`
+          : key;
+      }
+    );
+    expect(text).toBe('Préstamo 000000540: configure la cuenta de crédito del cargo 881.');
+  });
+
   it('uses the English API message when the screen language has no translation', () => {
     const text = comiteApplyErrorText({
       errors: [
