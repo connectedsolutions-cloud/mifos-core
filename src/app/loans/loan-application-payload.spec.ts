@@ -37,19 +37,37 @@ describe('loan application payload', () => {
     multiDisburseLoan: true
   };
 
-  it.each([
-    false,
-    true
-  ])('preserves the selected payout method on create/edit (update=%s)', (forUpdate) => {
+  it.each(
+    [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ].flatMap((methodId) => [
+      [
+        methodId,
+        false
+      ],
+      [
+        methodId,
+        true
+      ]
+
+    ])
+  )('preserves payout method %s on create/edit (update=%s)', (methodId, forUpdate) => {
     const payload = service.buildLoanRequestPayload(
-      account({ disbursalMethodPaymentTypeId: 4 }),
+      account({ disbursalMethodPaymentTypeId: methodId }),
       individualTemplate,
       [],
       'es',
       'dd MMMM yyyy',
-      forUpdate
+      forUpdate as boolean
     );
-    expect(payload.disbursalMethodPaymentTypeId).toBe(4);
+    expect(payload.disbursalMethodPaymentTypeId).toBe(methodId);
   });
 
   it('submits a saved percentage instead of the calculated charge amount', () => {

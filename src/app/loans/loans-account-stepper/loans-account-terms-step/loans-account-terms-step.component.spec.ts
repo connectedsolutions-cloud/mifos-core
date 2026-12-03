@@ -113,6 +113,25 @@ describe('LoansAccountTermsStepComponent refinancing', () => {
     expect(component.loansAccountTermsForm.get('disbursalMethodPaymentTypeId').value).toBe('');
   });
 
+  it.each([
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8
+  ])('does not replace selected noncash method %s with cash', (methodId) => {
+    component.loanId = null;
+    component.paymentTypes = [
+      { id: 4, isCashPayment: true },
+      { id: methodId, isCashPayment: false }
+    ];
+    component.loansAccountTermsForm.patchValue({ disbursalMethodPaymentTypeId: methodId });
+    component.setDefaultDisbursalMethodIfEmpty();
+    expect(component.loansAccountTerms.disbursalMethodPaymentTypeId).toBe(methodId);
+  });
+
   it('defaults cash payment when creating an application', () => {
     component.loanId = null;
     component.paymentTypes = [{ id: 4, isCashPayment: true }];
