@@ -27,7 +27,8 @@ describe('Comité pending withdrawal bank selection', () => {
       { getCredentials: () => ({ userId: 9, officeId: 1 }) } as any,
       { getApprovedLoansDisbursementSum: () => of({ currencyCode: 'USD', totalDisbursementAmount: 1152.54 }) } as any,
       treasury,
-      { markForCheck: jest.fn(), detectChanges: jest.fn() } as any
+      { markForCheck: jest.fn(), detectChanges: jest.fn() } as any,
+      { getActiveSession: () => of({ cashierId: 6, tellerId: 1 }) } as any
     );
   }
   beforeEach(() => setup());
@@ -99,5 +100,27 @@ describe('Comité pending withdrawal bank selection', () => {
     expect(component.bankSelectionReady(step)).toBe(false);
     amount.next({ currencyCode: 'USD', totalDisbursementAmount: 1152.54 });
     expect(component.bankSelectionReady(step)).toBe(true);
+  });
+  it('requires a receiving cashier session before completing committee receipt', () => {
+    const receipt = { id: 13, name: 'recepcion_caja_cierre_cuentas_por_cobrar', status: 'open' };
+    component.completeStep(receipt);
+    expect(pending.completeStep).not.toHaveBeenCalled();
+    expect(component.cashierReceptionReady(receipt)).toBe(false);
+    component.loadReceivingCashier();
+    expect(component.receivingCashier?.cashierId).toBe(6);
+    expect(component.cashierReceptionReady(receipt)).toBe(true);
+  });
+  it('blocks receipt when the session lookup returns no open session', () => {
+    (component as any).cashierSessionService.getActiveSession = () => of(null);
+    component.loadReceivingCashier();
+    expect(component.cashierReceptionReady({ name: 'recepcion_caja_cierre_cuentas_por_cobrar' })).toBe(false);
+  });
+  it('keeps receipt blocked while the session lookup is pending', () => {
+    const response = new Subject<any>();
+    (component as any).cashierSessionService.getActiveSession = () => response;
+    component.loadReceivingCashier();
+    expect(component.cashierReceptionReady({ name: 'recepcion_caja_cierre_cuentas_por_cobrar' })).toBe(false);
+    response.next({ cashierId: 6 });
+    expect(component.cashierReceptionReady({ name: 'recepcion_caja_cierre_cuentas_por_cobrar' })).toBe(true);
   });
 });

@@ -56,6 +56,9 @@
     }
   },
   "committeeFunding": {
+    "cashierSession": "Sesión de caja",
+    "cashierReceipt": "Asignación de efectivo",
+    "cashierReturn": "Devolución de efectivo",
     "sourceFunding": "Fondeo bancario original",
     "notEligible": "Este préstamo no tiene una asignación de comité trazada elegible.",
     "allStates": "Todos los estados de fondos",
@@ -77,6 +80,7 @@
       "BANK": "Banco"
     },
     "blockers": {
+      "cashier_custody_receipt_missing": "Falta el recibo operativo de caja o fue modificado. Revise la custodia; no repita los asientos del comité ya completados.",
       "funding_owner_missing": "Falta el vínculo al fondeo bancario original. Revise la trazabilidad antes de revertir.",
       "later_transaction_requires_review": "Existen transacciones posteriores. Resuélvalas antes de revertir los fondos de otorgamiento.",
       "schedule_state_changed": "El calendario cambió después de la preparación. Revíselo antes de revertir.",
@@ -3569,6 +3573,11 @@
       "PreviewDte": "Vista previa DTE"
     },
     "pendientes": {
+      "cashierReceiptHelp": "Confirme la recepción física de los fondos netos para desembolso. Al completar este paso se registra una asignación de efectivo por préstamo en su sesión de caja abierta. Las comisiones y el impuesto retenidos no cuentan como efectivo recibido.",
+      "loadingCashier": "Verificando su sesión de caja…",
+      "receivingCashier": "Caja receptora",
+      "cashierSessionRequired": "Se requiere una sesión de caja abierta en la oficina del comité. Ingrese como el cajero receptor y abra su sesión antes de completar este paso.",
+      "retryCashier": "Verificar sesión de caja",
       "fundingBankHelp": "Seleccione la cuenta bancaria de origen para este retiro de banco a bóveda.",
       "loadingBanks": "Cargando cuentas bancarias…",
       "bankLoadFailed": "No se pudieron cargar las cuentas bancarias. Reintente antes de completar este paso.",

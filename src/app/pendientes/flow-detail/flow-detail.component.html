@@ -68,6 +68,20 @@
           <mat-hint>{{ 'labels.pendientes.fundingBankDefault' | translate }}</mat-hint>
         </mat-form-field>
       </mat-card-content>
+      <mat-card-content *ngIf="isCashierReception(step) && !isStepFinished(step)" class="treasury-bank-section">
+        <p>{{ 'labels.pendientes.cashierReceiptHelp' | translate }}</p>
+        <p *ngIf="receivingCashierLoading" role="status">{{ 'labels.pendientes.loadingCashier' | translate }}</p>
+        <p *ngIf="!receivingCashierLoading && receivingCashier" role="status">
+          {{ 'labels.pendientes.receivingCashier' | translate }}: {{ receivingCashier.tellerName }} /
+          {{ receivingCashier.staffName }} (#{{ receivingCashier.cashierId }})
+        </p>
+        <div *ngIf="!receivingCashierLoading && !receivingCashier" role="alert">
+          <p>{{ 'labels.pendientes.cashierSessionRequired' | translate }}</p>
+          <button mat-button (click)="loadReceivingCashier()">
+            {{ 'labels.pendientes.retryCashier' | translate }}
+          </button>
+        </div>
+      </mat-card-content>
       <mat-card-actions class="step-actions">
         <button
           mat-raised-button
@@ -83,7 +97,9 @@
           color="primary"
           *ngIf="canComplete(step)"
           [disabled]="
-            isStepFinished(step) || (step.name === 'transferencia_cheque_boveda' && !bankSelectionReady(step))
+            isStepFinished(step) ||
+            !cashierReceptionReady(step) ||
+            (step.name === 'transferencia_cheque_boveda' && !bankSelectionReady(step))
           "
           (click)="completeStep(step)"
         >

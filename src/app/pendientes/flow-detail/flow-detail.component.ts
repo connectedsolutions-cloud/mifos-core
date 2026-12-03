@@ -1,3 +1,5 @@
+import { take } from 'rxjs/operators';
+import { CashierSession, CashierSessionService } from '../../teller/cashier-session.service';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { CommonModule, NgComponentOutlet } from '@angular/common';
@@ -24,6 +26,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 /** Step name -> list of detail blocks (key + i18n label key) to show in the step card. */
 const STEP_DETAIL_BLOCKS: Record<string, Array<{ key: string; labelKey: string; amountLabelKey?: string }>> = {
+  recepcion_caja_cierre_cuentas_por_cobrar: [
+    { key: 'comite_disbursement_sum', labelKey: 'labels.pendientes.totalDisbursementComiteSession' }],
   transferencia_cheque_boveda: [
     { key: 'comite_disbursement_sum', labelKey: 'labels.pendientes.totalDisbursementComiteSession' }],
   approve_cash_transfer: [
@@ -64,6 +68,8 @@ export class FlowDetailComponent implements OnInit {
 
   /** When stepId query is present, only this step is shown; otherwise all flow.steps. */
   displaySteps: any[] = [];
+  receivingCashier: CashierSession | null = null;
+  receivingCashierLoading = false;
   treasuryBanks: any[] = [];
   treasuryBankSelections: Record<number, number | null> = {};
   treasuryBanksLoading = true;
@@ -81,7 +87,8 @@ export class FlowDetailComponent implements OnInit {
     private authenticationService: AuthenticationService,
     private comiteOtorgamientoService: ComiteOtorgamientoService,
     private treasuryService: TreasuryService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private cashierSessionService: CashierSessionService
   ) {}
 
   ngOnInit(): void {
@@ -94,6 +101,9 @@ export class FlowDetailComponent implements OnInit {
           const steps = Array.isArray(this.flow?.steps) ? this.flow.steps : [];
           steps.forEach((step: any) => this.loadStepBlockData(step));
           this.applyStepIdFilter();
+          if (this.displaySteps.some((step) => this.isCashierReception(step) && !this.isStepFinished(step))) {
+            this.loadReceivingCashier();
+          }
           this.loadTreasuryBanks();
           this.loading = false;
         },
@@ -110,7 +120,38 @@ export class FlowDetailComponent implements OnInit {
     }
   }
 
+  isCashierReception(step: any): boolean {
+    return step?.name === 'recepcion_caja_cierre_cuentas_por_cobrar';
+  }
+
+  loadReceivingCashier(): void {
+    this.receivingCashierLoading = true;
+    this.receivingCashier = null;
+    this.cashierSessionService
+      .getActiveSession({ skipCache: true })
+      .pipe(take(1))
+      .subscribe({
+        next: (session) => {
+          this.receivingCashier = session;
+          this.receivingCashierLoading = false;
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.receivingCashierLoading = false;
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+  cashierReceptionReady(step: any): boolean {
+    return !this.isCashierReception(step) || (!this.receivingCashierLoading && this.receivingCashier != null);
+  }
+
   completeStep(step: any): void {
+    if (!this.cashierReceptionReady(step)) {
+      this.error = this.translate.instant('labels.pendientes.cashierSessionRequired');
+      return;
+    }
     const treasury = this.treasuryPayload(step);
     if (treasury === null) {
       return;

@@ -41,6 +41,9 @@ export interface CommitteeFunding {
   voucherId?: number;
   reversalTransactionId?: string;
   reversalRefNum?: string;
+  cashierId?: number;
+  cashierReceiptId?: number;
+  cashierReturnId?: number;
   fundingMovementId?: number;
   fundingTransactionId?: string;
   fundingRefNum?: string;
@@ -130,6 +133,7 @@ export function reversalBlockerKey(namespace: string, code: string): string {
     'allocation.trace.invalid',
     'schedule.state.changed',
     'funding.owner.missing',
+    'cashier.custody.receipt.missing',
     'later.transaction.requires.review'
   ];
   const native = [

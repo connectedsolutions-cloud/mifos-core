@@ -56,6 +56,9 @@
     }
   },
   "committeeFunding": {
+    "cashierSession": "Cashier session",
+    "cashierReceipt": "Cash allocation",
+    "cashierReturn": "Cash return",
     "sourceFunding": "Original bank funding",
     "notEligible": "This loan has no eligible tracked committee allocation.",
     "allStates": "All funding states",
@@ -77,6 +80,7 @@
       "BANK": "Bank"
     },
     "blockers": {
+      "cashier_custody_receipt_missing": "The operational cashier receipt is missing or changed. Review custody; do not repeat completed committee postings.",
       "funding_owner_missing": "The original bank funding link is missing. Review provenance before reversing.",
       "later_transaction_requires_review": "Later transactions exist. Resolve them before reversing committee funds.",
       "schedule_state_changed": "The loan schedule changed after preparation. Review it before reversing.",
@@ -3530,6 +3534,11 @@
       "OperacionManualSuccess": "Transaction posted successfully"
     },
     "pendientes": {
+      "cashierReceiptHelp": "Confirm actual receipt of the net disbursal funds. Completing this step records one cash allocation per loan in your open cashier session. Withheld fees and tax do not count as received cash.",
+      "loadingCashier": "Checking your cashier session…",
+      "receivingCashier": "Receiving cashier",
+      "cashierSessionRequired": "An open cashier session in the committee office is required. Sign in as the receiving cashier and open the session before completing this step.",
+      "retryCashier": "Check cashier session",
       "fundingBankHelp": "Select the source bank account for this bank-to-vault withdrawal.",
       "loadingBanks": "Loading bank accounts…",
       "bankLoadFailed": "Bank accounts could not be loaded. Retry before completing this step.",

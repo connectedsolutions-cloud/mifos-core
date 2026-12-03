@@ -9,6 +9,13 @@
         {{ 'committeeFunding.retry' | translate }}
       </button>
       <ng-container *ngIf="funding && !loading">
+        <p *ngIf="funding.cashierReceiptId">
+          {{ 'committeeFunding.cashierSession' | translate }} #{{ funding.cashierId }} ·
+          {{ 'committeeFunding.cashierReceipt' | translate }} #{{ funding.cashierReceiptId }}
+          <span *ngIf="funding.cashierReturnId">
+            · {{ 'committeeFunding.cashierReturn' | translate }} #{{ funding.cashierReturnId }}</span
+          >
+        </p>
         <p *ngIf="funding.manualReviewRequired" role="alert">{{ 'committeeFunding.manualReview' | translate }}</p>
         <p *ngIf="funding.readiness">
           {{ 'committeeFunding.readiness' | translate }}:
