@@ -12,14 +12,6 @@
       </mat-form-field>
     </div>
     <div class="action-button gap-25px">
-      <button
-        mat-raised-button
-        color="primary"
-        [routerLink]="['../', 'organization', 'bulk-import', 'Clients']"
-        *mifosxHasPermission="'CREATE_CLIENT'"
-      >
-        <fa-icon icon="download" class="m-r-20"></fa-icon>{{ 'labels.buttons.Import Client' | translate }}
-      </button>
       <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_CLIENT'">
         <fa-icon icon="plus" class="m-r-20"></fa-icon>{{ 'labels.buttons.Create Client' | translate }}
       </button>

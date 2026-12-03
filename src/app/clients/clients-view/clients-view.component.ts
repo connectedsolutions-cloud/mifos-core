@@ -34,7 +34,6 @@ import { StatusLookupPipe } from '../../pipes/status-lookup.pipe';
 import { AccountStatusMarkComponent } from '../../shared/account-status-progress/account-status-mark.component';
 import { DateFormatPipe } from '../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
-import { LoanBalloonsComponent } from 'app/loans/loans-view/balloons/loan-balloons.component';
 import {
   CREDESAL_ALLOWED_CLIENT_TYPE_TAG_NAMES,
   CREDESAL_ALLOWED_SHAREHOLDER_TYPE_TAG_NAMES,
@@ -58,7 +57,6 @@ import {
   templateUrl: './clients-view.component.html',
   styleUrls: ['./clients-view.component.scss'],
   imports: [
-    LoanBalloonsComponent,
     ...STANDALONE_SHARED_IMPORTS,
     MatCardHeader,
     MatCardContent,
