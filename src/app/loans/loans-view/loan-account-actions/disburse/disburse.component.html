@@ -24,38 +24,37 @@
             </mat-error>
           </mat-form-field>
 
-          <mat-form-field>
-            <mat-label>{{ 'labels.inputs.Disbursement principal' | translate }}</mat-label>
-            <span matTextPrefix>{{ currency?.code }}&nbsp;</span>
-            <input matInput [value]="dataObject.amount | formatNumber" readonly />
-          </mat-form-field>
-
-          <section aria-live="polite">
-            <p>{{ 'tooltips.Disbursement principal and net cash' | translate }}</p>
-            <mat-form-field>
-              <mat-label>{{ 'labels.inputs.Withheld charges and tax' | translate }}</mat-label>
-              <input
-                matInput
-                [value]="
-                  withheldChargesAndTax === null
-                    ? ('labels.teller.NetAmountUnavailable' | translate)
-                    : (withheldChargesAndTax | formatNumber)
-                "
-                readonly
-              />
-            </mat-form-field>
-            <mat-form-field>
-              <mat-label>{{ 'labels.inputs.Net cash to deliver' | translate }}</mat-label>
-              <input
-                matInput
-                [value]="
-                  netCashToDeliver === null
-                    ? ('labels.teller.NetAmountUnavailable' | translate)
-                    : (netCashToDeliver | formatNumber)
-                "
-                readonly
-              />
-            </mat-form-field>
+          <section class="cash-delivery" aria-labelledby="cash-delivery-title" aria-live="polite">
+            <h3 id="cash-delivery-title">{{ 'labels.inputs.Net cash to deliver' | translate }}</h3>
+            <p class="cash-delivery__amount">
+              @if (netCashToDeliver !== null) {
+                <span class="cash-delivery__currency">{{ currency?.code }}</span>
+                {{ netCashToDeliver | formatNumber }}
+              } @else {
+                <span class="cash-delivery__unavailable">{{ 'labels.teller.NetAmountUnavailable' | translate }}</span>
+              }
+            </p>
+            <dl class="cash-delivery__breakdown">
+              <div>
+                <dt>{{ 'labels.inputs.Disbursement principal' | translate }}</dt>
+                <dd>{{ dataObject.amount | formatNumber }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'labels.inputs.Withheld charges and tax' | translate }}</dt>
+                <dd>
+                  {{
+                    withheldChargesAndTax === null
+                      ? ('labels.teller.NetAmountUnavailable' | translate)
+                      : (withheldChargesAndTax | formatNumber)
+                  }}
+                </dd>
+              </div>
+              <div *ngIf="dataObject.availableDisbursementAmountWithOverApplied != null">
+                <dt>{{ 'labels.inputs.Available principal with over applied' | translate }}</dt>
+                <dd>{{ dataObject.availableDisbursementAmountWithOverApplied | formatNumber }}</dd>
+              </div>
+            </dl>
+            <p class="cash-delivery__explanation">{{ 'tooltips.Disbursement principal and net cash' | translate }}</p>
           </section>
 
           <ng-container *ngIf="dataObject.canApplyRefinancingSurplusAsRepayment">
@@ -69,12 +68,6 @@
               {{ 'tooltips.Refinancing surplus repayment explanation' | translate }}
             </p>
           </ng-container>
-
-          <!-- Display Available Disbursement Amount with Over Applied if available -->
-          <mat-form-field>
-            <mat-label>{{ 'labels.inputs.Available principal with over applied' | translate }}</mat-label>
-            <input matInput [value]="dataObject.availableDisbursementAmountWithOverApplied | formatNumber" readonly />
-          </mat-form-field>
 
           <mat-form-field>
             <mat-label>{{ 'labels.inputs.External Id' | translate }}</mat-label>
