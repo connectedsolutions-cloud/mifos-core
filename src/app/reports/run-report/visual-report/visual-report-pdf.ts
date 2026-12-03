@@ -1,4 +1,5 @@
 import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 export interface VisualReportPaper {
   format: 'letter' | 'legal';
@@ -36,7 +37,11 @@ const LEGAL_PORTRAIT: VisualReportPaper = {
 const CAPTURE_SCALE = 2;
 
 export function visualReportPaper(rendererKey: string): VisualReportPaper {
-  if (rendererKey === 'VisualLoanArrears' || rendererKey === 'VisualAuxLedger') {
+  if (
+    rendererKey === 'VisualLoanArrears' ||
+    rendererKey === 'VisualLoanPortfolio' ||
+    rendererKey === 'VisualAuxLedger'
+  ) {
     return LETTER_LANDSCAPE;
   }
   if (rendererKey === 'VisualBranchVoucher') {
@@ -74,6 +79,10 @@ export async function downloadVisualReportPdf(
   rendererKey: string,
   reportName: string
 ): Promise<void> {
+  if (rendererKey === 'VisualLoanArrears' || rendererKey === 'VisualLoanPortfolio') {
+    buildActiveLoanMetricPdf(canvas, reportName).save(visualReportPdfFilename(reportName));
+    return;
+  }
   const paper = visualReportPaper(rendererKey);
   const articles = Array.from(canvas.querySelectorAll('article')).filter(
     (article): article is HTMLElement => article instanceof HTMLElement
@@ -153,4 +162,62 @@ async function waitForImages(element: HTMLElement): Promise<void> {
         })
     )
   );
+}
+
+/** Semantic table export keeps loan rows intact and repeats scope/metric headings. */
+export function buildActiveLoanMetricPdf(canvas: HTMLElement, reportName: string): jsPDF {
+  const table = canvas.querySelector<HTMLTableElement>('.metric-table');
+  if (!table?.tHead || !table.tBodies.length) throw new Error('No hay métricas para exportar.');
+  const text = (element: Element) => {
+    const clone = element.cloneNode(true) as Element;
+    clone
+      .querySelectorAll('small, br')
+      .forEach((part) => part.replaceWith(document.createTextNode(' · ' + (part.textContent ?? ''))));
+    return (clone.textContent ?? '').replace(/\s+/g, ' ').trim();
+  };
+  const headings = Array.from(table.tHead.rows[table.tHead.rows.length - 1].cells).map(text);
+  const sourceRows = Array.from(table.tBodies[0].rows);
+  const body = sourceRows.map((row) => Array.from(row.cells).map(text));
+  const metadata = Array.from(table.querySelectorAll('.title p')).map(text).join(' · ');
+  const pdf = new jsPDF({ orientation: 'l', unit: 'in', format: 'letter', compress: true });
+  const metaLines = pdf.setFontSize(7).splitTextToSize(metadata, 10.4);
+  const top = Math.max(0.9, 0.6 + metaLines.length * 0.12);
+  autoTable(pdf, {
+    head: [headings],
+    body,
+    margin: { top, bottom: 0.45, left: 0.3, right: 0.3 },
+    showHead: 'everyPage',
+    rowPageBreak: 'avoid',
+    styles: { fontSize: 7, cellPadding: 0.05, overflow: 'linebreak', halign: 'right' },
+    headStyles: { fillColor: [
+        237,
+        242,
+        245
+      ], textColor: [
+        23,
+        32,
+        41
+      ], halign: 'left' },
+    columnStyles: { 0: { cellWidth: 2.3, halign: 'left' }, 9: { fillColor: [
+          255,
+          245,
+          220
+        ] } },
+    didParseCell: (data) => {
+      if (data.section === 'body' && sourceRows[data.row.index]?.classList.contains('total')) {
+        data.cell.styles.fontStyle = 'bold';
+        data.cell.styles.fillColor = [
+          241,
+          244,
+          246
+        ];
+      }
+    },
+    didDrawPage: (data) => {
+      pdf.setFontSize(11).text(reportName || 'Balance Cartera de Préstamos', 0.3, 0.35);
+      pdf.setFontSize(7).text(metaLines, 0.3, 0.57);
+      pdf.text(`Fineract · ${data.pageNumber}`, 10.7, 8.2, { align: 'right' });
+    }
+  });
+  return pdf;
 }

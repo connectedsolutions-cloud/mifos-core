@@ -1,3 +1,4 @@
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -6,6 +7,15 @@ import { LoanArrearsReportComponent } from './loan-arrears-report.component';
 import { buildLoanArrearsDocument } from './loan-arrears-report.model';
 
 const columns = [
+  'Capital Pagado',
+  'Interés Pagado',
+  'Interés Devengado Pendiente',
+  'Mora',
+  'Seguro Pagado',
+  'Seguro Adeudado',
+  'Seguro Futuro',
+  'Préstamos con Métricas Disponibles',
+  'Préstamos sin Métricas Disponibles',
   'Orden',
   'Tipo Fila',
   'Tipo Plazo',
@@ -29,6 +39,15 @@ const columns = [
 
 function sampleResult(): VisualReportResult {
   const base: Record<string, unknown> = {
+    'Capital Pagado': 50,
+    'Interés Pagado': 10,
+    'Interés Devengado Pendiente': 8,
+    Mora: 3,
+    'Seguro Pagado': 2,
+    'Seguro Adeudado': 1,
+    'Seguro Futuro': 4,
+    'Préstamos con Métricas Disponibles': 2,
+    'Préstamos sin Métricas Disponibles': 0,
     'Tipo Plazo': 'CORTO PLAZO',
     Sucursal: 'AGENCIA CENTRAL',
     'Línea Crédito': 'MICROCRÉDITO',
@@ -65,7 +84,27 @@ describe('Detalle de Saldos de Préstamos y Morosidad preview and print', () => 
   let fixture: ComponentFixture<LoanArrearsReportComponent>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [LoanArrearsReportComponent] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [
+        LoanArrearsReportComponent,
+        TranslateModule.forRoot()
+      ] }).compileComponents();
+    const translator = TestBed.inject(TranslateService);
+    translator.setTranslation('es', {
+      activeLoanReporting: {
+        'Capital Pagado': 'Capital Pagado',
+        'Saldo Capital': 'Saldo Capital',
+        'Interés Pagado': 'Interés Pagado',
+        'Interés Devengado Pendiente': 'Interés Devengado Pendiente',
+        'Capital Vencido': 'Capital Vencido',
+        Mora: 'Mora',
+        'Seguro Pagado': 'Seguro Pagado',
+        'Seguro Adeudado': 'Seguro Adeudado',
+        future: 'Seguro Futuro',
+        outside: 'Fuera de las ocho métricas',
+        reference: 'Detalles de referencia · Fuera de las ocho métricas'
+      }
+    });
+    translator.use('es');
     fixture = TestBed.createComponent(LoanArrearsReportComponent);
     fixture.componentRef.setInput('result', sampleResult());
     fixture.componentRef.setInput('generatedBy', 'RAYALA');

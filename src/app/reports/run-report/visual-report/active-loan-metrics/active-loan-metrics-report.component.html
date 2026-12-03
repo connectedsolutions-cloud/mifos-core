@@ -1,0 +1,68 @@
+<p role="alert" *ngIf="error">{{ error }}</p>
+<article *ngIf="document as report" class="active-loan-document">
+  <table class="metric-table">
+    <thead>
+      <tr>
+        <th colspan="10" class="title">
+          <strong>CREDESAL S.C. DE R.L. DE C.V.</strong>
+          <h2>{{ title }}</h2>
+          <p>Préstamos activos · USD · Fecha de corte: {{ report.cutoff }} · Período: {{ report.period }}</p>
+          <p>{{ report.count }} préstamos · Ocho métricas operativas de Fineract</p>
+          <p class="warning" *ngIf="report.unavailable" role="alert">
+            {{ report.unavailable }} préstamos sin proyección histórica disponible. Los grupos incompletos muestran —;
+            no se presentan como cero ni como totales completos. Seleccione una fecha actual para consultar el estado
+            nativo.
+          </p>
+        </th>
+      </tr>
+      <tr>
+        <th>Préstamo / Grupo</th>
+        <th *ngFor="let metric of metrics">{{ 'activeLoanReporting.' + metric | translate }}</th>
+        <th class="future">
+          {{ 'activeLoanReporting.future' | translate }}<br /><small>{{
+            'activeLoanReporting.outside' | translate
+          }}</small>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let row of report.rows" [class.total]="row.type !== 'LOAN' && row.type !== 'CLASIFICACION'">
+        <th scope="row">
+          {{ row.label }}<small>{{ row.scope }} · {{ row.count }} préstamos</small>
+        </th>
+        <td *ngFor="let amount of row.amounts">{{ money(amount) }}</td>
+        <td class="future">{{ money(row.futureInsurance) }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="note">
+    Seguro Adeudado incluye únicamente seguro identificado con vencimiento hasta la fecha de corte. Seguro Futuro
+    corresponde a vencimientos posteriores y se presenta por separado.
+  </p>
+  <details class="reference-details">
+    <summary>{{ 'activeLoanReporting.reference' | translate }}</summary>
+    <p>
+      Pagos del mes, interés vencido y demás columnas de referencia tienen definiciones distintas de las ocho métricas.
+      Las diferencias esperadas del calendario se consultan en los detalles de la conciliación de migración.
+    </p>
+    <div class="reference-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Préstamo / Grupo</th>
+            <th *ngFor="let column of report.referenceColumns">{{ column }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of report.rows">
+            <th>
+              {{ row.label }}<small>{{ row.scope }}</small>
+            </th>
+            <td *ngFor="let value of row.references">{{ value }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+  <footer>{{ generatedBy }} · Fineract · Solo estado nativo; no se utilizan saldos congelados de Arissto.</footer>
+</article>

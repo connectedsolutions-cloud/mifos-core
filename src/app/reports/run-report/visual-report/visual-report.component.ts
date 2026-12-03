@@ -14,6 +14,7 @@ import { EstadoResultadosConsolidadoReportComponent } from './estado-resultados-
 import { InformeAuxiliarMayorReportComponent } from './informe-auxiliar-mayor/informe-auxiliar-mayor-report.component';
 import { BalanceComprobacionReportComponent } from './balance-comprobacion/balance-comprobacion-report.component';
 import { ConcentracionMovimientosReportComponent } from './concentracion-movimientos/concentracion-movimientos-report.component';
+import { ActiveLoanMetricsReportComponent } from './active-loan-metrics/active-loan-metrics-report.component';
 import { LoanArrearsReportComponent } from './loan-arrears/loan-arrears-report.component';
 import { MovimientosPartidasReportComponent } from './movimientos-partidas/movimientos-partidas-report.component';
 import { balanceSaldosCsv, buildBalanceSaldosViewModel } from './balance-saldos/balance-saldos-report.model';
@@ -29,6 +30,7 @@ export const VISUAL_INCOME_STATEMENT_RENDERER = 'VisualIncomeStmt';
 export const VISUAL_AUXILIARY_LEDGER_RENDERER = 'VisualAuxLedger';
 export const VISUAL_TRIAL_BALANCE_RENDERER = 'VisualTrialBalance';
 export const VISUAL_DAILY_MOVEMENT_RENDERER = 'VisualDailyMovement';
+export const VISUAL_LOAN_PORTFOLIO_RENDERER = 'VisualLoanPortfolio';
 export const VISUAL_LOAN_ARREARS_RENDERER = 'VisualLoanArrears';
 export const VISUAL_PARTIDA_MOVES_RENDERER = 'VisualPartidaMoves';
 
@@ -48,6 +50,7 @@ export const VISUAL_PARTIDA_MOVES_RENDERER = 'VisualPartidaMoves';
     BalanceComprobacionReportComponent,
     ConcentracionMovimientosReportComponent,
     LoanArrearsReportComponent,
+    ActiveLoanMetricsReportComponent,
     MovimientosPartidasReportComponent
   ],
   templateUrl: './visual-report.component.html',
@@ -91,6 +94,7 @@ export class VisualReportComponent implements OnChanges {
       VISUAL_TRIAL_BALANCE_RENDERER,
       VISUAL_DAILY_MOVEMENT_RENDERER,
       VISUAL_LOAN_ARREARS_RENDERER,
+      VISUAL_LOAN_PORTFOLIO_RENDERER,
       VISUAL_PARTIDA_MOVES_RENDERER
     ].includes(this.rendererKey);
   }
