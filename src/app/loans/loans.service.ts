@@ -163,6 +163,19 @@ export class LoansService {
     return this.http.get(`/loans/${loanId}`);
   }
 
+  /** Scheduled interest charged and total repayment for a loan still awaiting approval. */
+  getLoanRepaymentTotals(
+    loanId: string | number
+  ): Observable<{ interestCharged: number | null; totalRepayment: number | null }> {
+    const params = new HttpParams().set('associations', 'repaymentSchedule');
+    return this.http.get<any>(`/loans/${loanId}`, { params }).pipe(
+      map((loan) => ({
+        interestCharged: loan?.repaymentSchedule?.totalInterestCharged ?? null,
+        totalRepayment: loan?.repaymentSchedule?.totalRepaymentExpected ?? null
+      }))
+    );
+  }
+
   /**
    * Get collateral template.
    * @param {string} loanId Loan Id.

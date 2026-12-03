@@ -6,17 +6,16 @@ import { MatDialog } from '@angular/material/dialog';
 import { ComiteOtorgamientoService } from '../comite-otorgamiento.service';
 import { comiteApplyErrorText } from '../comite-apply-error';
 import { CrearPendienteTransferirFondosDialogComponent } from '../crear-pendiente-transferir-fondos-dialog/crear-pendiente-transferir-fondos-dialog.component';
+import { ConfirmationDialogComponent } from '../../shared/confirmation-dialog/confirmation-dialog.component';
 import { MatTableDataSource } from '@angular/material/table';
 import { STANDALONE_SHARED_IMPORTS } from '../../standalone-shared.module';
 import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatCardModule } from '@angular/material/card';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatChipSet, MatChip } from '@angular/material/chips';
 import { MatDialogModule } from '@angular/material/dialog';
+import { EmployeeBadgeComponent } from '../../shared/employee-badge/employee-badge.component';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { UsersService } from '../../users/users.service';
@@ -25,6 +24,16 @@ import { switchMap, map, catchError } from 'rxjs/operators';
 import { AuthenticationService } from '../../core/authentication/authentication.service';
 import { LoansService } from '../../loans/loans.service';
 import { TranslateService } from '@ngx-translate/core';
+import { loggedUserDisplayName } from '../../core/utils/logged-user-display-name';
+
+interface CommitteePerson {
+  id: number;
+  firstName: string;
+  lastName: string;
+  displayName: string;
+  color: string;
+  staffId: number | string;
+}
 
 /** Mifos native/demo emails to exclude from participants list */
 const EXCLUDED_USER_EMAILS = [
@@ -43,13 +52,10 @@ const EXCLUDED_USER_EMAILS = [
     MatTableModule,
     MatButtonModule,
     MatCheckboxModule,
-    MatCardModule,
     MatSelectModule,
     MatFormFieldModule,
-    MatInputModule,
-    MatChipSet,
-    MatChip,
     MatDialogModule,
+    EmployeeBadgeComponent,
     ...STANDALONE_SHARED_IMPORTS
   ]
 })
@@ -77,14 +83,21 @@ export class EditSesionComiteComponent implements OnInit {
     'accountNo',
     'clientName',
     'principal',
-    'staffName'
+    'interest',
+    'totalAmount',
+    'staffName',
+    'pickedBy'
   ];
 
   sessionId: number;
   applyError: string | null = null;
+  actionInProgress = false;
+  refreshingPicks = false;
   selectedLoans: Set<number> = new Set();
   unanimouslyApprovedLoanIds: Set<number> = new Set();
   users: any[] = [];
+  private pickerCacheKey = '';
+  private pickersByLoan = new Map<number, CommitteePerson[]>();
 
   constructor(
     private route: ActivatedRoute,
@@ -103,19 +116,16 @@ export class EditSesionComiteComponent implements OnInit {
     this.sessionId = +this.route.snapshot.paramMap.get('id');
     this.loadUsers();
     forkJoin({
-      session: this.service.getSession(this.sessionId),
+      session: this.service.getSession(this.sessionId, true),
       pending: this.service.getPendingLoans()
     }).subscribe({
       next: ({ session, pending }) => {
-        this.session = session;
         const raw = pending || [];
         const readyForComite = raw.filter(
           (loan: any) => loan.readyForComite === true || loan.ready_for_comite === true
         );
-        this.pendingLoansDataSource.data = readyForComite;
-        this.syncSelectedLoansFromSession();
-        this.updateApprovedLoans();
-        this.cdr.detectChanges();
+        this.setPendingLoans(readyForComite);
+        this.applyLoadedSession(session);
       },
       error: (err) => {
         console.error('Error loading session or pending loans:', err);
@@ -124,22 +134,101 @@ export class EditSesionComiteComponent implements OnInit {
   }
 
   loadSession(): void {
-    this.service.getSession(this.sessionId).subscribe({
+    this.service.getSession(this.sessionId, true).subscribe({
       next: (response: any) => {
-        this.session = response;
-        this.syncSelectedLoansFromSession();
-        this.updateApprovedLoans();
-        this.cdr.detectChanges();
+        this.applyLoadedSession(response);
       },
       error: (err) => console.error('Error loading session:', err)
     });
+  }
+
+  /** Reload votes from every participant, including people working on other computers. */
+  refreshPicks(): void {
+    if (this.refreshingPicks) {
+      return;
+    }
+    this.refreshingPicks = true;
+    forkJoin({
+      session: this.service.getSession(this.sessionId, true),
+      pending: this.service.getPendingLoans()
+    }).subscribe({
+      next: ({ session, pending }) => {
+        const readyForComite = (pending || []).filter(
+          (loan: any) => loan.readyForComite === true || loan.ready_for_comite === true
+        );
+        this.setPendingLoans(readyForComite);
+        this.applyLoadedSession(session);
+        this.refreshingPicks = false;
+      },
+      error: (err) => {
+        console.error('Error refreshing committee picks:', err);
+        this.refreshingPicks = false;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  /** Replace the session from a live response so status-driven controls rebind. */
+  private applyLoadedSession(session: any): void {
+    this.session = session ? { ...session } : session;
+    this.syncSelectedLoansFromSession();
+    this.updateApprovedLoans();
+    this.cdr.detectChanges();
   }
 
   loadPendingLoans(): void {
     this.service.getPendingLoans().subscribe((response: any) => {
       const raw = response || [];
       const readyForComite = raw.filter((loan: any) => loan.readyForComite === true || loan.ready_for_comite === true);
-      this.pendingLoansDataSource.data = readyForComite;
+      this.setPendingLoans(readyForComite);
+    });
+  }
+
+  private setPendingLoans(loans: any[]): void {
+    const previous = new Map(
+      (this.pendingLoansDataSource.data || []).map((loan: any) => [
+        Number(loan.id),
+        loan
+      ])
+    );
+    const merged = (loans || []).map((loan: any) => {
+      const prior = previous.get(Number(loan.id));
+      if (prior?.interestCharged == null || prior?.totalRepayment == null) {
+        return loan;
+      }
+      return { ...loan, interestCharged: prior.interestCharged, totalRepayment: prior.totalRepayment };
+    });
+    this.pendingLoansDataSource.data = merged;
+    this.loadLoanAmounts(merged);
+  }
+
+  private loadLoanAmounts(loans: any[]): void {
+    const missing = (loans || []).filter((loan) => loan?.interestCharged == null || loan?.totalRepayment == null);
+    if (!missing.length) {
+      return;
+    }
+    forkJoin(
+      missing.map((loan) =>
+        this.loansService.getLoanRepaymentTotals(loan.id).pipe(
+          map((totals) => ({ id: Number(loan.id), ...totals })),
+          catchError(() => of({ id: Number(loan.id), interestCharged: null, totalRepayment: null }))
+        )
+      )
+    ).subscribe((rows) => {
+      const byId = new Map(
+        rows.map((row) => [
+          row.id,
+          row
+        ])
+      );
+      this.pendingLoansDataSource.data = this.pendingLoansDataSource.data.map((loan: any) => {
+        const extra = byId.get(Number(loan.id));
+        if (!extra || extra.interestCharged == null || extra.totalRepayment == null) {
+          return loan;
+        }
+        return { ...loan, interestCharged: extra.interestCharged, totalRepayment: extra.totalRepayment };
+      });
+      this.cdr.detectChanges();
     });
   }
 
@@ -325,22 +414,22 @@ export class EditSesionComiteComponent implements OnInit {
   }
 
   async startSession(): Promise<void> {
+    if (this.actionInProgress || this.session?.status !== 'created') {
+      return;
+    }
+    this.actionInProgress = true;
+    this.applyError = null;
+    this.cdr.detectChanges();
     try {
-      // Start the session
       await firstValueFrom(this.service.startSession(this.sessionId));
-
-      // Poll the session until status changes to 'started'
       const session = await this.pollSessionUntilStatusChanges('started');
-
-      // Update session with fresh data from server
-      this.session = session;
-      this.syncSelectedLoansFromSession();
-      this.updateApprovedLoans();
-      this.cdr.detectChanges();
+      this.applyLoadedSession(session);
     } catch (error) {
       console.error('Error starting session:', error);
-      // Still reload session info in case of error to ensure UI is in sync
       this.loadSession();
+    } finally {
+      this.actionInProgress = false;
+      this.cdr.detectChanges();
     }
   }
 
@@ -367,7 +456,7 @@ export class EditSesionComiteComponent implements OnInit {
 
       try {
         // Fetch the current session
-        const session = await firstValueFrom(this.service.getSession(this.sessionId));
+        const session = await firstValueFrom(this.service.getSession(this.sessionId, true));
 
         // If status matches expected status, return the session
         if (session?.status === expectedStatus) {
@@ -423,6 +512,107 @@ export class EditSesionComiteComponent implements OnInit {
     this.applyError = null;
   }
 
+  canUndoSession(): boolean {
+    return this.session?.status === 'started';
+  }
+
+  canDeleteSession(): boolean {
+    const status = this.session?.status;
+    return status === 'created' || status === 'started' || status === 'closed';
+  }
+
+  deleteDisabledReason(): string {
+    if (this.canDeleteSession()) {
+      return '';
+    }
+    return 'An applied session cannot be deleted because its loan approvals remain';
+  }
+
+  confirmUndoSession(): void {
+    if (!this.canUndoSession() || this.actionInProgress) {
+      return;
+    }
+    const returningToCreated = this.session.status === 'started';
+    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      data: {
+        heading: 'Undo Session',
+        dialogContext: returningToCreated
+          ? 'Return this session to created and clear its start time and loan selections'
+          : 'Reopen this closed session',
+        type: 'Mild'
+      }
+    });
+    dialogRef.afterClosed().subscribe((response: { confirm?: boolean }) => {
+      if (response?.confirm) {
+        this.undoSession(returningToCreated ? 'created' : 'started');
+      }
+    });
+  }
+
+  confirmDeleteSession(): void {
+    if (!this.canDeleteSession() || this.actionInProgress) {
+      return;
+    }
+    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      data: {
+        heading: 'Delete Session',
+        dialogContext: 'Permanently delete this comité session',
+        type: 'Critical'
+      }
+    });
+    dialogRef.afterClosed().subscribe((response: { confirm?: boolean }) => {
+      if (response?.confirm) {
+        this.deleteSession();
+      }
+    });
+  }
+
+  private undoSession(expectedStatus: string): void {
+    this.actionInProgress = true;
+    this.applyError = null;
+    this.service.undoSession(this.sessionId).subscribe({
+      next: async () => {
+        try {
+          const session = await this.pollSessionUntilStatusChanges(expectedStatus);
+          this.applyLoadedSession(session);
+        } catch (error) {
+          console.error('Error reloading session after undo:', error);
+          this.loadSession();
+        } finally {
+          this.actionInProgress = false;
+          this.cdr.detectChanges();
+        }
+      },
+      error: (err) => {
+        this.actionInProgress = false;
+        this.applyError = this.actionErrorText(err);
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  private deleteSession(): void {
+    this.actionInProgress = true;
+    this.applyError = null;
+    this.service.deleteSession(this.sessionId).subscribe({
+      next: () => {
+        this.router.navigate(['/comite-otorgamiento']);
+      },
+      error: (err) => {
+        this.actionInProgress = false;
+        this.applyError = this.actionErrorText(err);
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  private actionErrorText(err: any): string {
+    const first = err?.error?.errors?.[0];
+    return (
+      first?.defaultUserMessage || err?.error?.defaultUserMessage || err?.message || 'The action could not be completed'
+    );
+  }
+
   openCrearPendienteTransferirFondosDialog(): void {
     const dialogRef = this.dialog.open(CrearPendienteTransferirFondosDialogComponent, {
       width: '500px',
@@ -450,8 +640,7 @@ export class EditSesionComiteComponent implements OnInit {
           .filter((user: any) => !excludedSet.has((user.email || '').toLowerCase()))
           .map((user: any) => ({
             ...user,
-            displayName:
-              user.displayName || `${user.firstname || ''} ${user.lastname || ''}`.trim() || user.username || ''
+            displayName: loggedUserDisplayName(user)
           }));
       },
       error: (error) => {
@@ -498,6 +687,178 @@ export class EditSesionComiteComponent implements OnInit {
         }
       });
     }
+  }
+
+  columnLabel(column: string): string {
+    const labels: Record<string, string> = {
+      accountNo: 'Account',
+      clientName: 'Client',
+      principal: 'Principal',
+      interest: 'Interest',
+      totalAmount: 'Total',
+      staffName: 'Staff',
+      pickedBy: 'Picked'
+    };
+    return labels[column] || column;
+  }
+
+  showsReview(): boolean {
+    const status = this.session?.status;
+    return status !== 'finished' && status !== 'applied';
+  }
+
+  sessionSteps(): { label: string; state: 'done' | 'current' | 'upcoming' }[] {
+    const status = this.session?.status;
+    let index = 0;
+    if (status === 'started' || status === 'closed') {
+      index = 1;
+    }
+    if (status === 'applied' || status === 'finished') {
+      index = 2;
+    }
+    return [
+      'Created',
+      'Started',
+      'Applied'
+    ].map((label, stepIndex) => {
+      let state: 'done' | 'current' | 'upcoming' = 'upcoming';
+      if (stepIndex < index) {
+        state = 'done';
+      } else if (stepIndex === index) {
+        state = 'current';
+      }
+      return { label, state };
+    });
+  }
+
+  nextActionTitle(): string {
+    switch (this.session?.status) {
+      case 'created':
+        return 'Next: start the session';
+      case 'started':
+        return 'Next: apply approvals';
+      case 'closed':
+        return 'Session closed';
+      case 'applied':
+        return 'Approvals applied';
+      case 'finished':
+        return 'Session finished';
+      default:
+        return 'Session';
+    }
+  }
+
+  nextActionDetail(): string {
+    switch (this.session?.status) {
+      case 'created':
+        return 'Starting opens voting. Apply Approvals stays unavailable until the session is started.';
+      case 'started':
+        return 'Apply the loans everyone has approved, or undo the session to clear its start and selections.';
+      case 'closed':
+        return 'This session is closed. Delete stays available while it has no recorded committee funding.';
+      case 'applied':
+        return 'The approvals are saved. Create the pending transfer when the funds should move.';
+      case 'finished':
+        return 'These are the loans selected in this session.';
+      default:
+        return '';
+    }
+  }
+
+  creator(): CommitteePerson | null {
+    const id = Number(this.session?.creatorId ?? this.session?.creator_id);
+    if (!Number.isFinite(id)) {
+      return null;
+    }
+    const person = this.personForUser(id);
+    if (!person.firstName && !person.lastName && this.session?.creatorName) {
+      return { ...person, displayName: this.session.creatorName };
+    }
+    return person;
+  }
+
+  participantCount(): number {
+    const ids = this.session?.integrantes;
+    return Array.isArray(ids) ? ids.length : 0;
+  }
+
+  participants(): CommitteePerson[] {
+    const ids: number[] = Array.isArray(this.session?.integrantes) ? this.session.integrantes : [];
+    return ids.map((id) => this.personForUser(id));
+  }
+
+  loanMoney(loan: any, column: string): string {
+    const value = column === 'interest' ? loan?.interestCharged : loan?.totalRepayment;
+    const amount = Number(value);
+    if (!Number.isFinite(amount)) {
+      return '-';
+    }
+    const code = loan?.currency?.code || 'USD';
+    try {
+      return new Intl.NumberFormat('en-US', { style: 'currency', currency: code }).format(amount);
+    } catch {
+      return amount.toFixed(2);
+    }
+  }
+
+  loanPickers(loanId: number): CommitteePerson[] {
+    const selection = Array.isArray(this.session?.selection) ? this.session.selection : [];
+    const members = Array.isArray(this.session?.integrantes) ? this.session.integrantes : [];
+    const key = `${JSON.stringify(selection)}|${JSON.stringify(members)}|${this.users.length}`;
+    if (key !== this.pickerCacheKey) {
+      const memberIds = new Set(members.map((id: number) => Number(id)));
+      const grouped = new Map<number, CommitteePerson[]>();
+      for (const item of selection) {
+        const selectedLoanId = Number(item.selectedId ?? item.selected_id);
+        const userId = Number(item.appuserId ?? item.appuser_id);
+        if (!Number.isFinite(selectedLoanId) || !memberIds.has(userId)) {
+          continue;
+        }
+        const people = grouped.get(selectedLoanId) || [];
+        if (!people.some((person) => person.id === userId)) {
+          people.push(this.personForUser(userId));
+        }
+        grouped.set(selectedLoanId, people);
+      }
+      this.pickersByLoan = grouped;
+      this.pickerCacheKey = key;
+    }
+    return this.pickersByLoan.get(Number(loanId)) || [];
+  }
+
+  private personForUser(id: number): CommitteePerson {
+    const user = this.users.find((item) => item.id === id);
+    const staff = user?.staff;
+    return {
+      id,
+      firstName: staff?.firstname || user?.firstname || '',
+      lastName: staff?.lastname || user?.lastname || '',
+      displayName: staff?.displayName || user?.displayName || `User ${id}`,
+      color: staff?.badgeColor || user?.badgeColor || '',
+      staffId: staff?.id || user?.staffId || id
+    };
+  }
+
+  selectedCountLabel(): string {
+    const count = this.approvedLoansDataSource?.data?.length || 0;
+    return count === 1 ? '1 loan' : `${count} loans`;
+  }
+
+  selectedPrincipalTotal(): string | null {
+    const loans = this.approvedLoansDataSource?.data || [];
+    let sum = 0;
+    let numeric = 0;
+    for (const loan of loans) {
+      const amount = Number(loan?.principal);
+      if (Number.isFinite(amount)) {
+        sum += amount;
+        numeric += 1;
+      }
+    }
+    if (!numeric || numeric !== loans.length) {
+      return null;
+    }
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(sum);
   }
 
   openLoanDetails(loan: any): void {
