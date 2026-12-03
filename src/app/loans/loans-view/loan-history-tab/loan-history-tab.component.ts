@@ -17,6 +17,7 @@ import {
   LoanHistorySource,
   buildLoanHistory,
   collectPredecessorChain,
+  loanHistoryTransactions,
   presentLoanHistory,
   loanHistoryRail,
   LoanHistoryBlock,
@@ -69,6 +70,7 @@ export class LoanHistoryTabComponent implements OnInit {
             freezeHistory: this.loansService.getLoanFreezeHistory(loanId).pipe(catchError(() => of([]))),
             balloons: this.loansService.getLoanBalloons(loanId).pipe(catchError(() => of(null))),
             reschedules: this.loansService.loanRescheduleRequests(loanId).pipe(catchError(() => of([]))),
+            transactions: this.loansService.getLoanTransactions(loanId).pipe(catchError(() => of([]))),
             committeeFunding: this.reversals.committeeFunding(loanId).pipe(catchError(() => of(null)))
           });
         }),
@@ -76,7 +78,11 @@ export class LoanHistoryTabComponent implements OnInit {
       )
       .subscribe((source) => {
         this.committeeFunding = source.committeeFunding;
-        const events = buildLoanHistory(source as LoanHistorySource);
+        const loan = {
+          ...source.loan,
+          transactions: loanHistoryTransactions(source.loan?.transactions, source.transactions)
+        };
+        const events = buildLoanHistory({ ...source, loan } as LoanHistorySource);
         this.blocks = presentLoanHistory(events, this.translate.currentLang || 'es-MX');
         this.rail = loanHistoryRail(source.loan, source.balloons);
         this.selectedId = events.find((event) => event.portions)?.id ?? events[0]?.id ?? null;

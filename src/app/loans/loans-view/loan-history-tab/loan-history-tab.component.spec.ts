@@ -85,7 +85,8 @@ describe('Loan history tab', () => {
             getAccountStatusHistory: () => of([]),
             getLoanFreezeHistory: () => of([]),
             getLoanBalloons: () => of({ operations: [] }),
-            loanRescheduleRequests: () => of([])
+            loanRescheduleRequests: () => of([]),
+            getLoanTransactions: () => of([])
           }
         },
         {

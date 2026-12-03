@@ -79,6 +79,21 @@ describe('loan history events', () => {
         amount: 938.02,
         principalPortion: 900,
         interestPortion: 38.02
+      },
+      {
+        id: 20,
+        type: { id: 1, value: 'Disbursement' },
+        date: [
+          2026,
+          11,
+          30
+        ],
+        amount: 500,
+        reversedOnDate: [
+          2026,
+          11,
+          30
+        ]
       }
     ],
     loanTermVariations: [
@@ -215,6 +230,17 @@ describe('loan history events', () => {
         2026,
         11,
         29
+      ]
+    });
+    expect(events.find((event) => event.id === 'tx-20')).toMatchObject({ reversed: false, amount: 500 });
+    expect(events.find((event) => event.id === 'tx-20-reversal')).toMatchObject({
+      reversed: true,
+      amount: 500,
+      labelKey: 'labels.inputs.Loan history disbursement reversed',
+      date: [
+        2026,
+        11,
+        30
       ]
     });
     expect(events.find((event) => event.id === 'tx-10')?.repayment).toBe(false);

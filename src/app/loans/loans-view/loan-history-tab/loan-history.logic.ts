@@ -162,10 +162,7 @@ export function buildLoanHistory(source: LoanHistorySource): LoanHistoryEvent[] 
   const balloonRepayments = balloonRepaymentIds(source.balloons?.operations);
 
   for (const transaction of loan.transactions || []) {
-    const built = transactionEvent(transaction, balloonRepayments);
-    if (built) {
-      events.push(built);
-    }
+    events.push(...transactionEvents(transaction, balloonRepayments));
   }
 
   events.push(...lifecycleEvents(loan));
@@ -298,6 +295,60 @@ export function loanHistoryRail(loan: any, balloons: { operations?: any[] } | nu
     nextAmount: next ? Number(next.totalOutstandingForPeriod) : null,
     balloonAmount: outstanding.length ? outstanding.reduce((sum, amount) => sum + amount, 0) : null
   };
+}
+
+export function loanHistoryTransactions(association: any[] | null | undefined, paged: any[] | null | undefined): any[] {
+  const byId = new Map<number, any>();
+  for (const transaction of association || []) {
+    if (transaction?.id != null) {
+      byId.set(Number(transaction.id), transaction);
+    }
+  }
+  for (const transaction of paged || []) {
+    if (transaction?.id == null) {
+      continue;
+    }
+    const id = Number(transaction.id);
+    const existing = byId.get(id);
+    byId.set(id, existing ? { ...existing, ...transaction } : transaction);
+  }
+  return [...byId.values()];
+}
+
+function transactionEvents(transaction: any, balloonRepayments: Set<number>): LoanHistoryEvent[] {
+  const original = transactionEvent(transaction, balloonRepayments);
+  if (!original) {
+    return [];
+  }
+  const reversalDate = toDateParts(transaction?.reversedOnDate);
+  if (!reversalDate) {
+    return [original];
+  }
+  const typeId = Number(transaction?.type?.id);
+  return [
+    {
+      ...original,
+      reversed: false,
+      alert: false,
+      signal: transactionSignal(typeId, false)
+    },
+    make({
+      id: `tx-${transaction.id}-reversal`,
+      date: reversalDate,
+      labelKey:
+        typeId === 1
+          ? 'labels.inputs.Loan history disbursement reversed'
+          : typeId === 5
+            ? 'labels.inputs.Loan history disbursement charge reversed'
+            : 'labels.inputs.Loan history transaction reversed',
+      amount: original.amount,
+      reversed: true,
+      alert: true,
+      signal: 'voided',
+      link: original.link
+    })
+
+  ];
 }
 
 function transactionEvent(transaction: any, balloonRepayments: Set<number>): LoanHistoryEvent | null {
