@@ -4,6 +4,7 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { ComiteOtorgamientoService } from '../comite-otorgamiento.service';
 import { UsersService } from '../../users/users.service';
 import { AuthenticationService } from '../../core/authentication/authentication.service';
+import { loggedUserDisplayName } from '../../core/utils/logged-user-display-name';
 import { STANDALONE_SHARED_IMPORTS } from '../../standalone-shared.module';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -89,8 +90,7 @@ export class CreateSesionComiteDialogComponent implements OnInit {
           .filter((user: any) => !excludedSet.has((user.email || '').toLowerCase()))
           .map((user: any) => ({
             ...user,
-            displayName:
-              user.displayName || `${user.firstname || ''} ${user.lastname || ''}`.trim() || user.username || ''
+            displayName: loggedUserDisplayName(user)
           }));
       },
       error: (error) => {

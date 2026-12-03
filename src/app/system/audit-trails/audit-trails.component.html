@@ -130,8 +130,8 @@
 
 <!-- Autocomplete data -->
 <mat-autocomplete autoActiveFirstOption #userNameAutocomplete="matAutocomplete" [displayWith]="displayUserName">
-  <mat-option *ngFor="let user of filteredUserData | async" [value]="{ id: user.id, name: user.username }">
-    {{ user.username }}
+  <mat-option *ngFor="let user of filteredUserData | async" [value]="{ id: user.id, name: userLabel(user) }">
+    {{ userLabel(user) }}
   </mat-option>
 </mat-autocomplete>
 
@@ -148,8 +148,8 @@
 </mat-autocomplete>
 
 <mat-autocomplete autoActiveFirstOption #checkerAutocomplete="matAutocomplete" [displayWith]="displayUserName">
-  <mat-option *ngFor="let user of filteredCheckerData | async" [value]="{ id: user.id, name: user.username }">
-    {{ user.username }}
+  <mat-option *ngFor="let user of filteredCheckerData | async" [value]="{ id: user.id, name: userLabel(user) }">
+    {{ userLabel(user) }}
   </mat-option>
 </mat-autocomplete>
 

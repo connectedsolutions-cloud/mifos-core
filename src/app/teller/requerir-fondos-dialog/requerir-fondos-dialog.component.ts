@@ -5,6 +5,7 @@ import { forkJoin } from 'rxjs';
 import { PendientesService } from 'app/pendientes/pendientes.service';
 import { UsersService } from 'app/users/users.service';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { loggedUserDisplayName } from 'app/core/utils/logged-user-display-name';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -100,7 +101,7 @@ export class RequerirFondosDialogComponent implements OnInit {
           .filter((u: any) => !excludedSet.has((u.email || '').toLowerCase()))
           .map((u: any) => ({
             ...u,
-            displayName: u.displayName || `${u.firstname || ''} ${u.lastname || ''}`.trim() || u.username || ''
+            displayName: loggedUserDisplayName(u)
           }));
       },
       error: () => {

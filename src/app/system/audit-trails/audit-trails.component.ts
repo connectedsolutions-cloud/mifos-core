@@ -16,6 +16,7 @@ import { SettingsService } from 'app/settings/settings.service';
 import { merge } from 'rxjs';
 import { tap, debounceTime, distinctUntilChanged, startWith, map } from 'rxjs/operators';
 import { Dates } from 'app/core/utils/dates';
+import { loggedUserDisplayName } from 'app/core/utils/logged-user-display-name';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { NgFor, NgIf, AsyncPipe } from '@angular/common';
 import { MatOption, MatAutocompleteTrigger, MatAutocomplete } from '@angular/material/autocomplete';
@@ -412,6 +413,10 @@ export class AuditTrailsComponent implements OnInit, AfterViewInit {
     return user ? user.name : undefined;
   }
 
+  userLabel(user: any): string {
+    return loggedUserDisplayName(user);
+  }
+
   /**
    * Displays action name in form control input.
    * @param {any} action Action data.
@@ -488,9 +493,12 @@ export class AuditTrailsComponent implements OnInit, AfterViewInit {
    * @returns {any} Filtered users.
    */
   private filterUserAutocompleteData(userName: string): any {
-    return this.auditTrailSearchTemplateData.appUsers.filter((user: any) =>
-      user.username.toLowerCase().includes(userName.toLowerCase())
-    );
+    const query = userName.toLowerCase();
+    return this.auditTrailSearchTemplateData.appUsers.filter((user: any) => {
+      const label = loggedUserDisplayName(user).toLowerCase();
+      const username = `${user.username || ''}`.toLowerCase();
+      return label.includes(query) || username.includes(query);
+    });
   }
 
   /**

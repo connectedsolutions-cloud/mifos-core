@@ -8,6 +8,7 @@ import { KeyboardShortcutsDialogComponent } from 'app/shared/keyboard-shortcuts-
 
 /** Custom Services */
 import { AuthenticationService } from '../../authentication/authentication.service';
+import { sessionUserLabel } from '../../utils/logged-user-display-name';
 import { PopoverService } from '../../../configuration-wizard/popover/popover.service';
 import { ConfigurationWizardService } from '../../../configuration-wizard/configuration-wizard.service';
 
@@ -97,7 +98,7 @@ export class SidenavComponent implements OnInit, AfterViewInit {
    */
   ngOnInit() {
     const credentials = this.authenticationService.getCredentials();
-    this.username = credentials.username;
+    this.username = sessionUserLabel(credentials);
     this.setMappedAcitivites();
   }
 

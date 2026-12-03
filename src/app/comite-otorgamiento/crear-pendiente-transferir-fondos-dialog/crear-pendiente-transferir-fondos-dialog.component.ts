@@ -5,6 +5,7 @@ import { forkJoin } from 'rxjs';
 import { PendientesService } from '../../pendientes/pendientes.service';
 import { UsersService } from '../../users/users.service';
 import { AuthenticationService } from '../../core/authentication/authentication.service';
+import { loggedUserDisplayName } from '../../core/utils/logged-user-display-name';
 import { STANDALONE_SHARED_IMPORTS } from '../../standalone-shared.module';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -95,7 +96,7 @@ export class CrearPendienteTransferirFondosDialogComponent implements OnInit {
           .filter((u: any) => !excludedSet.has((u.email || '').toLowerCase()))
           .map((u: any) => ({
             ...u,
-            displayName: u.displayName || `${u.firstname || ''} ${u.lastname || ''}`.trim() || u.username || ''
+            displayName: loggedUserDisplayName(u)
           }));
       },
       error: (err) => {

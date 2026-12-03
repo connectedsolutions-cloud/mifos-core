@@ -11,6 +11,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { UsersService } from '../../users/users.service';
+import { loggedUserDisplayName } from '../../core/utils/logged-user-display-name';
 import { STANDALONE_SHARED_IMPORTS } from '../../standalone-shared.module';
 
 export interface CompleteStepNextDialogData {
@@ -74,7 +75,7 @@ export class CompleteStepNextDialogComponent implements OnInit {
         const usersArray = Array.isArray(users) ? users : (users?.pageItems ?? []);
         this.users = usersArray.map((u: any) => ({
           ...u,
-          displayName: u.displayName || `${u.firstname || ''} ${u.lastname || ''}`.trim() || u.username || ''
+          displayName: loggedUserDisplayName(u)
         }));
         this.loadError = null;
       },
