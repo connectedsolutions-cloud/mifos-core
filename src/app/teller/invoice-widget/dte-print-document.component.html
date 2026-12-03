@@ -62,30 +62,44 @@
     <h2 class="dte-print-section-title">DETALLE</h2>
     <div class="dte-print-table-wrap">
       <table class="dte-print-table">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Descripción</th>
-            <th>Cant.</th>
-            <th>Precio</th>
-            <th>Gravada</th>
-            <th>Exenta</th>
-            <th>No Suj.</th>
-            <th>No Grav.</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let line of viewModel.lines">
-            <td>{{ line.numItem }}</td>
-            <td>{{ line.descripcion }}</td>
-            <td class="num">{{ line.cantidad }}</td>
-            <td class="num">{{ line.precioUni }}</td>
-            <td class="num">{{ line.ventaGravada }}</td>
-            <td class="num">{{ line.ventaExenta }}</td>
-            <td class="num">{{ line.ventaNoSuj }}</td>
-            <td class="num">{{ line.noGravado }}</td>
-          </tr>
-        </tbody>
+        <ng-container *ngIf="viewModel.detailColumns; else salesDetails">
+          <thead>
+            <tr>
+              <th *ngFor="let column of viewModel.detailColumns">{{ column }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of viewModel.detailRows">
+              <td *ngFor="let cell of row">{{ cell }}</td>
+            </tr>
+          </tbody>
+        </ng-container>
+        <ng-template #salesDetails>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Descripción</th>
+              <th>Cant.</th>
+              <th>Precio</th>
+              <th>Gravada</th>
+              <th>Exenta</th>
+              <th>No Suj.</th>
+              <th>No Grav.</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let line of viewModel.lines">
+              <td>{{ line.numItem }}</td>
+              <td>{{ line.descripcion }}</td>
+              <td class="num">{{ line.cantidad }}</td>
+              <td class="num">{{ line.precioUni }}</td>
+              <td class="num">{{ line.ventaGravada }}</td>
+              <td class="num">{{ line.ventaExenta }}</td>
+              <td class="num">{{ line.ventaNoSuj }}</td>
+              <td class="num">{{ line.noGravado }}</td>
+            </tr>
+          </tbody>
+        </ng-template>
       </table>
     </div>
   </section>
@@ -97,5 +111,6 @@
       <strong>{{ row.value }}</strong>
     </div>
     <p class="dte-print-total-letras" *ngIf="viewModel.totalLetras">{{ viewModel.totalLetras }}</p>
+    <p *ngIf="viewModel.operationCondition">Condición de la operación: {{ viewModel.operationCondition }}</p>
   </section>
 </article>

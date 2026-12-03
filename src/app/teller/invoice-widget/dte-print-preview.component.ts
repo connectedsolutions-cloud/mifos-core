@@ -152,7 +152,13 @@ export class DtePrintPreviewComponent implements OnInit {
           this.lastIsLoanTransaction = isLoanTransaction;
           this.lastLinePreview = linePreview;
           const enriched = enrichDtePrintInvoiceWithLoanFields(invoice, isLoanTransaction, loanAccount);
-          this.applyInvoice(enriched, linePreview, isLoanTransaction);
+          try {
+            this.applyInvoice(enriched, linePreview, isLoanTransaction);
+          } catch {
+            this.loadError =
+              'No se puede imprimir: faltan datos de compras o retenciones del DTE 14, o los importes no concilian.';
+            this.viewModel = null;
+          }
         },
         error: () => {
           this.loadError = 'Error al cargar la factura.';

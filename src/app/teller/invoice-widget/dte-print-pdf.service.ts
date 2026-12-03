@@ -16,6 +16,15 @@ import { DtePrintFieldRow, DtePrintViewModel } from './dte-print-view.model';
 
 export interface DtePrintInvoice {
   tipoDte?: string;
+  version?: number;
+  tipoModelo?: number;
+  tipoOperacion?: number;
+  emisorTipoEstablecimiento?: string;
+  receptorTipoDocumento?: string;
+  ivaRetenido?: number;
+  reteRenta?: number;
+  condicionOperacion?: number;
+  excludedSubjectDteJson?: string;
   ambiente?: string;
   numeroControl?: string;
   codigoGeneracion?: string;
@@ -47,6 +56,9 @@ export interface DtePrintInvoice {
   numeroCredito?: string;
   lines?: Array<{
     numItem?: number;
+    uniMedida?: number;
+    montoDescu?: number;
+    compra?: number;
     descripcion?: string;
     cantidad?: number;
     precioUni?: number;
@@ -410,21 +422,23 @@ export class DtePrintPdfService {
     pdf.setFontSize(DTE_PRINT_FONT.sectionTitle);
     pdf.text('DETALLE', PAGE_MARGIN, startY);
 
-    const body = viewModel.lines.map((line) => [
-      line.numItem,
-      line.descripcion,
-      line.cantidad,
-      line.precioUni,
-      line.ventaGravada,
-      line.ventaExenta,
-      line.ventaNoSuj,
-      line.noGravado
-    ]);
+    const body =
+      viewModel.detailRows ??
+      viewModel.lines.map((line) => [
+        line.numItem,
+        line.descripcion,
+        line.cantidad,
+        line.precioUni,
+        line.ventaGravada,
+        line.ventaExenta,
+        line.ventaNoSuj,
+        line.noGravado
+      ]);
 
     autoTable(pdf, {
       startY: dteYAfterSectionTitle(startY),
       margin: { left: PAGE_MARGIN, right: PAGE_MARGIN },
-      head: [[
+      head: [viewModel.detailColumns ?? [
           '#',
           'Descripción',
           'Cant.',
@@ -476,6 +490,11 @@ export class DtePrintPdfService {
   }
 
   private drawTotals(pdf: jsPDF, pageWidth: number, startY: number, viewModel: DtePrintViewModel): void {
+    const requiredHeight = dteYAfterSectionTitle(0) + viewModel.totals.length * dteTotalRowAdvanceIn() + 0.75;
+    if (startY + requiredHeight > pdf.internal.pageSize.getHeight() - PAGE_MARGIN) {
+      pdf.addPage();
+      startY = PAGE_MARGIN;
+    }
     const totalsX = pageWidth - PAGE_MARGIN - TOTALS_W;
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(DTE_PRINT_FONT.sectionTitle);
@@ -497,6 +516,14 @@ export class DtePrintPdfService {
       pdf.setFontSize(DTE_PRINT_FONT.totalLetras);
       const letras = pdf.splitTextToSize(viewModel.totalLetras, pageWidth - PAGE_MARGIN * 2);
       pdf.text(letras, PAGE_MARGIN, y + DTE_PRINT_SPACE.totalLetrasMarginTop);
+    }
+    if (viewModel.operationCondition) {
+      pdf.setFont('helvetica', 'normal');
+      pdf.text(
+        'Condición de la operación: ' + viewModel.operationCondition,
+        PAGE_MARGIN,
+        y + DTE_PRINT_SPACE.totalLetrasMarginTop + 0.3
+      );
     }
   }
 

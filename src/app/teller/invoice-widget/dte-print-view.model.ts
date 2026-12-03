@@ -1,3 +1,4 @@
+import { buildExcludedSubjectViewModel } from './excluded-subject-print';
 import { summarizeDtePrintLines } from './dte-line-preview.mapper';
 import { buildMhConsultaUrl, DtePrintInvoice, mapTipoDteToTitle } from './dte-print-pdf.service';
 import { displayValue, formatAddress, formatAmount, formatEmission, joinParts, money } from './dte-print-formatters';
@@ -36,6 +37,9 @@ export interface DtePrintViewModel {
   totals: DtePrintTotalRow[];
   totalLetras?: string;
   currencyCode: string;
+  operationCondition?: string;
+  detailColumns?: string[];
+  detailRows?: string[][];
 }
 
 export function buildDtePrintViewModel(
@@ -43,6 +47,9 @@ export function buildDtePrintViewModel(
   currencyCode = 'USD',
   linesOverride?: DtePrintInvoice['lines']
 ): DtePrintViewModel {
+  if (invoice.tipoDte === '14') {
+    return buildExcludedSubjectViewModel(invoice, currencyCode);
+  }
   const sourceLines = linesOverride ?? invoice.lines ?? [];
   const lineTotals = sourceLines.length > 0 ? summarizeDtePrintLines(sourceLines) : null;
   const lines = sourceLines.map((line) => ({

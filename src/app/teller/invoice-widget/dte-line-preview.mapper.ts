@@ -89,7 +89,7 @@ export function enrichInvoiceWithLineTotals<T extends DtePrintInvoice>(
   invoice: T,
   lines: NonNullable<DtePrintInvoice['lines']>
 ): T {
-  if (!lines.length) {
+  if (invoice.tipoDte === '14' || !lines.length) {
     return invoice;
   }
   return { ...invoice, ...summarizeDtePrintLines(lines) };
@@ -101,6 +101,9 @@ export function resolveInvoiceLinesForPrint(
   linePreview: { lines?: MhDtePreviewLine[] } | null | undefined,
   isLoanTransaction: boolean
 ): NonNullable<DtePrintInvoice['lines']> {
+  if (invoice.tipoDte === '14') {
+    return invoice.lines ?? [];
+  }
   const previewLines = isLoanTransaction && Array.isArray(linePreview?.lines) ? linePreview.lines : [];
   if (previewLines.length > 0) {
     return mapPreviewLinesToInvoiceLines(previewLines);
