@@ -43,6 +43,7 @@ export interface CommitteeFunding {
   reversalRefNum?: string;
   cashierId?: number;
   cashierReceiptId?: number;
+  cashDisbursalTransactionIds?: number[];
   cashierReturnId?: number;
   fundingMovementId?: number;
   fundingTransactionId?: string;

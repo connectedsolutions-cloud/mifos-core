@@ -56,6 +56,7 @@
     }
   },
   "committeeFunding": {
+    "cashDisbursals": "Cash disbursals covered by comité accounting",
     "cashierSession": "Cashier session",
     "cashierReceipt": "Cash allocation",
     "cashierReturn": "Cash return",

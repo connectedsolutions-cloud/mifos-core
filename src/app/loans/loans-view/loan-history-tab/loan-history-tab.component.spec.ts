@@ -144,4 +144,19 @@ describe('Loan history tab', () => {
     expect(text).toContain('Pendiente');
     expect(text).not.toContain('Accrual');
   });
+  it('shows exact native cash payouts covered by committee accounting', () => {
+    fixture.componentInstance.committeeFunding = {
+      available: true,
+      sessionId: 19,
+      readiness: 'READY_AT_CASHIER',
+      cashDisbursalTransactionIds: [
+        23006,
+        23007
+      ]
+    } as any;
+    fixture.detectChanges();
+    const text = fixture.nativeElement.querySelector('.committee-funding-history').textContent;
+    expect(text).toContain('#23006');
+    expect(text).toContain('#23007');
+  });
 });

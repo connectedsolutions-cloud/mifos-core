@@ -56,6 +56,7 @@
     }
   },
   "committeeFunding": {
+    "cashDisbursals": "Desembolsos en efectivo cubiertos por la contabilidad del comité",
     "cashierSession": "Sesión de caja",
     "cashierReceipt": "Asignación de efectivo",
     "cashierReturn": "Devolución de efectivo",
