@@ -114,7 +114,6 @@
   <section class="disbursal-overview" *ngIf="session.disbursalSummary?.length">
     <h3>{{ 'disbursalFlow.summary' | translate }}</h3>
     <div *ngFor="let summary of session.disbursalSummary" class="disbursal-overview__currency">
-      <strong>{{ summary.currencyCode }}</strong>
       <dl>
         <div>
           <dt>{{ 'disbursalFlow.loanCount' | translate }}</dt>
@@ -126,7 +125,7 @@
             {{
               summary.missingAmountCount
                 ? ('labels.teller.NetAmountUnavailable' | translate)
-                : (summary.totalNetAmount | number: '1.2-2')
+                : (summary.totalNetAmount | currency: 'USD' : 'symbol-narrow' : '1.2-2')
             }}
           </dd>
         </div>
@@ -136,7 +135,7 @@
             {{
               summary.missingAmountCount
                 ? ('labels.teller.NetAmountUnavailable' | translate)
-                : (summary.cashAmount | number: '1.2-2')
+                : (summary.cashAmount | currency: 'USD' : 'symbol-narrow' : '1.2-2')
             }}
           </dd>
         </div>
@@ -146,7 +145,7 @@
             {{
               summary.missingAmountCount
                 ? ('labels.teller.NetAmountUnavailable' | translate)
-                : (summary.nonCashAmount | number: '1.2-2')
+                : (summary.nonCashAmount | currency: 'USD' : 'symbol-narrow' : '1.2-2')
             }}
           </dd>
         </div>
@@ -156,7 +155,7 @@
             {{
               summary.missingAmountCount
                 ? ('labels.teller.NetAmountUnavailable' | translate)
-                : (summary.unknownAmount | number: '1.2-2')
+                : (summary.unknownAmount | currency: 'USD' : 'symbol-narrow' : '1.2-2')
             }}
           </dd>
         </div>
