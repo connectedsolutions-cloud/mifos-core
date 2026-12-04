@@ -13,6 +13,7 @@ const routes: Routes = [
       children: [
         { path: '', component: PendientesDashboardComponent },
         { path: 'flows/:id', component: FlowDetailComponent, data: { title: 'Flow Detail', breadcrumb: 'Flow' } },
+        { path: 'steps/:stepId', component: FlowDetailComponent, data: { title: 'Step Detail', breadcrumb: 'Step' } },
         {
           path: 'blueprints',
           component: BlueprintsListComponent,

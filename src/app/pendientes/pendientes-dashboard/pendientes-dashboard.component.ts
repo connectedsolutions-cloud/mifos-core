@@ -40,6 +40,7 @@ import { catchError, debounceTime, switchMap, takeUntil, tap } from 'rxjs/operat
 export class PendientesDashboardComponent implements OnInit, OnDestroy {
   mySteps: any[] = [];
   completedSteps: any[] = [];
+  completedGroups: { date: string; dateDisplay: string; steps: any[] }[] = [];
   viewMode: 'open' | 'closed' = 'open';
   listScope: 'assignedToMe' | 'myFlowsOthers' = 'assignedToMe';
   selectedClient: any = null;
@@ -128,13 +129,16 @@ export class PendientesDashboardComponent implements OnInit, OnDestroy {
   loadCompleted(): void {
     this.loadingCompleted = true;
     this.completedSteps = [];
+    this.completedGroups = [];
     this.requestForCurrentView().subscribe({
       next: (data: any) => {
         this.completedSteps = Array.isArray(data) ? data : (data?.pageItems ?? data ?? []);
+        this.completedGroups = this.groupCompletedSteps(this.completedSteps);
         this.loadingCompleted = false;
       },
       error: () => {
         this.completedSteps = [];
+        this.completedGroups = [];
         this.loadingCompleted = false;
       }
     });
@@ -160,9 +164,9 @@ export class PendientesDashboardComponent implements OnInit, OnDestroy {
     return this.viewMode === 'closed' ? this.completedSteps.length : this.mySteps.length;
   }
 
-  get completedGroups(): { date: string; dateDisplay: string; steps: any[] }[] {
+  private groupCompletedSteps(steps: any[]): { date: string; dateDisplay: string; steps: any[] }[] {
     const map = new Map<string, any[]>();
-    for (const step of this.completedSteps) {
+    for (const step of steps) {
       const raw = step.completionDate ?? step.creationDate;
       const dateStr = raw ? String(raw).substring(0, 10) : '';
       const key = dateStr || 'unknown';
@@ -173,14 +177,18 @@ export class PendientesDashboardComponent implements OnInit, OnDestroy {
       .map(
         ([
           date,
-          steps
+          groupedSteps
         ]) => ({
           date,
           dateDisplay: date === 'unknown' ? '' : date + 'T12:00:00.000Z',
-          steps
+          steps: groupedSteps
         })
       )
       .sort((a, b) => (a.date === 'unknown' ? 1 : b.date === 'unknown' ? -1 : b.date.localeCompare(a.date)));
+  }
+
+  trackByGroupDate(_index: number, group: { date: string }): string {
+    return group?.date ?? String(_index);
   }
 
   trackByStepId(_index: number, step: any): number {
@@ -188,12 +196,23 @@ export class PendientesDashboardComponent implements OnInit, OnDestroy {
   }
 
   goToFlow(flowId: number, stepId?: number): void {
-    const nav = [
-      '/pendientes/flows',
-      flowId
-    ];
-    const options = stepId != null ? { queryParams: { stepId } } : {};
-    this.router.navigate(nav, options);
+    if (flowId != null) {
+      const options = stepId != null ? { queryParams: { stepId } } : {};
+      this.router.navigate(
+        [
+          '/pendientes/flows',
+          flowId
+        ],
+        options
+      );
+      return;
+    }
+    if (stepId != null) {
+      this.router.navigate([
+        '/pendientes/steps',
+        stepId
+      ]);
+    }
   }
 
   goToBlueprints(): void {

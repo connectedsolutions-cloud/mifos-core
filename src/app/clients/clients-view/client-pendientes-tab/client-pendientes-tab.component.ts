@@ -89,12 +89,18 @@ export class ClientPendientesTabComponent implements OnInit, OnDestroy {
   }
 
   openFlow(step: any): void {
-    if (step?.pendingFlowId == null) {
+    if (step?.pendingFlowId != null) {
+      this.router.navigate([
+        '/pendientes/flows',
+        step.pendingFlowId
+      ]);
       return;
     }
-    this.router.navigate([
-      '/pendientes/flows',
-      step.pendingFlowId
-    ]);
+    if (step?.id != null) {
+      this.router.navigate([
+        '/pendientes/steps',
+        step.id
+      ]);
+    }
   }
 }

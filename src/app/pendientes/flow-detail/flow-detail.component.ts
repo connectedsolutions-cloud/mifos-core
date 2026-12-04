@@ -94,30 +94,70 @@ export class FlowDetailComponent implements OnInit {
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
-      this.pendientesService.getFlow(+id, true).subscribe({
-        next: (data) => {
-          this.flow = data;
-          this.stepBlockData = {};
-          const steps = Array.isArray(this.flow?.steps) ? this.flow.steps : [];
-          steps.forEach((step: any) => this.loadStepBlockData(step));
-          this.applyStepIdFilter();
-          if (this.displaySteps.some((step) => this.isCashierReception(step) && !this.isStepFinished(step))) {
-            this.loadReceivingCashier();
-          }
-          this.loadTreasuryBanks();
-          this.loading = false;
-        },
-        error: (err) => {
-          this.error =
-            err?.error?.errors?.[0]?.defaultUserMessage ||
-            err.message ||
-            this.translate.instant('labels.text.Error loading flow');
-          this.loading = false;
-        }
-      });
-    } else {
-      this.loading = false;
+      this.loadFlow(+id);
+      return;
     }
+    const stepId = this.route.snapshot.paramMap.get('stepId');
+    if (stepId) {
+      this.loadStandaloneStep(+stepId);
+      return;
+    }
+    this.loading = false;
+  }
+
+  private loadFlow(id: number, skipCache = false): void {
+    this.loading = true;
+    this.pendientesService.getFlow(id, true, skipCache).subscribe({
+      next: (data) => {
+        this.flow = data;
+        this.stepBlockData = {};
+        const steps = Array.isArray(this.flow?.steps) ? this.flow.steps : [];
+        steps.forEach((step: any) => this.loadStepBlockData(step));
+        this.applyStepIdFilter();
+        if (this.displaySteps.some((step) => this.isCashierReception(step) && !this.isStepFinished(step))) {
+          this.loadReceivingCashier();
+        }
+        this.loadTreasuryBanks();
+        this.error = null;
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.error =
+          err?.error?.errors?.[0]?.defaultUserMessage ||
+          err.message ||
+          this.translate.instant('labels.text.Error loading flow');
+        this.loading = false;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  private loadStandaloneStep(stepId: number): void {
+    this.loading = true;
+    this.pendientesService.getStep(stepId).subscribe({
+      next: (step) => {
+        this.flow = { steps: [step] };
+        this.stepBlockData = {};
+        this.loadStepBlockData(step);
+        this.displaySteps = [step];
+        if (this.isCashierReception(step) && !this.isStepFinished(step)) {
+          this.loadReceivingCashier();
+        }
+        this.loadTreasuryBanks();
+        this.error = null;
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.error =
+          err?.error?.errors?.[0]?.defaultUserMessage ||
+          err.message ||
+          this.translate.instant('labels.text.Error loading flow');
+        this.loading = false;
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   isCashierReception(step: any): boolean {
@@ -354,29 +394,14 @@ export class FlowDetailComponent implements OnInit {
 
   private refreshFlow(): void {
     const id = this.route.snapshot.paramMap.get('id');
-    if (!id) return;
-    this.loading = true;
-    this.pendientesService.getFlow(+id, true, true).subscribe({
-      next: (data) => {
-        this.flow = data;
-        this.stepBlockData = {};
-        const steps = Array.isArray(this.flow?.steps) ? this.flow.steps : [];
-        steps.forEach((step: any) => this.loadStepBlockData(step));
-        this.applyStepIdFilter();
-        this.loadTreasuryBanks();
-        this.error = null;
-        this.loading = false;
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        this.error =
-          err?.error?.errors?.[0]?.defaultUserMessage ||
-          err.message ||
-          this.translate.instant('labels.text.Error loading flow');
-        this.loading = false;
-        this.cdr.detectChanges();
-      }
-    });
+    if (id) {
+      this.loadFlow(+id, true);
+      return;
+    }
+    const stepId = this.route.snapshot.paramMap.get('stepId');
+    if (stepId) {
+      this.loadStandaloneStep(+stepId);
+    }
   }
 
   cancelStep(step: any): void {

@@ -311,7 +311,7 @@
             <mifosx-loader diameter="40"></mifosx-loader>
           </div>
           <div *ngIf="!loadingCompleted && completedGroups.length" class="completed-list">
-            <div *ngFor="let group of completedGroups" class="date-group">
+            <div *ngFor="let group of completedGroups; trackBy: trackByGroupDate" class="date-group">
               <h3 class="date-group-header">
                 {{
                   group.dateDisplay ? (group.dateDisplay | date: 'longDate') : ('labels.text.Unknown date' | translate)
