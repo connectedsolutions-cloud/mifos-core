@@ -77,6 +77,10 @@ export class PrematureCloseFixedDepositsAccountComponent implements OnInit {
    */
   createPrematureCloseAccountForm() {
     this.prematureCloseAccountForm = this.formBuilder.group({
+      paymentTypeId: [
+        '',
+        Validators.required
+      ],
       closedOnDate: [
         '',
         Validators.required

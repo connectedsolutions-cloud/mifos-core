@@ -132,13 +132,22 @@ export class ChargesTabComponent implements OnInit {
 
     ];
     const data = {
+      cashierRouting: {
+        accountId: this.recurringDepositsAccountData.id,
+        operation:
+          this.chargesData?.find((charge) => charge.id === chargeId)?.chargeTimeType?.id === 6
+            ? 'ANNUAL_FEE'
+            : this.chargesData?.find((charge) => charge.id === chargeId)?.chargeTimeType?.id === 5
+              ? 'WITHDRAWAL_FEE'
+              : 'PAY_CHARGE'
+      },
       title: `Pay Charge ${chargeId}`,
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
     const payChargeDialogRef = this.dialog.open(FormDialogComponent, { data });
     payChargeDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         const locale = this.settingsService.language.code;
         const dateFormat = this.settingsService.dateFormat;
         const dataObject = {

@@ -29,6 +29,13 @@
         </mat-form-field>
       </div>
 
+      <mifosx-payment-method-field
+        [form]="transactionForm"
+        operation="EXTERNAL"
+        [routingEnabled]="false"
+        [fixedMethod]="true"
+      ></mifosx-payment-method-field>
+      <p role="note">{{ 'cashierRouting.feeAccountingOnly' | translate }}</p>
       <div class="layout-row align-center gap-5px">
         <button type="button" mat-raised-button [routerLink]="['../../..', 'general']">
           {{ 'labels.buttons.Cancel' | translate }}

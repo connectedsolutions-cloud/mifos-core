@@ -1,5 +1,7 @@
+import { CashierSessionService } from 'app/teller/cashier-session.service';
+import { tap } from 'rxjs/operators';
 /** Angular Imports */
-import { Injectable } from '@angular/core';
+import { Injectable, Optional } from '@angular/core';
 import { HttpClient, HttpContext, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { SKIP_ERROR_HANDLER } from 'app/core/http/http-context.tokens';
 
@@ -24,7 +26,10 @@ export class ClientsService {
   /**
    * @param {HttpClient} http Http Client to send requests.
    */
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    @Optional() private cashierSessions: CashierSessionService = null
+  ) {}
 
   getFilteredClients(
     orderBy: string,
@@ -177,11 +182,13 @@ export class ClientsService {
   /**
    * @param chargeData Charge Data to be waived.
    */
-  waiveClientCharge(chargeData: any) {
+  waiveClientCharge(chargeData: any, body: any = {}) {
     const httpParams = new HttpParams().set('command', 'waive');
-    return this.http.post(`/clients/${chargeData.clientId}/charges/${chargeData.resourceType}`, chargeData, {
-      params: httpParams
-    });
+    return this.http
+      .post(`/clients/${chargeData.clientId}/charges/${chargeData.resourceType}`, body, {
+        params: httpParams
+      })
+      .pipe(tap(() => this.cashierSessions?.refreshSession()));
   }
 
   getAllClientCharges(clientId: string) {
@@ -192,10 +199,12 @@ export class ClientsService {
    * @param transactionData Transaction Data to be undone.
    */
   undoTransaction(transactionData: any) {
-    return this.http.post(
-      `/clients/${transactionData.clientId}/transactions/${transactionData.transactionId}?command=undo`,
-      transactionData
-    );
+    return this.http
+      .post(
+        `/clients/${transactionData.clientId}/transactions/${transactionData.transactionId}?command=undo`,
+        transactionData
+      )
+      .pipe(tap(() => this.cashierSessions?.refreshSession()));
   }
 
   /**
@@ -221,9 +230,11 @@ export class ClientsService {
    */
   payClientCharge(clientId: string, chargeId: string, payment: any) {
     const httpParams = new HttpParams().set('command', 'paycharge');
-    return this.http.post(`/clients/${clientId}/charges/${chargeId}?command=paycharge`, payment, {
-      params: httpParams
-    });
+    return this.http
+      .post(`/clients/${clientId}/charges/${chargeId}?command=paycharge`, payment, {
+        params: httpParams
+      })
+      .pipe(tap(() => this.cashierSessions?.refreshSession()));
   }
 
   getClientSummary(clientId: string) {

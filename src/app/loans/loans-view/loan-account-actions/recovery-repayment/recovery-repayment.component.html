@@ -34,14 +34,10 @@
             <input matInput formControlName="externalId" />
           </mat-form-field>
 
-          <mat-form-field>
-            <mat-label>{{ 'labels.inputs.Payment Type' | translate }}</mat-label>
-            <mat-select formControlName="paymentTypeId">
-              <mat-option *ngFor="let paymentType of paymentTypes" [value]="paymentType.id">
-                {{ paymentType.name }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
+          <mifosx-payment-method-field
+            [form]="recoveryRepaymentLoanForm"
+            [operation]="'EXTERNAL'"
+          ></mifosx-payment-method-field>
 
           <div class="flex-fill">
             <span class="expandcollapsebutton m-l-10 m-t-40 flex-75" (click)="addPaymentDetails()">

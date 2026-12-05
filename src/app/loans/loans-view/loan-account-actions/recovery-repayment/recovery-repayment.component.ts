@@ -94,7 +94,10 @@ export class RecoveryRepaymentComponent implements OnInit {
         Validators.required
       ],
       externalId: [''],
-      paymentTypeId: [''],
+      paymentTypeId: [
+        '',
+        Validators.required
+      ],
       note: ['']
     });
   }

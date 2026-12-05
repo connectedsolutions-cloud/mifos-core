@@ -51,7 +51,7 @@
     </ng-container>
     <ng-container matColumnDef="type">
       <th mat-header-cell *matHeaderCellDef>{{ 'labels.text.treasury.type' | translate }}</th>
-      <td mat-cell *matCellDef="let row">{{ row.type }}</td>
+      <td mat-cell *matCellDef="let row">{{ movementLabel(row.type) | translate }}</td>
     </ng-container>
     <ng-container matColumnDef="debit">
       <th mat-header-cell *matHeaderCellDef>{{ 'labels.text.treasury.debit' | translate }}</th>

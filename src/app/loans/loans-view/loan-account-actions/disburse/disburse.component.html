@@ -123,6 +123,15 @@
             </mat-form-field>
           </ng-container>
 
+          <mifosx-loan-cashier-notice
+            [enabled]="!dataObject.canApplyRefinancingSurplusAsRepayment"
+            [form]="disbursementLoanForm"
+            [loanId]="loanId"
+            [currencyCode]="currency?.code || ''"
+            direction="out"
+            [amount]="netCashToDeliver"
+          ></mifosx-loan-cashier-notice>
+
           <mat-form-field>
             <mat-label>{{ 'labels.inputs.Note' | translate }}</mat-label>
             <textarea matInput formControlName="note" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>

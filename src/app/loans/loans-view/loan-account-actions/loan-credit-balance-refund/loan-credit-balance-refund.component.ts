@@ -67,6 +67,10 @@ export class LoanCreditBalanceRefundComponent implements OnInit {
    */
   createCreditBalanceLoanForm() {
     this.creditBalanceLoanForm = this.formBuilder.group({
+      paymentTypeId: [
+        '',
+        Validators.required
+      ],
       transactionDate: [
         new Date(),
         Validators.required

@@ -1,5 +1,7 @@
+import { CashierSessionService } from 'app/teller/cashier-session.service';
+import { tap } from 'rxjs/operators';
 /** Angular Imports */
-import { Injectable } from '@angular/core';
+import { Injectable, Optional } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 
 /** rxjs Imports */
@@ -12,7 +14,10 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class SavingsService {
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    @Optional() private cashierSessions: CashierSessionService = null
+  ) {}
 
   /**
    * @param {string} savingAccountId is saving account's Id.
@@ -216,7 +221,9 @@ export class SavingsService {
    */
   executeSavingsAccountCommand(accountId: string, command: string, data: any): Observable<any> {
     const httpParams = new HttpParams().set('command', command);
-    return this.http.post(`/savingsaccounts/${accountId}`, data, { params: httpParams });
+    return this.http
+      .post(`/savingsaccounts/${accountId}`, data, { params: httpParams })
+      .pipe(tap(() => this.cashierSessions?.refreshSession()));
   }
 
   /**
@@ -264,11 +271,15 @@ export class SavingsService {
   ): Observable<any> {
     const httpParams = new HttpParams().set('command', command);
     if (transactionId) {
-      return this.http.post(`/savingsaccounts/${accountId}/transactions/${transactionId}`, data, {
-        params: httpParams
-      });
+      return this.http
+        .post(`/savingsaccounts/${accountId}/transactions/${transactionId}`, data, {
+          params: httpParams
+        })
+        .pipe(tap(() => this.cashierSessions?.refreshSession()));
     }
-    return this.http.post(`/savingsaccounts/${accountId}/transactions`, data, { params: httpParams });
+    return this.http
+      .post(`/savingsaccounts/${accountId}/transactions`, data, { params: httpParams })
+      .pipe(tap(() => this.cashierSessions?.refreshSession()));
   }
 
   /**
@@ -289,7 +300,9 @@ export class SavingsService {
    */
   executeSavingsAccountChargesCommand(accountId: string, command: string, data: any, chargeId: any): Observable<any> {
     const httpParams = new HttpParams().set('command', command);
-    return this.http.post(`/savingsaccounts/${accountId}/charges/${chargeId}`, data, { params: httpParams });
+    return this.http
+      .post(`/savingsaccounts/${accountId}/charges/${chargeId}`, data, { params: httpParams })
+      .pipe(tap(() => this.cashierSessions?.refreshSession()));
   }
 
   /**

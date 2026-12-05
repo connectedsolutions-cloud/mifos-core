@@ -1,5 +1,7 @@
+import { CashierSessionService } from 'app/teller/cashier-session.service';
+import { tap } from 'rxjs/operators';
 /** Angular Imports */
-import { Injectable } from '@angular/core';
+import { Injectable, Optional } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 
 /** rxjs Imports */
@@ -15,7 +17,10 @@ export class FixedDepositsService {
   /**
    * @param {HttpClient} http HttpClient
    */
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    @Optional() private cashierSessions: CashierSessionService = null
+  ) {}
 
   /**
    * @param accountId Account Id.
@@ -42,7 +47,9 @@ export class FixedDepositsService {
    */
   executeFixedDepositsAccountCommand(accountId: string, command: string, data: any): Observable<any> {
     const httpParams = new HttpParams().set('command', command);
-    return this.http.post(`/fixeddepositaccounts/${accountId}`, data, { params: httpParams });
+    return this.http
+      .post(`/fixeddepositaccounts/${accountId}`, data, { params: httpParams })
+      .pipe(tap(() => this.cashierSessions?.refreshSession()));
   }
 
   /**
@@ -68,9 +75,11 @@ export class FixedDepositsService {
     transactionId?: any
   ): Observable<any> {
     const httpParams = new HttpParams().set('command', command);
-    return this.http.post(`/fixeddepositaccounts/${accountId}/transactions/${transactionId}`, data, {
-      params: httpParams
-    });
+    return this.http
+      .post(`/fixeddepositaccounts/${accountId}/transactions/${transactionId}`, data, {
+        params: httpParams
+      })
+      .pipe(tap(() => this.cashierSessions?.refreshSession()));
   }
 
   /**

@@ -89,6 +89,7 @@ export class OperacionesComponent implements OnInit, OnDestroy {
 
   /** Sum of inflow amounts in the current session. */
   totalEntradas = 0;
+  chequesEnCustodia = 0;
 
   /** Sum of outflow amounts in the current session. */
   totalSalidas = 0;
@@ -110,6 +111,7 @@ export class OperacionesComponent implements OnInit, OnDestroy {
     'transactions',
     'client',
     'reference',
+    'cashierConfirmation',
     'entrada',
     'salida',
     'invoiceAction'
@@ -161,7 +163,16 @@ export class OperacionesComponent implements OnInit, OnDestroy {
       }
       const txnType = data.txnType?.value?.toLowerCase() ?? '';
       const txnDate = data.txnDate?.toString() ?? '';
-      const txnNote = data.txnNote?.toLowerCase() ?? '';
+      const txnNote = [
+        data.txnNote,
+        data.confirmedByUsername,
+        data.sessionStaffName,
+        data.paymentInstrument,
+        data.confirmedByUserId,
+        data.sessionStaffId
+      ]
+        .join(' ')
+        .toLowerCase();
       const client = this.clientLabel(data).toLowerCase();
       return (
         txnType.includes(parsed.q) ||
@@ -179,6 +190,7 @@ export class OperacionesComponent implements OnInit, OnDestroy {
         const v = data.txnDate;
         return v != null ? new Date(v).getTime() : 0;
       }
+      if (property === 'cashierConfirmation') return data.confirmedByUsername ?? '';
       if (property === 'reference') {
         return data.txnNote ?? '';
       }
@@ -251,6 +263,7 @@ export class OperacionesComponent implements OnInit, OnDestroy {
             this.dataSource.data = [];
             this.efectivoEnCaja = null;
             this.operacionesCount = 0;
+            this.chequesEnCustodia = 0;
             this.totalEntradas = 0;
             this.totalSalidas = 0;
             this.currentSession = null;
@@ -305,6 +318,7 @@ export class OperacionesComponent implements OnInit, OnDestroy {
           this.dataSource.data = [];
           this.efectivoEnCaja = null;
           this.operacionesCount = 0;
+          this.chequesEnCustodia = 0;
           this.totalEntradas = 0;
           this.totalSalidas = 0;
           onComplete?.();
@@ -659,8 +673,13 @@ export class OperacionesComponent implements OnInit, OnDestroy {
   private refreshTotals(items: any[]): void {
     let entradas = 0;
     let salidas = 0;
+    let cheques = 0;
     for (const item of items) {
       const amount = this.getAmountDisplay(item);
+      if (item.paymentInstrument === 'CHEQUE') {
+        cheques += amount ?? 0;
+        continue;
+      }
       if (amount == null) {
         continue;
       }
@@ -670,6 +689,7 @@ export class OperacionesComponent implements OnInit, OnDestroy {
         entradas += amount;
       }
     }
+    this.chequesEnCustodia = cheques;
     this.totalEntradas = entradas;
     this.totalSalidas = salidas;
   }

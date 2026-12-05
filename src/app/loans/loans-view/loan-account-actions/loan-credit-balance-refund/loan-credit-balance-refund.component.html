@@ -34,6 +34,10 @@
             <input matInput formControlName="externalId" />
           </mat-form-field>
 
+          <mifosx-payment-method-field
+            [form]="creditBalanceLoanForm"
+            [operation]="'EXTERNAL'"
+          ></mifosx-payment-method-field>
           <mat-form-field>
             <mat-label>{{ 'labels.inputs.Note' | translate }}</mat-label>
             <textarea matInput formControlName="note" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>

@@ -1,3 +1,4 @@
+import { CashierOperationDialogComponent } from 'app/shared/payment-defaults/cashier-operation-dialog.component';
 /** Angular Imports */
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -154,13 +155,22 @@ export class ChargesTabComponent implements OnInit {
 
     ];
     const data = {
+      cashierRouting: {
+        accountId: this.fixedDepositsAccountData.id,
+        operation:
+          this.chargesData?.find((charge) => charge.id === chargeId)?.chargeTimeType?.id === 6
+            ? 'ANNUAL_FEE'
+            : this.chargesData?.find((charge) => charge.id === chargeId)?.chargeTimeType?.id === 5
+              ? 'WITHDRAWAL_FEE'
+              : 'PAY_CHARGE'
+      },
       title: `Pay Charge ${chargeId}`,
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
     const payChargeDialogRef = this.dialog.open(FormDialogComponent, { data });
     payChargeDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         const locale = this.settingsService.language.code;
         const dateFormat = this.settingsService.dateFormat;
         const dataObject = {
@@ -183,11 +193,22 @@ export class ChargesTabComponent implements OnInit {
    * @param {any} chargeId Charge Id
    */
   waiveCharge(chargeId: any) {
-    const waiveChargeDialogRef = this.dialog.open(WaiveChargeDialogComponent, { data: { id: chargeId } });
+    const waiveChargeDialogRef = this.dialog.open(CashierOperationDialogComponent, {
+      data: {
+        title: 'labels.buttons.Waive Charge',
+        operation: 'WAIVE_CHARGES',
+        accountId: this.fixedDepositsAccountData.id
+      }
+    });
     waiveChargeDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+      if (response?.confirm) {
         this.savingsService
-          .executeSavingsAccountChargesCommand(this.fixedDepositsAccountData.id, 'waive', {}, chargeId)
+          .executeSavingsAccountChargesCommand(
+            this.fixedDepositsAccountData.id,
+            'waive',
+            { cashierId: response.cashierId },
+            chargeId
+          )
           .subscribe(() => {
             this.reload();
           });
@@ -202,7 +223,7 @@ export class ChargesTabComponent implements OnInit {
   inactivateCharge(chargeId: any) {
     const inactivateChargeDialogRef = this.dialog.open(InactivateChargeDialogComponent, { data: { id: chargeId } });
     inactivateChargeDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+      if (response?.confirm) {
         this.savingsService
           .executeSavingsAccountChargesCommand(this.fixedDepositsAccountData.id, 'inactivate', {}, chargeId)
           .subscribe(() => {

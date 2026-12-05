@@ -1,3 +1,4 @@
+import { CashierOperationDialogComponent } from 'app/shared/payment-defaults/cashier-operation-dialog.component';
 /** Angular Imports */
 import { Component, OnInit } from '@angular/core';
 import { PrintDocumentsService } from 'app/shared/print-documents/print-documents.service';
@@ -296,7 +297,7 @@ export class SavingsAccountViewComponent implements OnInit {
   private calculateInterest() {
     const calculateInterestAccountDialogRef = this.dialog.open(CalculateInterestDialogComponent);
     calculateInterestAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+      if (response?.confirm) {
         this.savingsService
           .executeSavingsAccountCommand(this.savingsAccountData.id, 'calculateInterest', {})
           .subscribe(() => {
@@ -310,11 +311,17 @@ export class SavingsAccountViewComponent implements OnInit {
    * Posts savings account's interest
    */
   private postInterest() {
-    const postInterestAccountDialogRef = this.dialog.open(PostInterestDialogComponent);
+    const postInterestAccountDialogRef = this.dialog.open(CashierOperationDialogComponent, {
+      data: {
+        title: 'labels.heading.Post Interest',
+        operation: 'INTEREST_POSTING',
+        accountId: this.savingsAccountData.id
+      }
+    });
     postInterestAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+      if (response?.confirm) {
         this.savingsService
-          .executeSavingsAccountCommand(this.savingsAccountData.id, 'postInterest', {})
+          .executeSavingsAccountCommand(this.savingsAccountData.id, 'postInterest', { cashierId: response.cashierId })
           .subscribe(() => {
             this.reload();
           });
@@ -330,7 +337,7 @@ export class SavingsAccountViewComponent implements OnInit {
       data: { isEnable: true }
     });
     deleteSavingsAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+      if (response?.confirm) {
         this.savingsService
           .executeSavingsAccountUpdateCommand(this.savingsAccountData.id, 'updateWithHoldTax', { withHoldTax: true })
           .subscribe(() => {
@@ -348,7 +355,7 @@ export class SavingsAccountViewComponent implements OnInit {
       data: { isEnable: false }
     });
     disableWithHoldTaxDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+      if (response?.confirm) {
         this.savingsService
           .executeSavingsAccountUpdateCommand(this.savingsAccountData.id, 'updateWithHoldTax', { withHoldTax: false })
           .subscribe(() => {
@@ -379,7 +386,7 @@ export class SavingsAccountViewComponent implements OnInit {
       command = 'unblockDebit';
     }
     unblockSavingsAccountDialogRef.afterClosed().subscribe((response: { confirm: any }) => {
-      if (response.confirm) {
+      if (response?.confirm) {
         this.savingsService.executeSavingsAccountCommand(this.savingsAccountData.id, command, {}).subscribe(() => {
           this.reload();
         });

@@ -83,6 +83,10 @@ export class CloseFixedDepositsAccountComponent implements OnInit {
    */
   createCloseOnMaturityAccountForm() {
     this.closeOnMaturityAccountForm = this.formBuilder.group({
+      paymentTypeId: [
+        '',
+        Validators.required
+      ],
       closedOnDate: [
         '',
         Validators.required

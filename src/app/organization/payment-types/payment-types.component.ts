@@ -1,3 +1,4 @@
+import { PaymentDefaultSettingsComponent } from 'app/shared/payment-defaults/payment-default-settings.component';
 /** Angular Imports */
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
@@ -35,6 +36,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   templateUrl: './payment-types.component.html',
   styleUrls: ['./payment-types.component.scss'],
   imports: [
+    PaymentDefaultSettingsComponent,
     ...STANDALONE_SHARED_IMPORTS,
     FaIconComponent,
     MatTable,

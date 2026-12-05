@@ -105,7 +105,7 @@ export class CloseSavingsAccountComponent implements OnInit {
           'amount',
           new UntypedFormControl({ value: this.transactionAmount, disabled: true })
         );
-        this.closeSavingsAccountForm.addControl('paymentTypeId', new UntypedFormControl(''));
+        this.closeSavingsAccountForm.addControl('paymentTypeId', new UntypedFormControl('', Validators.required));
       } else {
         this.closeSavingsAccountForm.removeControl('amount');
         this.closeSavingsAccountForm.removeControl('paymentTypeId');

@@ -1,3 +1,6 @@
+import { CashierOperationDialogComponent } from 'app/shared/payment-defaults/cashier-operation-dialog.component';
+import { MatDialog } from '@angular/material/dialog';
+import { inject } from '@angular/core';
 /** Angular Imports */
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -82,11 +85,20 @@ export class ViewChargeComponent {
   /**
    * Waive Charge.
    */
+  private cashierDialog = inject(MatDialog);
   waiveCharge() {
-    const waiveChargeObj = { clientId: this.chargeData.clientId, resourceType: this.chargeData.id };
-    this.clientService.waiveClientCharge(waiveChargeObj).subscribe(() => {
-      this.getChargeData();
-    });
+    this.cashierDialog
+      .open(CashierOperationDialogComponent, {
+        data: { title: 'labels.buttons.Waive Charge', operation: 'CLIENT_WAIVER', clientId: this.chargeData.clientId }
+      })
+      .afterClosed()
+      .subscribe((response) => {
+        if (!response?.confirm) return;
+        const waiveChargeObj = { clientId: this.chargeData.clientId, resourceType: this.chargeData.id };
+        this.clientService.waiveClientCharge(waiveChargeObj, { cashierId: response.cashierId }).subscribe(() => {
+          this.getChargeData();
+        });
+      });
   }
 
   /**

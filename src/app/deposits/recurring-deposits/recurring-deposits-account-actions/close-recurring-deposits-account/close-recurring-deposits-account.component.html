@@ -66,18 +66,10 @@
             <input matInput formControlName="transferDescription" />
           </mat-form-field>
 
-          <mat-form-field>
-            <mat-label>{{ 'labels.inputs.Payment Type Id' | translate }}</mat-label>
-            <mat-select formControlName="paymentTypeId" required>
-              <mat-option *ngFor="let paymentType of paymentTypes" [value]="paymentType.id">
-                {{ paymentType.name }}
-              </mat-option>
-            </mat-select>
-            <mat-error *ngIf="closeRecurringDepositForm.controls.paymentTypeId.hasError('required')">
-              {{ 'labels.inputs.Payment Type' | translate }} {{ 'labels.commons.is' | translate }}
-              <strong>{{ 'labels.commons.required' | translate }}</strong>
-            </mat-error>
-          </mat-form-field>
+          <mifosx-payment-method-field
+            [form]="closeRecurringDepositForm"
+            [operation]="'WITHDRAWAL'"
+          ></mifosx-payment-method-field>
 
           <div class="flex-fill">
             <span class="flex-25"> {{ 'labels.inputs.Show Payment Details' | translate }}</span>

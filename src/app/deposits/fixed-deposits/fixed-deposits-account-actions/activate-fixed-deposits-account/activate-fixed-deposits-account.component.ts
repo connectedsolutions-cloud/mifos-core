@@ -63,6 +63,10 @@ export class ActivateFixedDepositsAccountComponent implements OnInit {
    */
   createActivateFixedDepositsAccountForm() {
     this.activateFixedDepositsAccountForm = this.formBuilder.group({
+      paymentTypeId: [
+        null,
+        Validators.required
+      ],
       activatedOnDate: [
         '',
         Validators.required

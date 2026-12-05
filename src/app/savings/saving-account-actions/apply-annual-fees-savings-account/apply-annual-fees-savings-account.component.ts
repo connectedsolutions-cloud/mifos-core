@@ -70,6 +70,7 @@ export class ApplyAnnualFeesSavingsAccountComponent implements OnInit {
    */
   createApplyAnnualFeesForm() {
     this.applyAnnualFeesForm = this.formBuilder.group({
+      paymentTypeId: [{ value: null, disabled: true }],
       dueDate: [
         '',
         Validators.required
