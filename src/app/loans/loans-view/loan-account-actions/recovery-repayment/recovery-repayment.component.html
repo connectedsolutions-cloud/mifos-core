@@ -34,14 +34,17 @@
             <input matInput formControlName="externalId" />
           </mat-form-field>
 
-          <mat-form-field>
-            <mat-label>{{ 'labels.inputs.Payment Type' | translate }}</mat-label>
-            <mat-select formControlName="paymentTypeId">
-              <mat-option *ngFor="let paymentType of paymentTypes" [value]="paymentType.id">
-                {{ paymentType.name }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
+          <mifosx-payment-method-field
+            [form]="recoveryRepaymentLoanForm"
+            [operation]="'EXTERNAL'"
+          ></mifosx-payment-method-field>
+
+          <mifosx-loan-cashier-notice
+            [form]="recoveryRepaymentLoanForm"
+            [optionsUrl]="'/loans/' + loanId + '/recovery-cashier-session-options'"
+            [currencyCode]="currency?.code || ''"
+            direction="in"
+          ></mifosx-loan-cashier-notice>
 
           <div class="flex-fill">
             <span class="expandcollapsebutton m-l-10 m-t-40 flex-75" (click)="addPaymentDetails()">
@@ -94,7 +97,7 @@
             mat-raised-button
             color="primary"
             [disabled]="!recoveryRepaymentLoanForm.valid"
-            *mifosxHasPermission="'REPAYMENT_LOAN'"
+            *mifosxHasPermission="'RECOVERYPAYMENT_LOAN'"
           >
             {{ 'labels.buttons.Submit' | translate }}
           </button>

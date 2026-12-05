@@ -1,3 +1,4 @@
+import { CashierOperationDialogComponent } from 'app/shared/payment-defaults/cashier-operation-dialog.component';
 /** Angular Imports */
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
@@ -271,16 +272,19 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
    * Posts savings account's interest
    */
   private postInterest() {
-    const postInterestAccountDialogRef = this.dialog.open(RecurringDepositConfirmationDialogComponent, {
+    const postInterestAccountDialogRef = this.dialog.open(CashierOperationDialogComponent, {
       data: {
-        heading: this.translateService.instant('labels.heading.Post Interest'),
-        dialogContext: this.translateService.instant('labels.text.Are you sure you want to post interest') + ' ?'
+        title: 'labels.heading.Post Interest',
+        operation: 'INTEREST_POSTING',
+        accountId: this.recurringDepositsAccountData.id
       }
     });
     postInterestAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+      if (response?.confirm) {
         this.recurringDepositsService
-          .executeRecurringDepositsAccountCommand(this.recurringDepositsAccountData.id, 'postInterest', {})
+          .executeRecurringDepositsAccountCommand(this.recurringDepositsAccountData.id, 'postInterest', {
+            cashierId: response.cashierId
+          })
           .subscribe(() => {
             this.reload();
           });

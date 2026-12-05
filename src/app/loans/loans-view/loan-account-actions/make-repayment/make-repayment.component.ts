@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, Input, DestroyRef, inject } from '@angular/core';
+import { Optional, Component, OnInit, Input, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -15,6 +15,8 @@ import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { FormatNumberPipe } from '../../../../pipes/format-number.pipe';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { CashierSessionService } from 'app/teller/cashier-session.service';
+import { LoanCashierNoticeComponent } from 'app/teller/loan-cashier-notice.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { TreasuryBankHintComponent } from 'app/treasury/treasury-bank-hint.component';
 import { CopyFeedbackService } from 'app/shared/copy-feedback.service';
@@ -28,6 +30,7 @@ import { CopyFeedbackService } from 'app/shared/copy-feedback.service';
   styleUrls: ['./make-repayment.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
+    LoanCashierNoticeComponent,
     InputAmountComponent,
     MatSlideToggle,
     CdkTextareaAutosize,
@@ -83,7 +86,8 @@ export class MakeRepaymentComponent implements OnInit {
     private router: Router,
     private dateUtils: Dates,
     private settingsService: SettingsService,
-    private loanViewRefreshService: LoanViewRefreshService
+    private loanViewRefreshService: LoanViewRefreshService,
+    @Optional() private cashierSessions: CashierSessionService = null
   ) {
     this.loanId = this.route.snapshot.params['loanId'];
     this.destroyRef.onDestroy(() => {
@@ -234,7 +238,10 @@ export class MakeRepaymentComponent implements OnInit {
         Validators.required
       ],
       externalId: '',
-      paymentTypeId: '',
+      paymentTypeId: [
+        '',
+        Validators.required
+      ],
       note: '',
       balloonId: [null],
       skipInterestRefund: [false]
@@ -415,6 +422,10 @@ export class MakeRepaymentComponent implements OnInit {
   }
 
   submit() {
+    if (this.repaymentLoanForm.invalid) {
+      this.repaymentLoanForm.markAllAsTouched();
+      return;
+    }
     const repaymentLoanFormData = this.repaymentLoanForm.value;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -435,6 +446,7 @@ export class MakeRepaymentComponent implements OnInit {
     if (!data.balloonId) delete data.balloonId;
     else if (this.balloonPaymentPreview?.quoteHash) data.balloonQuoteHash = this.balloonPaymentPreview.quoteHash;
     this.loanService.submitLoanActionButton(this.loanId, data, this.command).subscribe(() => {
+      this.cashierSessions?.refreshSession();
       // Flag loan view to cache-bust GET on return (see docs/autorefresh_frontend.md).
       this.loanViewRefreshService.setShouldRefresh();
       this.router.navigate(['../../repayment-schedule'], { relativeTo: this.route });

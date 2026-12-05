@@ -56,14 +56,10 @@
             </mat-error>
           </mat-form-field>
 
-          <mat-form-field>
-            <mat-label>{{ 'labels.inputs.Payment Type' | translate }}</mat-label>
-            <mat-select required formControlName="paymentTypeId">
-              <mat-option *ngFor="let paymentType of paymentTypeOptions" [value]="paymentType.id">
-                {{ paymentType.name }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
+          <mifosx-payment-method-field
+            [form]="savingAccountTransactionForm"
+            [operation]="transactionType.deposit ? 'DEPOSIT' : 'WITHDRAWAL'"
+          ></mifosx-payment-method-field>
 
           <mifosx-treasury-bank-hint
             [form]="savingAccountTransactionForm"

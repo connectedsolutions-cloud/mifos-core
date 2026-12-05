@@ -1,3 +1,4 @@
+import { PaymentMethodFieldComponent } from './shared/payment-defaults/payment-method-field.component';
 // src/app/shared/standalone-shared.module.ts
 
 import { NgModule } from '@angular/core';
@@ -21,6 +22,7 @@ import { HasPermissionDirective } from './directives/has-permission/has-permissi
 import { IsEnabledDirective } from './directives/is-enabled/is-enabled.directive';
 
 export const STANDALONE_SHARED_IMPORTS = [
+  PaymentMethodFieldComponent,
   CommonModule,
   ReactiveFormsModule,
   RouterLink,
@@ -65,3 +67,5 @@ export class StandaloneSharedImportsModule {}
 
 export { HasPermissionDirective } from './directives/has-permission/has-permission.directive';
 export { IsEnabledDirective } from './directives/is-enabled/is-enabled.directive';
+
+export { PaymentMethodFieldComponent } from './shared/payment-defaults/payment-method-field.component';

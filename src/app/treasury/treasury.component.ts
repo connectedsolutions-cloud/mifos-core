@@ -157,6 +157,19 @@ export class TreasuryComponent implements OnInit {
     });
   }
 
+  movementLabel(type: string): string {
+    return [
+      'savings_bank_deposit',
+      'savings_bank_withdrawal',
+      'fixed_deposit_funding',
+      'fixed_deposit_maturity_payout',
+      'recurring_deposit_contribution',
+      'recurring_deposit_payout',
+      'loan_customer_refund',
+      'loan_returned_funds'
+    ].includes(type) ? `cashierRouting.bankMovement.${type}` : type;
+  }
+
   lineForBank(movement: any): any {
     return (
       (movement.lines || []).find((line: any) => line.bankAccountId === this.selectedBank?.id) ||

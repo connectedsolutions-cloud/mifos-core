@@ -1,3 +1,4 @@
+import { CashierOperationDialogComponent } from 'app/shared/payment-defaults/cashier-operation-dialog.component';
 /** Angular Imports */
 import { Component, OnInit } from '@angular/core';
 import { canPrintFixedDepositCertificate } from 'app/shared/print-documents/certificate-print-eligibility';
@@ -200,7 +201,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
   private calculateInterest() {
     const calculateInterestAccountDialogRef = this.dialog.open(CalculateInterestDialogComponent);
     calculateInterestAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+      if (response?.confirm) {
         this.fixedDepositsService
           .executeFixedDepositsAccountCommand(this.fixedDepositsAccountData.id, 'calculateInterest', {})
           .subscribe(() => {
@@ -214,11 +215,19 @@ export class FixedDepositAccountViewComponent implements OnInit {
    * Posts fixed deposit account's interest
    */
   private postInterest() {
-    const postInterestAccountDialogRef = this.dialog.open(PostInterestDialogComponent);
+    const postInterestAccountDialogRef = this.dialog.open(CashierOperationDialogComponent, {
+      data: {
+        title: 'labels.heading.Post Interest',
+        operation: 'INTEREST_POSTING',
+        accountId: this.fixedDepositsAccountData.id
+      }
+    });
     postInterestAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+      if (response?.confirm) {
         this.fixedDepositsService
-          .executeFixedDepositsAccountCommand(this.fixedDepositsAccountData.id, 'postInterest', {})
+          .executeFixedDepositsAccountCommand(this.fixedDepositsAccountData.id, 'postInterest', {
+            cashierId: response.cashierId
+          })
           .subscribe(() => {
             this.reload();
           });
@@ -235,7 +244,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
       data: { isEnable: true }
     });
     deleteSavingsAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+      if (response?.confirm) {
         this.savingsService
           .executeSavingsAccountUpdateCommand(this.fixedDepositsAccountData.id, 'updateWithHoldTax', {
             withHoldTax: true
@@ -256,7 +265,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
       data: { isEnable: false }
     });
     disableWithHoldTaxDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+      if (response?.confirm) {
         this.savingsService
           .executeSavingsAccountUpdateCommand(this.fixedDepositsAccountData.id, 'updateWithHoldTax', {
             withHoldTax: false

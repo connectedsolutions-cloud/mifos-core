@@ -90,7 +90,8 @@ export class EditTransactionComponent implements OnInit {
     this.editTransactionForm.patchValue({
       transactionDate: this.transactionTemplateData.date && new Date(this.transactionTemplateData.date),
       transactionAmount: this.transactionTemplateData.amount,
-      paymentTypeId: this.transactionTemplateData.paymentTypeId
+      paymentTypeId:
+        this.transactionTemplateData.paymentDetailData?.paymentType?.id ?? this.transactionTemplateData.paymentTypeId
     });
   }
 
@@ -107,7 +108,10 @@ export class EditTransactionComponent implements OnInit {
         '',
         Validators.required
       ],
-      paymentTypeId: ['']
+      paymentTypeId: [
+        '',
+        Validators.required
+      ]
     });
   }
 
@@ -117,11 +121,26 @@ export class EditTransactionComponent implements OnInit {
   addPaymentDetails() {
     this.showPaymentDetails = !this.showPaymentDetails;
     if (this.showPaymentDetails) {
-      this.editTransactionForm.addControl('accountNumber', new UntypedFormControl(''));
-      this.editTransactionForm.addControl('checkNumber', new UntypedFormControl(''));
-      this.editTransactionForm.addControl('routingCode', new UntypedFormControl(''));
-      this.editTransactionForm.addControl('receiptNumber', new UntypedFormControl(''));
-      this.editTransactionForm.addControl('bankNumber', new UntypedFormControl(''));
+      this.editTransactionForm.addControl(
+        'accountNumber',
+        new UntypedFormControl(this.transactionTemplateData.paymentDetailData?.accountNumber ?? '')
+      );
+      this.editTransactionForm.addControl(
+        'checkNumber',
+        new UntypedFormControl(this.transactionTemplateData.paymentDetailData?.checkNumber ?? '')
+      );
+      this.editTransactionForm.addControl(
+        'routingCode',
+        new UntypedFormControl(this.transactionTemplateData.paymentDetailData?.routingCode ?? '')
+      );
+      this.editTransactionForm.addControl(
+        'receiptNumber',
+        new UntypedFormControl(this.transactionTemplateData.paymentDetailData?.receiptNumber ?? '')
+      );
+      this.editTransactionForm.addControl(
+        'bankNumber',
+        new UntypedFormControl(this.transactionTemplateData.paymentDetailData?.bankNumber ?? '')
+      );
     } else {
       this.editTransactionForm.removeControl('accountNumber');
       this.editTransactionForm.removeControl('checkNumber');

@@ -1,4 +1,10 @@
 {
+  "savingsBridge": {
+    "savingsCredit": "Abono a ahorros",
+    "shareRedemption": "El importe del rescate se abona a la cuenta de ahorros vinculada. El retiro en efectivo o la transferencia bancaria se realiza después desde ahorros. Aquí no se genera un pago de caja o banco.",
+    "fixedDepositPayout": "El importe se abona a ahorros. El pago al cliente se realiza después mediante un retiro de efectivo o una transferencia bancaria desde ahorros. La reinversión sigue siendo interna.",
+    "destinationRequired": "Vincule una cuenta de ahorros activa del mismo cliente y moneda antes del rescate."
+  },
   "disbursalFlow": {
     "createCashPending": "Crear pendiente de fondos en efectivo",
     "pendingExists": "El pendiente de fondos ya existe. Ábralo para revisar su avance.",
@@ -5168,5 +5174,78 @@
   },
   "error.resource.notImplemented.type": "Error no implementado",
   "error.resource.notImplemented.message": "¡Funcionalidad no implementada!",
-  "error.resource.not.found": "Recurso no encontrado"
+  "error.resource.not.found": "Recurso no encontrado",
+  "loanCashier": {
+    "chequeBalance": "Custodia neta de cheques",
+    "chequeIn": "Cheque recibido",
+    "chequeOut": "Cheque entregado",
+    "title": "Movimiento de caja",
+    "committeeUnavailable": "La sesión que tiene los fondos del comité no está disponible. Resuelva su custodia antes de desembolsar.",
+    "loading": "Consultando sesiones de caja abiertas…",
+    "loadError": "No se pudieron consultar las sesiones de caja. Reintente antes de confirmar.",
+    "retry": "Reintentar",
+    "selectMethod": "Seleccione el tipo de pago para consultar el movimiento de caja.",
+    "nonCash": "Este pago no genera un movimiento de caja.",
+    "cashOut": "Al confirmar se registrará una salida de caja por",
+    "cashIn": "Al confirmar se registrará una entrada de caja por",
+    "cheque": "El cheque se registra en custodia de caja y no aumenta ni reduce el efectivo disponible.",
+    "noSessions": "No hay una sesión de caja abierta en esta oficina. Puede confirmar esta operación sin generar un movimiento de caja.",
+    "ownSession": "Su sesión de caja abierta",
+    "session": "Sesión de caja",
+    "selectSession": "Seleccione una sesión de caja abierta.",
+    "committeeSession": "Utilice la sesión que recibió los fondos del comité:",
+    "otherOperator": "Su usuario quedará registrado como quien confirmó el movimiento, por separado del empleado de la sesión.",
+    "confirmedBy": "Confirmado por",
+    "sessionEmployee": "Empleado de la sesión",
+    "differentOperator": "Confirmado por otro operador",
+    "CASH": "Efectivo",
+    "CHEQUE": "Cheque"
+  },
+  "paymentDefaults": {
+    "title": "Tipos de pago predeterminados",
+    "method": "Tipo de pago",
+    "required": "El tipo de pago es obligatorio",
+    "loadError": "No se pudieron cargar o guardar los tipos predeterminados. Revise sus permisos y la configuración.",
+    "retry": "Reintentar",
+    "saved": "Tipo de pago predeterminado guardado",
+    "filter": "Buscar operación o tipo de pago",
+    "cash": "Efectivo",
+    "nonCash": "Sin movimiento de efectivo",
+    "inherited": "Heredado",
+    "override": "Configurado en el producto",
+    "inherit": "Usar predeterminado de la institución",
+    "save": "Guardar",
+    "tenantHelp": "Estos tipos se aplican cuando una operación no tiene un tipo explícito ni una configuración en el producto.",
+    "productHelp": "Las cuentas de este producto heredan estos tipos para operaciones futuras. Se conservan los tipos de las transacciones existentes.",
+    "operations": {
+      "EXTERNAL": "Pago / cobro externo",
+      "DEPOSIT": "Depósito / fondos de apertura",
+      "WITHDRAWAL": "Retiro / pago al cierre",
+      "INTEREST_POSTING": "Abono de intereses",
+      "WITHDRAWAL_FEE": "Comisión por retiro",
+      "ANNUAL_FEE": "Comisión anual",
+      "WAIVE_CHARGES": "Condonación de cargos de ahorro",
+      "PAY_CHARGE": "Pago de cargos de ahorro",
+      "OVERDRAFT_INTEREST": "Intereses por sobregiro",
+      "REINVESTMENT": "Reinversión",
+      "CLIENT_WAIVER": "Condonación de cargos del cliente",
+      "INTERNAL_TRANSFER": "Transferencia interna entre cuentas"
+    },
+    "transferHelp": "Esta transferencia entre cuentas utiliza el tipo de pago configurado en el producto."
+  },
+  "cashierRouting": {
+    "finalAmount": "el importe final entregado, validado al confirmar.",
+    "correction": "Las correcciones conservan la sesión de caja y confirmación originales. La sesión debe seguir abierta.",
+    "feeAccountingOnly": "Estas comisiones se cobraron al desembolsar. Este registro es solo contable y no vuelve a cobrar dinero por caja.",
+    "bankMovement": {
+      "loan_customer_refund": "Devolución al cliente de crédito",
+      "loan_returned_funds": "Fondos devueltos al crédito",
+      "savings_bank_deposit": "Depósito de ahorro",
+      "savings_bank_withdrawal": "Retiro de ahorro",
+      "fixed_deposit_funding": "Apertura de depósito a plazo",
+      "fixed_deposit_maturity_payout": "Pago de depósito a plazo",
+      "recurring_deposit_contribution": "Abono a ahorro programado",
+      "recurring_deposit_payout": "Pago de ahorro programado"
+    }
+  }
 }

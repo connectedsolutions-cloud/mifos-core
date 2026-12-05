@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, Input } from '@angular/core';
+import { Optional, Component, OnInit, Input } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -11,6 +11,8 @@ import { Currency } from 'app/shared/models/general.model';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { FormatNumberPipe } from '../../../../pipes/format-number.pipe';
+import { CashierSessionService } from 'app/teller/cashier-session.service';
+import { LoanCashierNoticeComponent } from 'app/teller/loan-cashier-notice.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { MatCheckbox } from '@angular/material/checkbox';
 
@@ -23,6 +25,7 @@ import { MatCheckbox } from '@angular/material/checkbox';
   styleUrls: ['./disburse.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
+    LoanCashierNoticeComponent,
     MatCheckbox,
     MatSlideToggle,
     CdkTextareaAutosize,
@@ -58,7 +61,8 @@ export class DisburseComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private dateUtils: Dates,
-    private settingsService: SettingsService
+    private settingsService: SettingsService,
+    @Optional() private cashierSessions: CashierSessionService = null
   ) {
     this.loanId = this.route.snapshot.params['loanId'];
   }
@@ -180,6 +184,10 @@ export class DisburseComponent implements OnInit {
 
   /** Submits the disbursement form */
   submit() {
+    if (this.disbursementLoanForm.invalid) {
+      this.disbursementLoanForm.markAllAsTouched();
+      return;
+    }
     if (!this.configuredPaymentMethod) {
       return;
     }
@@ -205,6 +213,7 @@ export class DisburseComponent implements OnInit {
     data['transactionAmount'] = Number(this.dataObject.amount);
     data['paymentTypeId'] = this.configuredPaymentMethod.id;
     this.loanService.loanActionButtons(this.loanId, 'disburse', data).subscribe((response: any) => {
+      this.cashierSessions?.refreshSession();
       this.router.navigate(['../../general'], { relativeTo: this.route, queryParams: { loanRefresh: Date.now() } });
     });
   }

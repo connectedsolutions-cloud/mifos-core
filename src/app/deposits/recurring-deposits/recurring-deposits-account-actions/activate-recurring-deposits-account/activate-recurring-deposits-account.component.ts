@@ -62,6 +62,10 @@ export class ActivateRecurringDepositsAccountComponent implements OnInit {
    */
   createActivateRecurringDepositsAccountForm() {
     this.activateRecurringDepositsAccountForm = this.formBuilder.group({
+      paymentTypeId: [
+        null,
+        Validators.required
+      ],
       activatedOnDate: [
         '',
         Validators.required

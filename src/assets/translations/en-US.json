@@ -1,4 +1,10 @@
 {
+  "savingsBridge": {
+    "savingsCredit": "Savings credit",
+    "shareRedemption": "Redemption proceeds are credited to the linked savings account. Cash withdrawal or bank transfer is a separate savings action. No cashier or bank payout is created here.",
+    "fixedDepositPayout": "Proceeds are credited to savings. Pay the client through a separate savings cash withdrawal or bank transfer. Reinvestment remains internal.",
+    "destinationRequired": "Link an active savings account for this client and currency before redeeming."
+  },
   "disbursalFlow": {
     "createCashPending": "Create cash funding pending item",
     "pendingExists": "The funding pending item already exists. Open it to review its progress.",
@@ -5234,5 +5240,78 @@
     "refinancing": "Refinancing evidence",
     "recalculation": "Recalculation and variable installments"
   },
-  "error.resource.not.found": "Resource not found"
+  "error.resource.not.found": "Resource not found",
+  "loanCashier": {
+    "chequeBalance": "Net cheque custody",
+    "chequeIn": "Cheque received",
+    "chequeOut": "Cheque delivered",
+    "title": "Cashier movement",
+    "committeeUnavailable": "The session holding these committee funds is unavailable. Reopen or resolve its custody before disbursement.",
+    "loading": "Checking open cashier sessions…",
+    "loadError": "Cashier sessions could not be checked. Retry before confirming.",
+    "retry": "Retry",
+    "selectMethod": "Select a payment method to check the cashier movement.",
+    "nonCash": "This payment does not create a cashier movement.",
+    "cashOut": "Confirming will record a cashier outflow of",
+    "cashIn": "Confirming will record a cashier receipt of",
+    "cheque": "This cheque is recorded in cashier custody and does not increase or reduce available physical cash.",
+    "noSessions": "No cashier session is open in this office. You can confirm this action without creating a cashier movement.",
+    "ownSession": "Your open cashier session",
+    "session": "Cashier session",
+    "selectSession": "Select an open cashier session.",
+    "committeeSession": "Use the session that received the committee funds:",
+    "otherOperator": "Your user will be recorded as the person who confirmed this movement, separately from the session employee.",
+    "confirmedBy": "Confirmed by",
+    "sessionEmployee": "Session employee",
+    "differentOperator": "Confirmed by another operator",
+    "CASH": "Cash",
+    "CHEQUE": "Cheque"
+  },
+  "paymentDefaults": {
+    "title": "Default payment methods",
+    "method": "Payment method",
+    "required": "A payment method is required",
+    "loadError": "Unable to load or save payment defaults. Check your access and configuration.",
+    "retry": "Retry",
+    "saved": "Payment default saved",
+    "filter": "Find operation or payment method",
+    "cash": "Cash",
+    "nonCash": "Noncash",
+    "inherited": "Inherited",
+    "override": "Product override",
+    "inherit": "Use tenant default",
+    "save": "Save",
+    "tenantHelp": "These methods apply when an operation has no explicit method or product override.",
+    "productHelp": "Accounts using this product inherit these methods for future transactions. Existing transaction methods are preserved.",
+    "operations": {
+      "EXTERNAL": "External payment / receipt",
+      "DEPOSIT": "Deposit / opening funding",
+      "WITHDRAWAL": "Withdrawal / closure payout",
+      "INTEREST_POSTING": "Interest posting",
+      "WITHDRAWAL_FEE": "Withdrawal fee",
+      "ANNUAL_FEE": "Annual fee",
+      "WAIVE_CHARGES": "Savings charge waiver",
+      "PAY_CHARGE": "Savings charge payment",
+      "OVERDRAFT_INTEREST": "Overdraft interest",
+      "REINVESTMENT": "Reinvestment",
+      "CLIENT_WAIVER": "Client charge waiver",
+      "INTERNAL_TRANSFER": "Internal account transfer"
+    },
+    "transferHelp": "This account transfer uses the product’s configured payment method."
+  },
+  "cashierRouting": {
+    "finalAmount": "the final delivered amount, validated when confirmed.",
+    "correction": "Corrections keep the original cashier session and confirmation history. Its session must still be open.",
+    "feeAccountingOnly": "These fees were collected at disbursal. This records accounting only and does not collect money through a cashier again.",
+    "bankMovement": {
+      "loan_customer_refund": "Loan customer refund",
+      "loan_returned_funds": "Returned loan funds",
+      "savings_bank_deposit": "Savings deposit",
+      "savings_bank_withdrawal": "Savings withdrawal",
+      "fixed_deposit_funding": "Fixed deposit funding",
+      "fixed_deposit_maturity_payout": "Fixed deposit payout",
+      "recurring_deposit_contribution": "Recurring deposit contribution",
+      "recurring_deposit_payout": "Recurring deposit payout"
+    }
+  }
 }

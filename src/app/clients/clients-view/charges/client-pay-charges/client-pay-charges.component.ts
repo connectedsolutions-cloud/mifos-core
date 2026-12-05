@@ -58,6 +58,10 @@ export class ClientPayChargesComponent implements OnInit {
    */
   setTransactionForm() {
     this.transactionForm = this.formBuilder.group({
+      paymentTypeId: [
+        '',
+        Validators.required
+      ],
       amount: [
         this.transactionData.amount,
         Validators.required

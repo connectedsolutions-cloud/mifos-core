@@ -19,6 +19,11 @@
             <strong>{{ 'labels.commons.required' | translate }}</strong>
           </mat-error>
         </mat-form-field>
+        <mifosx-payment-method-field
+          [form]="postInterestSavingsAccountForm"
+          operation="INTEREST_POSTING"
+          [fixedMethod]="true"
+        ></mifosx-payment-method-field>
       </mat-card-content>
 
       <mat-card-actions class="layout-row align-center gap-5px responsive-column">
