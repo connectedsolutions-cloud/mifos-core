@@ -1,4 +1,10 @@
 {
+  "savingsBridge": {
+    "savingsCredit": "Savings credit",
+    "shareRedemption": "Redemption proceeds are credited to the linked savings account. Cash withdrawal or bank transfer is a separate savings action. No cashier or bank payout is created here.",
+    "fixedDepositPayout": "Proceeds are credited to savings. Pay the client through a separate savings cash withdrawal or bank transfer. Reinvestment remains internal.",
+    "destinationRequired": "Link an active savings account for this client and currency before redeeming."
+  },
   "disbursalFlow": {
     "createCashPending": "Create cash funding pending item",
     "pendingExists": "The funding pending item already exists. Open it to review its progress.",
@@ -5298,6 +5304,8 @@
     "correction": "Corrections keep the original cashier session and confirmation history. Its session must still be open.",
     "feeAccountingOnly": "These fees were collected at disbursal. This records accounting only and does not collect money through a cashier again.",
     "bankMovement": {
+      "loan_customer_refund": "Loan customer refund",
+      "loan_returned_funds": "Returned loan funds",
       "savings_bank_deposit": "Savings deposit",
       "savings_bank_withdrawal": "Savings withdrawal",
       "fixed_deposit_funding": "Fixed deposit funding",

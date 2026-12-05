@@ -88,6 +88,10 @@ export class RedeemSharesComponent implements OnInit {
    * if successful redirects to the share account.
    */
   submit() {
+    if (this.redeemSharesForm.invalid || !this.sharesAccountData?.savingsAccountId) {
+      this.redeemSharesForm.markAllAsTouched();
+      return;
+    }
     const redeemSharesFormData = this.redeemSharesForm.value;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;

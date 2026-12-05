@@ -1,4 +1,10 @@
 {
+  "savingsBridge": {
+    "savingsCredit": "Abono a ahorros",
+    "shareRedemption": "El importe del rescate se abona a la cuenta de ahorros vinculada. El retiro en efectivo o la transferencia bancaria se realiza después desde ahorros. Aquí no se genera un pago de caja o banco.",
+    "fixedDepositPayout": "El importe se abona a ahorros. El pago al cliente se realiza después mediante un retiro de efectivo o una transferencia bancaria desde ahorros. La reinversión sigue siendo interna.",
+    "destinationRequired": "Vincule una cuenta de ahorros activa del mismo cliente y moneda antes del rescate."
+  },
   "recoveryReceipt": {
     "unsupportedLoan": "Seleccione un préstamo ordinario activo. Para refinanciamientos, utilice su flujo de devolución existente.",
     "bankMovement": "Movimiento bancario",
@@ -4345,6 +4351,8 @@
     "correction": "Las correcciones conservan la sesión de caja y confirmación originales. La sesión debe seguir abierta.",
     "feeAccountingOnly": "Estas comisiones se cobraron al desembolsar. Este registro es solo contable y no vuelve a cobrar dinero por caja.",
     "bankMovement": {
+      "loan_customer_refund": "Devolución al cliente de crédito",
+      "loan_returned_funds": "Fondos devueltos al crédito",
       "savings_bank_deposit": "Depósito de ahorro",
       "savings_bank_withdrawal": "Retiro de ahorro",
       "fixed_deposit_funding": "Apertura de depósito a plazo",

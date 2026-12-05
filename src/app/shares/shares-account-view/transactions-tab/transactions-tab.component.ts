@@ -53,7 +53,8 @@ export class TransactionsTabComponent implements OnInit {
     'totalShares',
     'purchasedOrRedeemedPrice',
     'chargeAmount',
-    'amountRecievedOrReturned'
+    'amountRecievedOrReturned',
+    'savingsCredit'
   ];
 
   /**

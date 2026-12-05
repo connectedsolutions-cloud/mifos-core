@@ -63,7 +63,9 @@ export class CloseFixedDepositsAccountComponent implements OnInit {
   ) {
     this.route.data.subscribe((data: { fixedDepositsAccountActionData: any }) => {
       this.savingsAccountsData = data.fixedDepositsAccountActionData.savingsAccounts;
-      this.onAccountClosureOptions = data.fixedDepositsAccountActionData.onAccountClosureOptions;
+      this.onAccountClosureOptions = data.fixedDepositsAccountActionData.onAccountClosureOptions.filter(
+        (option: any) => option.id !== 100
+      );
       this.maturityAmount = data.fixedDepositsAccountActionData.maturityAmount;
     });
     this.accountId = this.route.parent.snapshot.params['fixedDepositAccountId'];
@@ -76,6 +78,7 @@ export class CloseFixedDepositsAccountComponent implements OnInit {
     this.maxDate = this.settingsService.businessDate;
     this.createCloseOnMaturityAccountForm();
     this.addTransferDetails();
+    this.closeOnMaturityAccountForm.get('onAccountClosureId').setValue(200);
   }
 
   /**
@@ -83,10 +86,6 @@ export class CloseFixedDepositsAccountComponent implements OnInit {
    */
   createCloseOnMaturityAccountForm() {
     this.closeOnMaturityAccountForm = this.formBuilder.group({
-      paymentTypeId: [
-        '',
-        Validators.required
-      ],
       closedOnDate: [
         '',
         Validators.required
@@ -123,6 +122,10 @@ export class CloseFixedDepositsAccountComponent implements OnInit {
    * if successful redirects to the fd account.
    */
   submit() {
+    if (this.closeOnMaturityAccountForm.invalid) {
+      this.closeOnMaturityAccountForm.markAllAsTouched();
+      return;
+    }
     const closeOnMaturityAccountFormData = this.closeOnMaturityAccountForm.value;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;

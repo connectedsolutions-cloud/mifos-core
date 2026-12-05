@@ -164,7 +164,14 @@
             [form]="repaymentLoanForm"
             [loanId]="loanId"
             [currencyCode]="currency?.code || ''"
-            [enabled]="command === 'repayment' || command === 'recoveryrepayment'"
+            [enabled]="['repayment', 'recoveryrepayment', 'merchantIssuedRefund', 'payoutRefund'].includes(command)"
+            [optionsUrl]="
+              command === 'merchantIssuedRefund' || command === 'payoutRefund'
+                ? '/loans/' + loanId + '/refund-cashier-session-options'
+                : command === 'recoveryrepayment'
+                  ? '/loans/' + loanId + '/recovery-cashier-session-options'
+                  : ''
+            "
           ></mifosx-loan-cashier-notice>
 
           <mat-form-field>

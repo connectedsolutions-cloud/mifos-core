@@ -39,6 +39,13 @@
             [operation]="'EXTERNAL'"
           ></mifosx-payment-method-field>
 
+          <mifosx-loan-cashier-notice
+            [form]="recoveryRepaymentLoanForm"
+            [optionsUrl]="'/loans/' + loanId + '/recovery-cashier-session-options'"
+            [currencyCode]="currency?.code || ''"
+            direction="in"
+          ></mifosx-loan-cashier-notice>
+
           <div class="flex-fill">
             <span class="expandcollapsebutton m-l-10 m-t-40 flex-75" (click)="addPaymentDetails()">
               <mat-slide-toggle>
@@ -90,7 +97,7 @@
             mat-raised-button
             color="primary"
             [disabled]="!recoveryRepaymentLoanForm.valid"
-            *mifosxHasPermission="'REPAYMENT_LOAN'"
+            *mifosxHasPermission="'RECOVERYPAYMENT_LOAN'"
           >
             {{ 'labels.buttons.Submit' | translate }}
           </button>

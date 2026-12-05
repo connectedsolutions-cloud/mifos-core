@@ -44,6 +44,13 @@
           </mat-form-field>
         </div>
 
+        <mifosx-loan-cashier-notice
+          [form]="creditBalanceLoanForm"
+          [optionsUrl]="'/loans/' + loanId + '/refund-cashier-session-options'"
+          [currencyCode]="currency?.code || ''"
+          direction="out"
+        ></mifosx-loan-cashier-notice>
+
         <mat-card-actions class="layout-row align-center gap-5px responsive-column">
           <button type="button" mat-raised-button [routerLink]="['../../general']">
             {{ 'labels.buttons.Cancel' | translate }}
