@@ -147,7 +147,7 @@ export class ChargesTabComponent implements OnInit {
       }),
       new DatepickerBase({
         controlName: 'dueDate',
-        label: 'Payment Date',
+        label: 'Transaction Date',
         value: '',
         type: 'date',
         required: true
@@ -164,7 +164,8 @@ export class ChargesTabComponent implements OnInit {
               ? 'WITHDRAWAL_FEE'
               : 'PAY_CHARGE'
       },
-      title: `Pay Charge ${chargeId}`,
+      title: 'labels.buttons.Pay',
+      titleId: chargeId,
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };

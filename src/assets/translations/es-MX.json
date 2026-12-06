@@ -1,4 +1,10 @@
 {
+  "savingsTransactionExport": {
+    "title": "PDF de transacciones de ahorro",
+    "scope": "Exporta todas las transacciones del período seleccionado, incluidas las revertidas. No aplica los filtros de ocultación de la lista.",
+    "dateRange": "La fecha inicial debe ser anterior o igual a la fecha final.",
+    "error": "No se pudo generar el PDF. Verifique su acceso al reporte o intente nuevamente."
+  },
   "savingsBridge": {
     "savingsCredit": "Abono a ahorros",
     "shareRedemption": "El importe del rescate se abona a la cuenta de ahorros vinculada. El retiro en efectivo o la transferencia bancaria se realiza después desde ahorros. Aquí no se genera un pago de caja o banco.",

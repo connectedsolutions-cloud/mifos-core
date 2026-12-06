@@ -37,12 +37,24 @@
     </mat-form-field>
   </div>
 
+  <p>{{ 'savingsTransactionExport.scope' | translate }}</p>
+  <p *ngIf="transactionsReportForm.hasError('dateRange')" role="alert">
+    {{ 'savingsTransactionExport.dateRange' | translate }}
+  </p>
+  <p *ngIf="exportError" role="alert">{{ 'savingsTransactionExport.error' | translate }}</p>
   <div class="generate-button layout-row layout-xs-column layout-align-center gap-5percent">
     <button type="button" mat-raised-button [routerLink]="['../']">{{ 'labels.buttons.Cancel' | translate }}</button>
-    <button mat-raised-button color="primary" [disabled]="!transactionsReportForm.valid">
+    <button mat-raised-button color="primary" [disabled]="!transactionsReportForm.valid || generating">
       <fa-icon icon="cogs" class="m-r-10"></fa-icon>{{ 'labels.buttons.Generate Report' | translate }} &nbsp;
     </button>
   </div>
 </form>
 
-<iframe *ngIf="!hideOutput" [src]="pentahoUrl" frameborder="0" width="100%" height="750px;"></iframe>
+<iframe
+  *ngIf="!hideOutput"
+  [src]="pdfUrl"
+  [title]="'savingsTransactionExport.title' | translate"
+  frameborder="0"
+  width="100%"
+  height="750px"
+></iframe>

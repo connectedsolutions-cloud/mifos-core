@@ -111,6 +111,18 @@ export class ReportsService {
       .pipe(map((response: any) => new ChartData(response)));
   }
 
+  /** PDF from a registered Table report; authenticated HTTP interceptors supply the tenant. */
+  getTableRunReportPdfData(reportName: string, formData: Record<string, string>): Observable<any> {
+    let params = new HttpParams().set('exportPDF', 'true');
+    for (const [
+      key,
+      value
+    ] of Object.entries(formData)) {
+      params = params.set(key, value);
+    }
+    return this.http.get(`/runreports/${reportName}`, { params, responseType: 'arraybuffer', observe: 'response' });
+  }
+
   /**
    * Run Report Data for Pentaho.
    * @param {any} reportName report name

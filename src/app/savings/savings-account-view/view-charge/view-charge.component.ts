@@ -83,7 +83,7 @@ export class ViewChargeComponent {
       }),
       new DatepickerBase({
         controlName: 'dueDate',
-        label: 'Payment Date',
+        label: 'Transaction Date',
         value: '',
         type: 'date',
         required: true

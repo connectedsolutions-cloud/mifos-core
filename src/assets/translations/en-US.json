@@ -1,4 +1,10 @@
 {
+  "savingsTransactionExport": {
+    "title": "Savings transactions PDF",
+    "scope": "Export all transactions in the selected date range, including reversed entries. List hide filters do not apply.",
+    "dateRange": "From Date must be on or before To Date.",
+    "error": "Could not generate the PDF. Check your report access or try again."
+  },
   "savingsBridge": {
     "savingsCredit": "Savings credit",
     "shareRedemption": "Redemption proceeds are credited to the linked savings account. Cash withdrawal or bank transfer is a separate savings action. No cashier or bank payout is created here.",

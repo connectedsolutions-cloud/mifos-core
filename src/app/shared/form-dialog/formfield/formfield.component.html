@@ -1,7 +1,7 @@
 <div [formGroup]="form" class="flex-fill">
   <div *ngIf="formfield.controlType === 'input' || formfield.controlType === 'select'" class="flex-fill">
     <mat-form-field class="flex-fill">
-      <mat-label>{{ formfield.label }}</mat-label>
+      <mat-label>{{ formfield.label | translateKey: 'inputs' }}</mat-label>
 
       <input
         *ngIf="formfield.controlType === 'input'"
@@ -47,14 +47,14 @@
       </mat-select>
 
       <mat-error *ngIf="form.controls[formfield.controlName].hasError('required')">
-        {{ formfield.label }} {{ 'labels.commons.is' | translate }}
+        {{ formfield.label | translateKey: 'inputs' }} {{ 'labels.commons.is' | translate }}
         <strong>{{ 'labels.commons.required' | translate }}</strong>
       </mat-error>
     </mat-form-field>
   </div>
 
   <mat-form-field class="flex-fill" Fill *ngIf="formfield.controlType === 'datepicker'" (click)="datePicker.open()">
-    <mat-label>{{ formfield.label }}</mat-label>
+    <mat-label>{{ formfield.label | translateKey: 'inputs' }}</mat-label>
     <input
       matInput
       [matDatepicker]="datePicker"
@@ -66,13 +66,13 @@
     <mat-datepicker-toggle matSuffix [for]="datePicker"></mat-datepicker-toggle>
     <mat-datepicker #datePicker></mat-datepicker>
     <mat-error *ngIf="form.controls[formfield.controlName].hasError('required')">
-      {{ formfield.label }} {{ 'labels.commons.is' | translate }}
+      {{ formfield.label | translateKey: 'inputs' }} {{ 'labels.commons.is' | translate }}
       <strong>{{ 'labels.commons.required' | translate }}</strong>
     </mat-error>
   </mat-form-field>
 
   <mat-form-field class="flex-fill" Fill *ngIf="formfield.controlType === 'datetimepicker'" (click)="datePicker.open()">
-    <mat-label>{{ formfield.label }}</mat-label>
+    <mat-label>{{ formfield.label | translateKey: 'inputs' }}</mat-label>
     <input
       matInput
       type="datetime-local"
@@ -82,7 +82,7 @@
       [required]="formfield.required"
     />
     <mat-error *ngIf="form.controls[formfield.controlName].hasError('required')">
-      {{ formfield.label }} {{ 'labels.commons.is' | translate }}
+      {{ formfield.label | translateKey: 'inputs' }} {{ 'labels.commons.is' | translate }}
       <strong>{{ 'labels.commons.required' | translate }}</strong>
     </mat-error>
   </mat-form-field>
@@ -94,6 +94,6 @@
     [formControlName]="formfield.controlName"
     [required]="formfield.required"
   >
-    {{ formfield.label }}
+    {{ formfield.label | translateKey: 'inputs' }}
   </mat-checkbox>
 </div>

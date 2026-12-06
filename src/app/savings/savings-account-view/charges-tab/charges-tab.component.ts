@@ -98,6 +98,11 @@ export class ChargesTabComponent implements OnInit {
    * @param {Dates} dateUtils Date Utils.
    * @param {SettingsService} settingsService Setting service
    */
+  formatChargeMonthDay(value: number[] | string | null | undefined): string {
+    if (Array.isArray(value)) return value.join('/');
+    return value ? value.replace(/^--/, '').replace('-', '/') : '';
+  }
+
   constructor(
     private savingsService: SavingsService,
     private route: ActivatedRoute,
@@ -148,7 +153,7 @@ export class ChargesTabComponent implements OnInit {
       }),
       new DatepickerBase({
         controlName: 'dueDate',
-        label: 'Payment Date',
+        label: 'Transaction Date',
         value: '',
         type: 'date',
         required: true
@@ -165,7 +170,8 @@ export class ChargesTabComponent implements OnInit {
               ? 'WITHDRAWAL_FEE'
               : 'PAY_CHARGE'
       },
-      title: `Pay Charge ${chargeId}`,
+      title: 'labels.buttons.Pay',
+      titleId: chargeId,
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };

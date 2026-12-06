@@ -73,8 +73,12 @@ import { InvoiceWidgetComponent } from '../invoice-widget/invoice-widget.compone
   ]
 })
 export class OperacionesComponent implements OnInit, OnDestroy {
-  @ViewChild(MatPaginator) paginator!: MatPaginator;
-  @ViewChild(MatSort) sort!: MatSort;
+  @ViewChild(MatPaginator) set paginator(value: MatPaginator) {
+    this.dataSource.paginator = value;
+  }
+  @ViewChild(MatSort) set sort(value: MatSort) {
+    this.dataSource.sort = value;
+  }
 
   private destroy$ = new Subject<void>();
   /** Incremented on each loadData() so only the latest load applies its result. */
@@ -304,8 +308,6 @@ export class OperacionesComponent implements OnInit, OnDestroy {
             this.refreshTotals(items);
             this.dataSource.data = items;
             this.applyFilter();
-            this.dataSource.paginator = this.paginator;
-            this.dataSource.sort = this.sort;
             this.refreshInvoiceStatuses(items);
             this.refreshPendingTellerVaultTransfer();
             this.refreshPendingRequerirFondos();
