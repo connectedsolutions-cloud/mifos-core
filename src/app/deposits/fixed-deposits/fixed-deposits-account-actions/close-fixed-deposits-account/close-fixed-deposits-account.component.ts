@@ -104,7 +104,7 @@ export class CloseFixedDepositsAccountComponent implements OnInit {
    */
   addTransferDetails() {
     this.closeOnMaturityAccountForm.get('onAccountClosureId').valueChanges.subscribe((id: any) => {
-      if (id === 200) {
+      if (id === 200 || id === 400) {
         this.closeOnMaturityAccountForm.addControl(
           'toSavingsAccountId',
           new UntypedFormControl('', Validators.required)
