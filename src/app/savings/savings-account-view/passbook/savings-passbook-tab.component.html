@@ -1,6 +1,8 @@
 <h3 #heading tabindex="-1">{{ 'labels.inputs.Passbook' | translate }}</h3>
 <p *ngIf="message" class="passbook-message">{{ message }}</p>
 
+<p *ngIf="historySelectionMissing" role="alert">{{ 'savingsHistory.passbookMissing' | translate }}</p>
+
 <form [formGroup]="lookupForm" (ngSubmit)="lookup()" class="passbook-row">
   <mat-form-field>
     <mat-label>{{ 'labels.inputs.Passbook Number' | translate }}</mat-label>
@@ -114,4 +116,22 @@
 <section *ngIf="selected?.lines?.length">
   <h4>{{ 'labels.inputs.Printed Lines' | translate }}</h4>
   <pre *ngFor="let line of selected.lines">{{ line.pageNumber }}:{{ line.lineInPage }} {{ line.renderedText }}</pre>
+</section>
+
+<section
+  *ngIf="selected?.events?.length"
+  class="passbook-event-history"
+  [attr.aria-label]="'savingsHistory.title' | translate"
+>
+  <h4>{{ 'savingsHistory.title' | translate }}</h4>
+  <article
+    *ngFor="let event of selected.events"
+    [class.selected]="selectedEventId === '' + event.id"
+    [attr.aria-current]="selectedEventId === '' + event.id ? 'true' : null"
+  >
+    <h5>{{ 'savingsHistory.events.passbook.' + event.type | translate }} #{{ event.id }}</h5>
+    <p>{{ event.effectiveDate | dateFormat }}</p>
+    <p *ngIf="event.reasonText">{{ event.reasonText }}</p>
+    <p *ngIf="event.priorStatus || event.newStatus">{{ event.priorStatus }} → {{ event.newStatus }}</p>
+  </article>
 </section>

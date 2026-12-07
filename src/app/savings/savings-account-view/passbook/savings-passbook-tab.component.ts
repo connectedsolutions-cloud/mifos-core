@@ -1,4 +1,5 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { Dates } from 'app/core/utils/dates';
@@ -18,6 +19,10 @@ import { isExactPassbookNumber } from './passbook-print.logic';
 })
 export class SavingsPassbookTabComponent implements OnInit {
   @ViewChild('heading') heading: ElementRef<HTMLHeadingElement>;
+
+  private readonly destroyRef = inject(DestroyRef);
+  historySelectionMissing = false;
+  selectedEventId = '';
 
   accountId: string;
   accountNo = '';
@@ -93,6 +98,9 @@ export class SavingsPassbookTabComponent implements OnInit {
 
   ngOnInit() {
     this.reload();
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      if (this.passbooks.length) this.openRequestedBook();
+    });
     if (history.state?.focusPassbook) {
       setTimeout(() => this.heading?.nativeElement.focus());
     }
@@ -101,16 +109,26 @@ export class SavingsPassbookTabComponent implements OnInit {
   reload() {
     this.savingsService.listSavingsPassbooks(this.accountId).subscribe((books) => {
       this.passbooks = books || [];
-      const active = this.passbooks.find((book) => book.status === 'ACTIVE');
-      if (active) {
-        this.open(active.id);
-      }
+      this.openRequestedBook();
     });
+  }
+
+  private openRequestedBook(): void {
+    const requested = this.route.snapshot.queryParamMap.get('passbookId');
+    this.selectedEventId = this.route.snapshot.queryParamMap.get('eventId') || '';
+    const book = requested
+      ? this.passbooks.find((item) => String(item.id) === requested)
+      : this.passbooks.find((item) => item.status === 'ACTIVE');
+    this.historySelectionMissing = !!requested && !book;
+    if (book) this.open(book.id);
+    else this.selected = null;
   }
 
   open(passbookId: number) {
     this.savingsService.getSavingsPassbook(this.accountId, passbookId).subscribe((book) => {
       this.selected = book;
+      this.historySelectionMissing =
+        !!this.selectedEventId && !(book.events || []).some((event: any) => String(event.id) === this.selectedEventId);
       this.message = '';
     });
   }

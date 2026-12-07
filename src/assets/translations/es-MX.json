@@ -5253,5 +5253,188 @@
       "recurring_deposit_contribution": "Abono a ahorro programado",
       "recurring_deposit_payout": "Pago de ahorro programado"
     }
+  },
+  "savingsHistory": {
+    "title": "Historial",
+    "description": "Actividad de la cuenta y los registros que respaldan cada evento.",
+    "refresh": "Actualizar",
+    "category": "Tipo de evento",
+    "from": "Desde",
+    "to": "Hasta",
+    "showAccruals": "Mostrar devengamientos",
+    "dailyAccruals": "Devengamientos diarios",
+    "reset": "Limpiar filtros",
+    "coverage": "Incluye transacciones registradas, hitos disponibles de la cuenta y eventos de libretas. Los cambios anteriores que no se conservaron no se pueden reconstruir. Los filtros no cambian los saldos ni los intereses devengados.",
+    "sources": "Cobertura del historial",
+    "loading": "Cargando historial de la cuenta…",
+    "loadingEvidence": "Cargando respaldos…",
+    "loadError": "No se pudo cargar el historial. Revise la conexión e intente de nuevo.",
+    "restricted": "No tiene permiso para ver este registro.",
+    "retry": "Reintentar",
+    "empty": "Ningún evento coincide con estos filtros",
+    "emptyHelp": "Limpie los filtros de fecha o evento, o active Mostrar devengamientos para incluir el interés diario.",
+    "pagination": "Páginas del historial",
+    "eventDetail": "Detalle del evento",
+    "unknownEvent": "Evento registrado",
+    "reversal": "Reversión",
+    "reversed": "Original revertido",
+    "availability": "Solo fondos disponibles",
+    "effectiveDate": "Fecha efectiva",
+    "recordedAt": "Fecha de registro",
+    "actor": "Registrado por",
+    "balance": "Saldo registrado después de la transacción",
+    "evidence": "Registros de respaldo",
+    "passbookMissing": "La libreta o el evento solicitado no está disponible en esta cuenta.",
+    "categories": {
+      "all": "Todos los eventos",
+      "transaction": "Transacciones",
+      "lifecycle": "Hitos de la cuenta",
+      "passbook": "Libretas"
+    },
+    "source": {
+      "transactions": "Transacciones",
+      "lifecycle": "Ciclo de la cuenta",
+      "passbooks": "Libretas",
+      "transfers": "Transferencias internas",
+      "journals": "Partidas contables",
+      "cashier": "Custodia en caja",
+      "treasury": "Movimientos bancarios",
+      "charges": "Cargos",
+      "tax": "Retención de ISR"
+    },
+    "status": {
+      "available": "Disponible",
+      "milestones_only": "Solo hitos",
+      "restricted": "Restringido",
+      "unavailable": "No se pudo cargar",
+      "not_recorded": "Sin registro vinculado"
+    },
+    "kinds": {
+      "transaction": "Transacción de ahorro",
+      "transfer": "Transferencia interna",
+      "journal": "Partida contable",
+      "passbook": "Libreta",
+      "account": "Detalle de la cuenta",
+      "cashier": "Movimiento de caja",
+      "treasury": "Movimiento bancario",
+      "charge": "Cargo",
+      "tax": "Retención de ISR"
+    },
+    "events": {
+      "transaction": {
+        "1": "Depósito",
+        "2": "Retiro",
+        "3": "Interés contabilizado / capitalizado",
+        "4": "Comisión de retiro",
+        "5": "Comisión anual",
+        "6": "Cargo condonado",
+        "7": "Cargo pagado",
+        "8": "Abono de dividendo / rendimiento",
+        "10": "Interés devengado",
+        "12": "Traslado de oficina iniciado",
+        "13": "Traslado de oficina aprobado",
+        "14": "Traslado de oficina retirado",
+        "15": "Traslado de oficina rechazado",
+        "16": "Castigo",
+        "17": "Interés de sobregiro",
+        "18": "Retención de ISR",
+        "19": "Traspaso de fondos inactivos",
+        "20": "Monto retenido",
+        "21": "Monto liberado"
+      },
+      "lifecycle": {
+        "submitted": "Solicitud presentada",
+        "approved": "Solicitud aprobada",
+        "activated": "Cuenta activada",
+        "rejected": "Solicitud rechazada",
+        "withdrawn": "Solicitud retirada",
+        "closed": "Cuenta cerrada"
+      },
+      "passbook": {
+        "IMPORT": "Libreta importada",
+        "ISSUE": "Libreta emitida",
+        "PRINT": "Impresión confirmada",
+        "MARK_FULL": "Libreta marcada como llena",
+        "REPLACE": "Libreta reemplazada",
+        "MARK_LOST": "Libreta marcada como perdida",
+        "MARK_DAMAGED": "Libreta marcada como dañada",
+        "DEACTIVATE": "Libreta desactivada",
+        "CANCEL_ON_ACCOUNT_CLOSE": "Libreta cancelada por cierre",
+        "CORRECT_CURSOR": "Posición de impresión corregida"
+      }
+    },
+    "fields": {
+      "original_transaction_id": "Transacción original",
+      "release_id_of_hold_amount": "Transacción de liberación",
+      "reason_for_block": "Motivo",
+      "submitted_on_date": "Fecha de envío",
+      "passbook_number": "Número de libreta",
+      "reason_text": "Motivo",
+      "prior_status_enum": "Estado anterior",
+      "new_status_enum": "Estado nuevo",
+      "prior_page_number": "Página anterior",
+      "new_page_number": "Página nueva",
+      "prior_line_in_page": "Línea anterior",
+      "new_line_in_page": "Línea nueva",
+      "related_passbook_id": "Libreta relacionada",
+      "relationship": "Relación",
+      "eventId": "ID del evento",
+      "ref_num": "Número de partida",
+      "from_savings_transaction_id": "Transacción de ahorro de origen",
+      "to_savings_transaction_id": "Transacción de ahorro de destino",
+      "from_loan_transaction_id": "Transacción de crédito de origen",
+      "to_loan_transaction_id": "Transacción de crédito de destino",
+      "cashier_id": "Sesión de caja",
+      "teller_id": "Caja",
+      "instrument": "Instrumento",
+      "direction": "Dirección",
+      "amount": "Monto",
+      "movement_date": "Fecha del movimiento",
+      "confirmed_at": "Fecha de confirmación",
+      "confirmed_by": "Confirmado por",
+      "business_date": "Fecha de operación",
+      "movement_type": "Tipo de movimiento",
+      "status": "Estado",
+      "bank_reference": "Referencia bancaria",
+      "journal_transaction_id": "ID del grupo contable",
+      "bank_name": "Banco",
+      "bank_account_id": "ID de cuenta bancaria",
+      "tax_component_id": "Componente de impuesto"
+    },
+    "itemsPerPage": "Eventos por página:",
+    "nextPage": "Página siguiente",
+    "previousPage": "Página anterior",
+    "firstPage": "Primera página",
+    "lastPage": "Última página",
+    "range": "{{start}}–{{end}} de {{total}}",
+    "values": {
+      "instrument": {
+        "CASH": "Efectivo",
+        "CHEQUE": "Cheque"
+      },
+      "direction": {
+        "IN": "Recibido",
+        "OUT": "Pagado",
+        "DEBIT": "Débito",
+        "CREDIT": "Crédito"
+      },
+      "status": {
+        "POSTED": "Contabilizado",
+        "REVERSED": "Revertido"
+      },
+      "relationship": {
+        "related_transaction": "Transacción relacionada"
+      },
+      "passbookStatus": {
+        "0": "Desconocido",
+        "100": "Activa",
+        "200": "Inactiva",
+        "300": "Llena",
+        "400": "Reemplazada",
+        "500": "Perdida",
+        "600": "Dañada",
+        "700": "Cancelada"
+      }
+    }
   }
 }

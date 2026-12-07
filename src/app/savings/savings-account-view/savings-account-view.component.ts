@@ -108,6 +108,11 @@ export class SavingsAccountViewComponent implements OnInit {
     }
   }
 
+  get showHistoryTab(): boolean {
+    const account = this.savingsAccountData;
+    return !!account?.clientId && !account?.groupId && !account?.gsimId && account?.depositType?.id === 100;
+  }
+
   ngOnInit() {
     this.setConditionalButtons();
   }

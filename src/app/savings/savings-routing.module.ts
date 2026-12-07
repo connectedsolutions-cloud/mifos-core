@@ -1,3 +1,4 @@
+import { SavingsHistoryTabComponent } from './savings-account-view/history/savings-history-tab.component';
 /** Angular Imports */
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
@@ -71,6 +72,11 @@ const routes: Routes = [
           savingsDatatables: SavingsDatatablesResolver
         },
         children: [
+          {
+            path: 'history',
+            component: SavingsHistoryTabComponent,
+            data: { title: 'Savings History', breadcrumb: 'History', routeParamBreadcrumb: false }
+          },
           {
             path: '',
             redirectTo: 'general',
