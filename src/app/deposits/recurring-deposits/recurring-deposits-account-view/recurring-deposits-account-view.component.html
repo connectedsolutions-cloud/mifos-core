@@ -110,6 +110,15 @@
     <nav mat-tab-nav-bar class="navigation-tabs" [tabPanel]="tabPanel">
       <a
         mat-tab-link
+        [routerLink]="['./history']"
+        routerLinkActive
+        #history="routerLinkActive"
+        [active]="history.isActive"
+      >
+        {{ 'recurringDepositHistory.title' | translate }}
+      </a>
+      <a
+        mat-tab-link
         [routerLink]="['./general']"
         routerLinkActive
         #general="routerLinkActive"

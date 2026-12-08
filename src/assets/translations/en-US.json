@@ -5709,5 +5709,508 @@
         "Years": "Years"
       }
     }
+  },
+  "shareHistory": {
+    "title": "History",
+    "description": "Share purchases, collections, certificates, dividends and contractual yield.",
+    "refresh": "Refresh",
+    "category": "Event type",
+    "from": "From",
+    "to": "To",
+    "showAccruals": "Show accruals",
+    "dailyAccruals": "Daily accruals",
+    "reset": "Clear filters",
+    "coverage": "Includes inactive transactions and recorded supporting events. Lifecycle milestones and certificate state are not a complete transition log. Old payment links may have been cleared; source availability is shown below.",
+    "sources": "History coverage",
+    "loading": "Loading account history…",
+    "loadingEvidence": "Loading supporting records…",
+    "loadError": "History could not be loaded. Check the connection and try again.",
+    "restricted": "You do not have permission to view this record.",
+    "retry": "Try again",
+    "empty": "No events match these filters",
+    "emptyHelp": "Clear the date or event filters, or enable Show accruals to include routine daily interest.",
+    "pagination": "History pages",
+    "eventDetail": "Event details",
+    "unknownEvent": "Recorded event",
+    "reversal": "Reversal",
+    "reversed": "Reversed original",
+    "availability": "Available funds only",
+    "effectiveDate": "Effective date",
+    "recordedAt": "Recorded at",
+    "actor": "Recorded by",
+    "balance": "Recorded balance after transaction",
+    "evidence": "Supporting records",
+    "passbookMissing": "The requested passbook or event is not available in this account.",
+    "categories": {
+      "all": "All events",
+      "transaction": "Share transactions",
+      "lifecycle": "Account milestones",
+      "certificate": "Certificates",
+      "payment": "Collections and returns",
+      "dividend": "Dividends",
+      "yield": "Contractual yield",
+      "correction": "Accounting corrections"
+    },
+    "source": {
+      "transactions": "Share transactions",
+      "lifecycle": "Account lifecycle",
+      "yield": "Yield accruals",
+      "settlements": "Yield settlements",
+      "certificates": "Certificates",
+      "dividends": "Dividends",
+      "cashier": "Cashier movements",
+      "treasury": "Bank movements",
+      "corrections": "Counterentries",
+      "journals": "GL journals",
+      "payment": "Recorded payment",
+      "charges": "Charges",
+      "savings": "Linked savings"
+    },
+    "status": {
+      "available": "Available",
+      "milestones_only": "Milestones only",
+      "restricted": "Restricted",
+      "unavailable": "Could not load",
+      "not_recorded": "No linked record"
+    },
+    "kinds": {
+      "account": "Share account",
+      "share_transaction": "Share transaction",
+      "certificate": "Certificate",
+      "savings_transaction": "Savings transaction",
+      "journal": "GL journal",
+      "cashier": "Cashier movement",
+      "treasury": "Bank movement",
+      "dividend": "Dividend record",
+      "settlement": "Yield settlement",
+      "payment": "Payment details",
+      "charge": "Share charge"
+    },
+    "events": {
+      "lifecycle": {
+        "submitted": "Application submitted",
+        "approved": "Application approved",
+        "activated": "Account activated",
+        "rejected": "Application rejected",
+        "withdrawn": "Application withdrawn",
+        "closed": "Account closed"
+      },
+      "transaction": {
+        "100": "Share request recorded",
+        "300": "Share approval record",
+        "400": "Share rejection record",
+        "500": "Share purchase record",
+        "600": "Shares redeemed",
+        "700": "Share charge paid",
+        "800": "Contractual yield accrued"
+      },
+      "yield": {
+        "opening": "Opening yield balance recorded",
+        "settlement": "Contractual yield paid to savings"
+      },
+      "certificate": {
+        "record": "Certificate record",
+        "printed": "Certificate printing confirmed"
+      },
+      "dividend": {
+        "allocation": "Dividend allocation recorded",
+        "payment": "Dividend paid to savings"
+      },
+      "payment": {
+        "collection": "Share cash collected",
+        "return": "Share cash returned",
+        "bank": "Share bank funding",
+        "bank_return": "Share bank funding reversed"
+      },
+      "correction": {
+        "journal": "Share accounting counterentry"
+      }
+    },
+    "fields": {
+      "original_transaction_id": "Original transaction",
+      "release_id_of_hold_amount": "Release transaction",
+      "reason_for_block": "Reason",
+      "submitted_on_date": "Submission date",
+      "passbook_number": "Passbook number",
+      "reason_text": "Reason",
+      "prior_status_enum": "Previous status",
+      "new_status_enum": "New status",
+      "prior_page_number": "Previous page",
+      "new_page_number": "New page",
+      "prior_line_in_page": "Previous line",
+      "new_line_in_page": "New line",
+      "related_passbook_id": "Related passbook",
+      "relationship": "Relationship",
+      "eventId": "Event ID",
+      "ref_num": "Journal number",
+      "from_savings_transaction_id": "Source savings transaction",
+      "to_savings_transaction_id": "Destination savings transaction",
+      "from_loan_transaction_id": "Source loan transaction",
+      "to_loan_transaction_id": "Destination loan transaction",
+      "cashier_id": "Cashier session",
+      "teller_id": "Teller",
+      "instrument": "Instrument",
+      "direction": "Direction",
+      "amount": "Amount",
+      "movement_date": "Movement date",
+      "confirmed_at": "Confirmed at",
+      "confirmed_by": "Confirmed by",
+      "business_date": "Business date",
+      "movement_type": "Movement type",
+      "status": "Status",
+      "bank_reference": "Bank reference",
+      "journal_transaction_id": "Journal group ID",
+      "bank_name": "Bank",
+      "bank_account_id": "Bank account ID",
+      "tax_component_id": "Tax component",
+      "status_enum": "Recorded transaction status",
+      "total_shares": "Number of shares",
+      "unit_price": "Share price",
+      "amount_paid": "Recorded paid amount",
+      "charge_amount": "Charge amount",
+      "is_active": "Active transaction record",
+      "savings_transaction_id": "Linked savings transaction",
+      "entry_type": "Yield entry type",
+      "base_amount": "Yield base",
+      "annual_rate": "Annual rate",
+      "day_count_basis": "Days in year",
+      "accrued_amount": "Accrued amount",
+      "booked_amount": "Booked amount",
+      "source_reference": "Source reference",
+      "imported": "Imported record",
+      "accrual_id": "Yield accrual ID",
+      "reference": "Settlement reference",
+      "certificate_number": "Certificate number",
+      "provisional_number": "Provisional number",
+      "native_status": "Recorded certificate status",
+      "source_system": "Source system",
+      "represented_shares": "Represented shares",
+      "share_serial_start": "First share serial",
+      "share_serial_end": "Last share serial",
+      "dividend_pay_out_id": "Dividend pool ID",
+      "dividend_period_start_date": "Dividend period starts",
+      "dividend_period_end_date": "Dividend period ends",
+      "date_basis": "Effective date evidence",
+      "txn_type": "Cash movement type",
+      "reverses_movement_id": "Original bank movement",
+      "transaction_date": "Transaction date",
+      "txn_date": "Cash movement date",
+      "txn_amount": "Cash movement amount",
+      "payment_method": "Payment method",
+      "check_number": "Cheque number",
+      "receipt_number": "Receipt number",
+      "bank_number": "Bank reference",
+      "is_reversed": "Reversed transaction"
+    },
+    "itemsPerPage": "Events per page:",
+    "nextPage": "Next page",
+    "previousPage": "Previous page",
+    "firstPage": "First page",
+    "lastPage": "Last page",
+    "range": "{{start}}–{{end}} of {{total}}",
+    "values": {
+      "instrument": {
+        "CASH": "Cash",
+        "CHEQUE": "Cheque"
+      },
+      "direction": {
+        "IN": "Received",
+        "OUT": "Paid out",
+        "DEBIT": "Debit",
+        "CREDIT": "Credit"
+      },
+      "status": {
+        "POSTED": "Posted",
+        "REVERSED": "Reversed",
+        "100": "Initiated",
+        "300": "Posted"
+      },
+      "relationship": {
+        "related_transaction": "Related transaction"
+      },
+      "passbookStatus": {
+        "0": "Unknown",
+        "100": "Active",
+        "200": "Inactive",
+        "300": "Full",
+        "400": "Replaced",
+        "500": "Lost",
+        "600": "Damaged",
+        "700": "Cancelled"
+      },
+      "status_enum": {
+        "100": "Pending approval",
+        "300": "Approved",
+        "400": "Rejected"
+      },
+      "is_active": {
+        "true": "Yes",
+        "false": "No"
+      },
+      "imported": {
+        "true": "Yes",
+        "false": "No"
+      },
+      "txn_type": {
+        "103": "Cash received",
+        "104": "Cash returned"
+      },
+      "date_basis": {
+        "savings_transaction": "Linked savings transaction date",
+        "dividend_pool_recorded": "Dividend pool record date"
+      },
+      "entry_type": {
+        "ACCRUAL": "Daily accrual",
+        "OPENING": "Opening balance"
+      },
+      "native_status": {
+        "APERTURADO": "Opened",
+        "EMITIDO": "Issued"
+      }
+    },
+    "inactive": "Inactive transaction record"
+  },
+  "recurringDepositHistory": {
+    "title": "History",
+    "description": "Recurring-deposit activity and the records supporting each event.",
+    "refresh": "Refresh",
+    "category": "Event type",
+    "from": "From",
+    "to": "To",
+    "showAccruals": "Show accruals",
+    "dailyAccruals": "Daily accruals",
+    "reset": "Clear filters",
+    "coverage": "Includes transactions, recorded milestones, the current schedule and instruction attempts. Schedule rows do not prove payment or reconstruct earlier changes. Records without an exact relationship are not matched by date or amount.",
+    "sources": "History coverage",
+    "loading": "Loading account history…",
+    "loadingEvidence": "Loading supporting records…",
+    "loadError": "History could not be loaded. Check the connection and try again.",
+    "restricted": "You do not have permission to view this record.",
+    "retry": "Try again",
+    "empty": "No events match these filters",
+    "emptyHelp": "Clear the date or event filters, or enable Show accruals to include routine daily interest.",
+    "pagination": "History pages",
+    "eventDetail": "Event details",
+    "unknownEvent": "Recorded event",
+    "reversal": "Reversal",
+    "reversed": "Reversed original",
+    "availability": "Available funds only",
+    "effectiveDate": "Effective date",
+    "recordedAt": "Recorded at",
+    "actor": "Recorded by",
+    "balance": "Recorded balance after transaction",
+    "evidence": "Supporting records",
+    "passbookMissing": "The requested passbook or event is not available in this account.",
+    "categories": {
+      "all": "All events",
+      "transaction": "Transactions",
+      "lifecycle": "Account milestones",
+      "renewal": "Reinvestments",
+      "schedule": "Contribution schedule",
+      "instruction": "Standing instructions"
+    },
+    "source": {
+      "transactions": "Transactions",
+      "lifecycle": "Account lifecycle",
+      "transfers": "Internal transfers",
+      "journals": "GL journals",
+      "cashier": "Cashier custody",
+      "treasury": "Bank movements",
+      "charges": "Charges",
+      "tax": "Withholding tax",
+      "renewals": "Reinvestments",
+      "counterpart": "Counterpart transaction",
+      "renewal_origin": "Reinvestment origin",
+      "schedule": "Current schedule",
+      "instructions": "Instruction attempts"
+    },
+    "status": {
+      "available": "Available",
+      "milestones_only": "Milestones only",
+      "restricted": "Restricted",
+      "unavailable": "Could not load",
+      "not_recorded": "No linked record"
+    },
+    "kinds": {
+      "transaction": "Recurring-deposit transaction",
+      "transfer": "Internal transfer",
+      "journal": "GL journal",
+      "passbook": "Passbook",
+      "account": "Account details",
+      "cashier": "Cashier movement",
+      "treasury": "Bank movement",
+      "charge": "Charge",
+      "tax": "Withholding tax",
+      "fixed_deposit_transaction": "Fixed-deposit transaction",
+      "savings_transaction": "Savings transaction",
+      "fixed_deposit_account": "Related fixed deposit",
+      "terms": "Current terms (not historical)",
+      "recurring_deposit_transaction": "Recurring-deposit transaction",
+      "recurring_deposit_account": "Related recurring deposit",
+      "schedule": "Current schedule installment",
+      "instruction_run": "Instruction attempt",
+      "standing_instruction": "Standing instruction"
+    },
+    "events": {
+      "transaction": {
+        "1": "Contribution received",
+        "2": "Withdrawal / deposit payout",
+        "3": "Interest posted / capitalized",
+        "4": "Withdrawal fee",
+        "5": "Annual fee",
+        "6": "Charge waived",
+        "7": "Charge paid",
+        "8": "Dividend / yield credit",
+        "10": "Interest accrued",
+        "12": "Office transfer initiated",
+        "13": "Office transfer approved",
+        "14": "Office transfer withdrawn",
+        "15": "Office transfer rejected",
+        "16": "Written off",
+        "17": "Overdraft interest",
+        "18": "ISR withheld",
+        "19": "Escheat",
+        "20": "Amount held",
+        "21": "Amount released"
+      },
+      "lifecycle": {
+        "submitted": "Application submitted",
+        "approved": "Application approved",
+        "activated": "Account activated",
+        "rejected": "Application rejected",
+        "withdrawn": "Application withdrawn",
+        "closed": "Account closed",
+        "premature_closed": "Deposit closed early"
+      },
+      "passbook": {
+        "IMPORT": "Passbook imported",
+        "ISSUE": "Passbook issued",
+        "PRINT": "Printing confirmed",
+        "MARK_FULL": "Passbook marked full",
+        "REPLACE": "Passbook replaced",
+        "MARK_LOST": "Passbook marked lost",
+        "MARK_DAMAGED": "Passbook marked damaged",
+        "DEACTIVATE": "Passbook deactivated",
+        "CANCEL_ON_ACCOUNT_CLOSE": "Passbook cancelled on closure",
+        "CORRECT_CURSOR": "Print cursor corrected"
+      },
+      "renewal": {
+        "completed": "Reinvestment activated"
+      },
+      "schedule": {
+        "installment": "Scheduled contribution"
+      },
+      "instruction": {
+        "run": "Standing-instruction attempt"
+      }
+    },
+    "fields": {
+      "original_transaction_id": "Original transaction",
+      "release_id_of_hold_amount": "Release transaction",
+      "reason_for_block": "Reason",
+      "submitted_on_date": "Submission date",
+      "passbook_number": "Passbook number",
+      "reason_text": "Reason",
+      "prior_status_enum": "Previous status",
+      "new_status_enum": "New status",
+      "prior_page_number": "Previous page",
+      "new_page_number": "New page",
+      "prior_line_in_page": "Previous line",
+      "new_line_in_page": "New line",
+      "related_passbook_id": "Related passbook",
+      "relationship": "Relationship",
+      "eventId": "Event ID",
+      "ref_num": "Journal number",
+      "from_savings_transaction_id": "Source savings transaction",
+      "to_savings_transaction_id": "Destination savings transaction",
+      "from_loan_transaction_id": "Source loan transaction",
+      "to_loan_transaction_id": "Destination loan transaction",
+      "cashier_id": "Cashier session",
+      "teller_id": "Teller",
+      "instrument": "Instrument",
+      "direction": "Direction",
+      "amount": "Amount",
+      "movement_date": "Movement date",
+      "confirmed_at": "Confirmed at",
+      "confirmed_by": "Confirmed by",
+      "business_date": "Business date",
+      "movement_type": "Movement type",
+      "status": "Status",
+      "bank_reference": "Bank reference",
+      "journal_transaction_id": "Journal group ID",
+      "bank_name": "Bank",
+      "bank_account_id": "Bank account ID",
+      "tax_component_id": "Tax component",
+      "deposit_amount": "Current principal",
+      "scheduled_amount": "Current scheduled amount",
+      "annual_rate": "Current annual rate (%)",
+      "scheduled_maturity_date": "Scheduled maturity",
+      "deposit_period": "Current term",
+      "period_frequency": "Term unit",
+      "successor_account_id": "Successor account",
+      "contribution_amount": "Current recommended contribution",
+      "expected_first_deposit": "Expected first contribution",
+      "installment": "Installment",
+      "deposit_amount_completed_derived": "Current allocated amount",
+      "completed_derived": "Currently completed",
+      "obligations_met_on_date": "Recorded fulfillment date",
+      "standing_instruction_id": "Standing instruction ID",
+      "attempted_amount": "Attempted amount (not a posting)",
+      "date_basis": "Date basis"
+    },
+    "itemsPerPage": "Events per page:",
+    "nextPage": "Next page",
+    "previousPage": "Previous page",
+    "firstPage": "First page",
+    "lastPage": "Last page",
+    "range": "{{start}}–{{end}} of {{total}}",
+    "values": {
+      "instrument": {
+        "CASH": "Cash",
+        "CHEQUE": "Cheque"
+      },
+      "direction": {
+        "IN": "Received",
+        "OUT": "Paid out",
+        "DEBIT": "Debit",
+        "CREDIT": "Credit"
+      },
+      "status": {
+        "POSTED": "Posted",
+        "REVERSED": "Reversed",
+        "success": "Succeeded",
+        "failed": "Failed"
+      },
+      "relationship": {
+        "related_transaction": "Related transaction",
+        "successor": "Successor account",
+        "predecessor": "Predecessor account"
+      },
+      "passbookStatus": {
+        "0": "Unknown",
+        "100": "Active",
+        "200": "Inactive",
+        "300": "Full",
+        "400": "Replaced",
+        "500": "Lost",
+        "600": "Damaged",
+        "700": "Cancelled"
+      },
+      "period_frequency": {
+        "Days": "Days",
+        "Weeks": "Weeks",
+        "Months": "Months",
+        "Years": "Years"
+      },
+      "completed_derived": {
+        "true": "Yes",
+        "false": "No"
+      },
+      "date_basis": {
+        "current_schedule": "Current schedule due date",
+        "instruction_execution": "Instruction execution"
+      }
+    },
+    "scheduleNotice": "Current schedule; not a transaction"
   }
 }

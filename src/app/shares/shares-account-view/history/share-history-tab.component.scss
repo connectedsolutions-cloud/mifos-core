@@ -1,0 +1,10 @@
+// The established savings history stylesheet owns the timeline and detail layout.
+.record-only .history-layout {
+  display: block;
+}
+
+.record-only .history-detail {
+  width: 100%;
+  max-width: none;
+  position: static;
+}

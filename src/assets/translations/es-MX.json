@@ -5643,5 +5643,508 @@
         "Years": "Años"
       }
     }
+  },
+  "shareHistory": {
+    "title": "Historial",
+    "description": "Compras de acciones, cobros, certificados, dividendos y rendimiento contractual.",
+    "refresh": "Actualizar",
+    "category": "Tipo de evento",
+    "from": "Desde",
+    "to": "Hasta",
+    "showAccruals": "Mostrar devengamientos",
+    "dailyAccruals": "Devengamientos diarios",
+    "reset": "Limpiar filtros",
+    "coverage": "Incluye transacciones inactivas y eventos con respaldo registrado. Los hitos y el estado del certificado no forman una bitácora completa. Algunos vínculos de pagos anteriores pueden haberse borrado; consulte la disponibilidad de fuentes.",
+    "sources": "Cobertura del historial",
+    "loading": "Cargando historial de la cuenta…",
+    "loadingEvidence": "Cargando respaldos…",
+    "loadError": "No se pudo cargar el historial. Revise la conexión e intente de nuevo.",
+    "restricted": "No tiene permiso para ver este registro.",
+    "retry": "Reintentar",
+    "empty": "Ningún evento coincide con estos filtros",
+    "emptyHelp": "Limpie los filtros de fecha o evento, o active Mostrar devengamientos para incluir el interés diario.",
+    "pagination": "Páginas del historial",
+    "eventDetail": "Detalle del evento",
+    "unknownEvent": "Evento registrado",
+    "reversal": "Reversión",
+    "reversed": "Original revertido",
+    "availability": "Solo fondos disponibles",
+    "effectiveDate": "Fecha efectiva",
+    "recordedAt": "Fecha de registro",
+    "actor": "Registrado por",
+    "balance": "Saldo registrado después de la transacción",
+    "evidence": "Registros de respaldo",
+    "passbookMissing": "La libreta o el evento solicitado no está disponible en esta cuenta.",
+    "categories": {
+      "all": "Todos los eventos",
+      "transaction": "Transacciones de acciones",
+      "lifecycle": "Hitos de la cuenta",
+      "certificate": "Certificados",
+      "payment": "Cobros y devoluciones",
+      "dividend": "Dividendos",
+      "yield": "Rendimiento contractual",
+      "correction": "Correcciones contables"
+    },
+    "source": {
+      "transactions": "Transacciones de acciones",
+      "lifecycle": "Ciclo de la cuenta",
+      "yield": "Devengamientos de rendimiento",
+      "settlements": "Liquidaciones de rendimiento",
+      "certificates": "Certificados",
+      "dividends": "Dividendos",
+      "cashier": "Movimientos de caja",
+      "treasury": "Movimientos bancarios",
+      "corrections": "Contrapartidas",
+      "journals": "Partidas contables",
+      "payment": "Pago registrado",
+      "charges": "Cargos",
+      "savings": "Ahorro vinculado"
+    },
+    "status": {
+      "available": "Disponible",
+      "milestones_only": "Solo hitos",
+      "restricted": "Restringido",
+      "unavailable": "No se pudo cargar",
+      "not_recorded": "Sin registro vinculado"
+    },
+    "kinds": {
+      "account": "Cuenta de acciones",
+      "share_transaction": "Transacción de acciones",
+      "certificate": "Certificado",
+      "savings_transaction": "Transacción de ahorro",
+      "journal": "Partida contable",
+      "cashier": "Movimiento de caja",
+      "treasury": "Movimiento bancario",
+      "dividend": "Registro de dividendo",
+      "settlement": "Liquidación de rendimiento",
+      "payment": "Detalle de pago",
+      "charge": "Cargo de acciones"
+    },
+    "events": {
+      "lifecycle": {
+        "submitted": "Solicitud presentada",
+        "approved": "Solicitud aprobada",
+        "activated": "Cuenta activada",
+        "rejected": "Solicitud rechazada",
+        "withdrawn": "Solicitud retirada",
+        "closed": "Cuenta cerrada"
+      },
+      "transaction": {
+        "100": "Solicitud de acciones registrada",
+        "300": "Registro de aprobación de acciones",
+        "400": "Registro de rechazo de acciones",
+        "500": "Registro de compra de acciones",
+        "600": "Acciones redimidas",
+        "700": "Cargo de acciones pagado",
+        "800": "Rendimiento contractual devengado"
+      },
+      "yield": {
+        "opening": "Saldo inicial de rendimiento registrado",
+        "settlement": "Rendimiento contractual abonado al ahorro"
+      },
+      "certificate": {
+        "record": "Registro de certificado",
+        "printed": "Impresión de certificado confirmada"
+      },
+      "dividend": {
+        "allocation": "Asignación de dividendo registrada",
+        "payment": "Dividendo abonado al ahorro"
+      },
+      "payment": {
+        "collection": "Cobro de acciones en caja",
+        "return": "Devolución de efectivo de acciones",
+        "bank": "Pago bancario de acciones",
+        "bank_return": "Pago bancario de acciones revertido"
+      },
+      "correction": {
+        "journal": "Contrapartida contable de acciones"
+      }
+    },
+    "fields": {
+      "original_transaction_id": "Transacción original",
+      "release_id_of_hold_amount": "Transacción de liberación",
+      "reason_for_block": "Motivo",
+      "submitted_on_date": "Fecha de envío",
+      "passbook_number": "Número de libreta",
+      "reason_text": "Motivo",
+      "prior_status_enum": "Estado anterior",
+      "new_status_enum": "Estado nuevo",
+      "prior_page_number": "Página anterior",
+      "new_page_number": "Página nueva",
+      "prior_line_in_page": "Línea anterior",
+      "new_line_in_page": "Línea nueva",
+      "related_passbook_id": "Libreta relacionada",
+      "relationship": "Relación",
+      "eventId": "ID del evento",
+      "ref_num": "Número de partida",
+      "from_savings_transaction_id": "Transacción de ahorro de origen",
+      "to_savings_transaction_id": "Transacción de ahorro de destino",
+      "from_loan_transaction_id": "Transacción de crédito de origen",
+      "to_loan_transaction_id": "Transacción de crédito de destino",
+      "cashier_id": "Sesión de caja",
+      "teller_id": "Caja",
+      "instrument": "Instrumento",
+      "direction": "Dirección",
+      "amount": "Monto",
+      "movement_date": "Fecha del movimiento",
+      "confirmed_at": "Fecha de confirmación",
+      "confirmed_by": "Confirmado por",
+      "business_date": "Fecha de operación",
+      "movement_type": "Tipo de movimiento",
+      "status": "Estado",
+      "bank_reference": "Referencia bancaria",
+      "journal_transaction_id": "ID del grupo contable",
+      "bank_name": "Banco",
+      "bank_account_id": "ID de cuenta bancaria",
+      "tax_component_id": "Componente de impuesto",
+      "status_enum": "Estado registrado de la transacción",
+      "total_shares": "Cantidad de acciones",
+      "unit_price": "Valor por acción",
+      "amount_paid": "Monto pagado registrado",
+      "charge_amount": "Monto del cargo",
+      "is_active": "Registro de transacción activo",
+      "savings_transaction_id": "Transacción de ahorro vinculada",
+      "entry_type": "Tipo de registro de rendimiento",
+      "base_amount": "Base del rendimiento",
+      "annual_rate": "Tasa anual",
+      "day_count_basis": "Días del año",
+      "accrued_amount": "Monto devengado",
+      "booked_amount": "Monto contabilizado",
+      "source_reference": "Referencia de origen",
+      "imported": "Registro importado",
+      "accrual_id": "ID del devengamiento",
+      "reference": "Referencia de liquidación",
+      "certificate_number": "Número de certificado",
+      "provisional_number": "Número provisional",
+      "native_status": "Estado registrado del certificado",
+      "source_system": "Sistema de origen",
+      "represented_shares": "Acciones representadas",
+      "share_serial_start": "Primera acción",
+      "share_serial_end": "Última acción",
+      "dividend_pay_out_id": "ID de distribución de dividendos",
+      "dividend_period_start_date": "Inicio del período de dividendos",
+      "dividend_period_end_date": "Fin del período de dividendos",
+      "date_basis": "Respaldo de la fecha efectiva",
+      "txn_type": "Tipo de movimiento de caja",
+      "reverses_movement_id": "Movimiento bancario original",
+      "transaction_date": "Fecha de transacción",
+      "txn_date": "Fecha del movimiento de caja",
+      "txn_amount": "Monto del movimiento de caja",
+      "payment_method": "Forma de pago",
+      "check_number": "Número de cheque",
+      "receipt_number": "Número de recibo",
+      "bank_number": "Referencia bancaria",
+      "is_reversed": "Transacción revertida"
+    },
+    "itemsPerPage": "Eventos por página:",
+    "nextPage": "Página siguiente",
+    "previousPage": "Página anterior",
+    "firstPage": "Primera página",
+    "lastPage": "Última página",
+    "range": "{{start}}–{{end}} de {{total}}",
+    "values": {
+      "instrument": {
+        "CASH": "Efectivo",
+        "CHEQUE": "Cheque"
+      },
+      "direction": {
+        "IN": "Recibido",
+        "OUT": "Pagado",
+        "DEBIT": "Débito",
+        "CREDIT": "Crédito"
+      },
+      "status": {
+        "POSTED": "Contabilizado",
+        "REVERSED": "Revertido",
+        "100": "Iniciado",
+        "300": "Contabilizado"
+      },
+      "relationship": {
+        "related_transaction": "Transacción relacionada"
+      },
+      "passbookStatus": {
+        "0": "Desconocido",
+        "100": "Activa",
+        "200": "Inactiva",
+        "300": "Llena",
+        "400": "Reemplazada",
+        "500": "Perdida",
+        "600": "Dañada",
+        "700": "Cancelada"
+      },
+      "status_enum": {
+        "100": "Pendiente de aprobación",
+        "300": "Aprobada",
+        "400": "Rechazada"
+      },
+      "is_active": {
+        "true": "Sí",
+        "false": "No"
+      },
+      "imported": {
+        "true": "Sí",
+        "false": "No"
+      },
+      "txn_type": {
+        "103": "Efectivo recibido",
+        "104": "Efectivo devuelto"
+      },
+      "date_basis": {
+        "savings_transaction": "Fecha de la transacción de ahorro",
+        "dividend_pool_recorded": "Fecha del registro de distribución"
+      },
+      "entry_type": {
+        "ACCRUAL": "Devengamiento diario",
+        "OPENING": "Saldo inicial"
+      },
+      "native_status": {
+        "APERTURADO": "Aperturado",
+        "EMITIDO": "Emitido"
+      }
+    },
+    "inactive": "Registro de transacción inactivo"
+  },
+  "recurringDepositHistory": {
+    "title": "Historial",
+    "description": "Actividad del depósito programado y los registros que respaldan cada evento.",
+    "refresh": "Actualizar",
+    "category": "Tipo de evento",
+    "from": "Desde",
+    "to": "Hasta",
+    "showAccruals": "Mostrar devengamientos",
+    "dailyAccruals": "Devengamientos diarios",
+    "reset": "Limpiar filtros",
+    "coverage": "Incluye movimientos, hitos registrados, calendario actual e intentos de instrucciones. El calendario no prueba pagos ni reconstruye cambios anteriores. Los registros sin relación exacta no se vinculan por fecha o monto.",
+    "sources": "Cobertura del historial",
+    "loading": "Cargando historial de la cuenta…",
+    "loadingEvidence": "Cargando respaldos…",
+    "loadError": "No se pudo cargar el historial. Revise la conexión e intente de nuevo.",
+    "restricted": "No tiene permiso para ver este registro.",
+    "retry": "Reintentar",
+    "empty": "Ningún evento coincide con estos filtros",
+    "emptyHelp": "Limpie los filtros de fecha o evento, o active Mostrar devengamientos para incluir el interés diario.",
+    "pagination": "Páginas del historial",
+    "eventDetail": "Detalle del evento",
+    "unknownEvent": "Evento registrado",
+    "reversal": "Reversión",
+    "reversed": "Original revertido",
+    "availability": "Solo fondos disponibles",
+    "effectiveDate": "Fecha efectiva",
+    "recordedAt": "Fecha de registro",
+    "actor": "Registrado por",
+    "balance": "Saldo registrado después de la transacción",
+    "evidence": "Registros de respaldo",
+    "passbookMissing": "La libreta o el evento solicitado no está disponible en esta cuenta.",
+    "categories": {
+      "all": "Todos los eventos",
+      "transaction": "Transacciones",
+      "lifecycle": "Hitos de la cuenta",
+      "renewal": "Reinversiones",
+      "schedule": "Calendario de aportes",
+      "instruction": "Instrucciones automáticas"
+    },
+    "source": {
+      "transactions": "Transacciones",
+      "lifecycle": "Ciclo de la cuenta",
+      "transfers": "Transferencias internas",
+      "journals": "Partidas contables",
+      "cashier": "Custodia en caja",
+      "treasury": "Movimientos bancarios",
+      "charges": "Cargos",
+      "tax": "Retención de ISR",
+      "renewals": "Reinversiones",
+      "counterpart": "Transacción de contrapartida",
+      "renewal_origin": "Origen de la reinversión",
+      "schedule": "Calendario actual",
+      "instructions": "Intentos de instrucciones"
+    },
+    "status": {
+      "available": "Disponible",
+      "milestones_only": "Solo hitos",
+      "restricted": "Restringido",
+      "unavailable": "No se pudo cargar",
+      "not_recorded": "Sin registro vinculado"
+    },
+    "kinds": {
+      "transaction": "Movimiento de depósito programado",
+      "transfer": "Transferencia interna",
+      "journal": "Partida contable",
+      "passbook": "Libreta",
+      "account": "Detalle de la cuenta",
+      "cashier": "Movimiento de caja",
+      "treasury": "Movimiento bancario",
+      "charge": "Cargo",
+      "tax": "Retención de ISR",
+      "fixed_deposit_transaction": "Movimiento de depósito a plazo",
+      "savings_transaction": "Transacción de ahorro",
+      "fixed_deposit_account": "Depósito a plazo relacionado",
+      "terms": "Términos actuales (no históricos)",
+      "recurring_deposit_transaction": "Movimiento de depósito programado",
+      "recurring_deposit_account": "Depósito programado relacionado",
+      "schedule": "Cuota del calendario actual",
+      "instruction_run": "Intento de instrucción",
+      "standing_instruction": "Instrucción automática"
+    },
+    "events": {
+      "transaction": {
+        "1": "Aporte recibido",
+        "2": "Retiro / pago del depósito",
+        "3": "Interés contabilizado / capitalizado",
+        "4": "Comisión de retiro",
+        "5": "Comisión anual",
+        "6": "Cargo condonado",
+        "7": "Cargo pagado",
+        "8": "Abono de dividendo / rendimiento",
+        "10": "Interés devengado",
+        "12": "Traslado de oficina iniciado",
+        "13": "Traslado de oficina aprobado",
+        "14": "Traslado de oficina retirado",
+        "15": "Traslado de oficina rechazado",
+        "16": "Castigo",
+        "17": "Interés de sobregiro",
+        "18": "Retención de ISR",
+        "19": "Traspaso de fondos inactivos",
+        "20": "Monto retenido",
+        "21": "Monto liberado"
+      },
+      "lifecycle": {
+        "submitted": "Solicitud presentada",
+        "approved": "Solicitud aprobada",
+        "activated": "Cuenta activada",
+        "rejected": "Solicitud rechazada",
+        "withdrawn": "Solicitud retirada",
+        "closed": "Cuenta cerrada",
+        "premature_closed": "Cierre anticipado del depósito"
+      },
+      "passbook": {
+        "IMPORT": "Libreta importada",
+        "ISSUE": "Libreta emitida",
+        "PRINT": "Impresión confirmada",
+        "MARK_FULL": "Libreta marcada como llena",
+        "REPLACE": "Libreta reemplazada",
+        "MARK_LOST": "Libreta marcada como perdida",
+        "MARK_DAMAGED": "Libreta marcada como dañada",
+        "DEACTIVATE": "Libreta desactivada",
+        "CANCEL_ON_ACCOUNT_CLOSE": "Libreta cancelada por cierre",
+        "CORRECT_CURSOR": "Posición de impresión corregida"
+      },
+      "renewal": {
+        "completed": "Reinversión activada"
+      },
+      "schedule": {
+        "installment": "Aporte programado"
+      },
+      "instruction": {
+        "run": "Intento de instrucción automática"
+      }
+    },
+    "fields": {
+      "original_transaction_id": "Transacción original",
+      "release_id_of_hold_amount": "Transacción de liberación",
+      "reason_for_block": "Motivo",
+      "submitted_on_date": "Fecha de envío",
+      "passbook_number": "Número de libreta",
+      "reason_text": "Motivo",
+      "prior_status_enum": "Estado anterior",
+      "new_status_enum": "Estado nuevo",
+      "prior_page_number": "Página anterior",
+      "new_page_number": "Página nueva",
+      "prior_line_in_page": "Línea anterior",
+      "new_line_in_page": "Línea nueva",
+      "related_passbook_id": "Libreta relacionada",
+      "relationship": "Relación",
+      "eventId": "ID del evento",
+      "ref_num": "Número de partida",
+      "from_savings_transaction_id": "Transacción de ahorro de origen",
+      "to_savings_transaction_id": "Transacción de ahorro de destino",
+      "from_loan_transaction_id": "Transacción de crédito de origen",
+      "to_loan_transaction_id": "Transacción de crédito de destino",
+      "cashier_id": "Sesión de caja",
+      "teller_id": "Caja",
+      "instrument": "Instrumento",
+      "direction": "Dirección",
+      "amount": "Monto",
+      "movement_date": "Fecha del movimiento",
+      "confirmed_at": "Fecha de confirmación",
+      "confirmed_by": "Confirmado por",
+      "business_date": "Fecha de operación",
+      "movement_type": "Tipo de movimiento",
+      "status": "Estado",
+      "bank_reference": "Referencia bancaria",
+      "journal_transaction_id": "ID del grupo contable",
+      "bank_name": "Banco",
+      "bank_account_id": "ID de cuenta bancaria",
+      "tax_component_id": "Componente de impuesto",
+      "deposit_amount": "Capital actual",
+      "scheduled_amount": "Monto programado actual",
+      "annual_rate": "Tasa anual actual (%)",
+      "scheduled_maturity_date": "Vencimiento programado",
+      "deposit_period": "Plazo actual",
+      "period_frequency": "Unidad del plazo",
+      "successor_account_id": "Cuenta sucesora",
+      "contribution_amount": "Aporte recomendado actual",
+      "expected_first_deposit": "Primer aporte previsto",
+      "installment": "Cuota",
+      "deposit_amount_completed_derived": "Monto asignado actual",
+      "completed_derived": "Cumplida actualmente",
+      "obligations_met_on_date": "Fecha de cumplimiento registrada",
+      "standing_instruction_id": "ID de instrucción",
+      "attempted_amount": "Monto intentado (no es un asiento)",
+      "date_basis": "Origen de la fecha"
+    },
+    "itemsPerPage": "Eventos por página:",
+    "nextPage": "Página siguiente",
+    "previousPage": "Página anterior",
+    "firstPage": "Primera página",
+    "lastPage": "Última página",
+    "range": "{{start}}–{{end}} de {{total}}",
+    "values": {
+      "instrument": {
+        "CASH": "Efectivo",
+        "CHEQUE": "Cheque"
+      },
+      "direction": {
+        "IN": "Recibido",
+        "OUT": "Pagado",
+        "DEBIT": "Débito",
+        "CREDIT": "Crédito"
+      },
+      "status": {
+        "POSTED": "Contabilizado",
+        "REVERSED": "Revertido",
+        "success": "Completada",
+        "failed": "Fallida"
+      },
+      "relationship": {
+        "related_transaction": "Transacción relacionada",
+        "successor": "Cuenta sucesora",
+        "predecessor": "Cuenta de origen"
+      },
+      "passbookStatus": {
+        "0": "Desconocido",
+        "100": "Activa",
+        "200": "Inactiva",
+        "300": "Llena",
+        "400": "Reemplazada",
+        "500": "Perdida",
+        "600": "Dañada",
+        "700": "Cancelada"
+      },
+      "period_frequency": {
+        "Days": "Días",
+        "Weeks": "Semanas",
+        "Months": "Meses",
+        "Years": "Años"
+      },
+      "completed_derived": {
+        "true": "Sí",
+        "false": "No"
+      },
+      "date_basis": {
+        "current_schedule": "Vencimiento del calendario actual",
+        "instruction_execution": "Ejecución de la instrucción"
+      }
+    },
+    "scheduleNotice": "Calendario actual; no es un movimiento"
   }
 }

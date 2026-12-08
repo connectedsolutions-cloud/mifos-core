@@ -1,0 +1,195 @@
+<section class="savings-history" [class.record-only]="recordOnly" [attr.aria-label]="'shareHistory.title' | translate">
+  <header class="history-heading">
+    <div>
+      <h2>{{ 'shareHistory.title' | translate }}</h2>
+      <p>{{ 'shareHistory.description' | translate }}</p>
+    </div>
+    <button mat-stroked-button type="button" (click)="reload()" [disabled]="loading">
+      {{ 'shareHistory.refresh' | translate }}
+    </button>
+  </header>
+
+  <div class="history-filters" *ngIf="!recordOnly">
+    <mat-form-field>
+      <mat-label>{{ 'shareHistory.category' | translate }}</mat-label>
+      <mat-select [value]="query.category" (selectionChange)="filter('category', $event.value)">
+        <mat-option
+          *ngFor="
+            let category of [
+              'all',
+              'transaction',
+              'lifecycle',
+              'certificate',
+              'payment',
+              'dividend',
+              'yield',
+              'correction'
+            ]
+          "
+          [value]="category"
+        >
+          {{ 'shareHistory.categories.' + category | translate }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>{{ 'shareHistory.from' | translate }}</mat-label>
+      <input matInput type="date" [value]="query.fromDate" (change)="filter('fromDate', $any($event.target).value)" />
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>{{ 'shareHistory.to' | translate }}</mat-label>
+      <input matInput type="date" [value]="query.toDate" (change)="filter('toDate', $any($event.target).value)" />
+    </mat-form-field>
+    <mat-checkbox [checked]="query.includeAccruals" (change)="filter('accruals', $event.checked ? 1 : null)">
+      {{ 'shareHistory.showAccruals' | translate }}
+    </mat-checkbox>
+    <button mat-button type="button" (click)="reset()">{{ 'shareHistory.reset' | translate }}</button>
+  </div>
+
+  <p class="coverage-note">{{ 'shareHistory.coverage' | translate }}</p>
+  <ul *ngIf="page" class="source-status" [attr.aria-label]="'shareHistory.sources' | translate">
+    <li *ngFor="let source of page.sources">
+      {{ 'shareHistory.source.' + source.name | translate }}:
+      <strong>{{ 'shareHistory.status.' + source.status | translate }}</strong>
+    </li>
+  </ul>
+
+  <div *ngIf="loading" class="history-loading" role="status" aria-live="polite">
+    <p>{{ 'shareHistory.loading' | translate }}</p>
+    <div class="skeleton" aria-hidden="true"></div>
+    <div class="skeleton" aria-hidden="true"></div>
+  </div>
+  <div *ngIf="error && !loading" role="alert" class="history-error">
+    <p>{{ error | translate }}</p>
+    <button mat-stroked-button type="button" (click)="reload()">{{ 'shareHistory.retry' | translate }}</button>
+  </div>
+
+  <div *ngIf="page && !loading && !error" class="history-layout">
+    <div class="history-list" *ngIf="!recordOnly">
+      <div *ngIf="!page.events.length" class="history-empty" role="status">
+        <h3>{{ 'shareHistory.empty' | translate }}</h3>
+        <p>{{ 'shareHistory.emptyHelp' | translate }}</p>
+      </div>
+      <section *ngFor="let month of months" class="history-month">
+        <h3>{{ month.label }}</h3>
+        <ng-container *ngTemplateOutlet="eventRows; context: { $implicit: month.events }"></ng-container>
+        <details *ngIf="month.accruals.length" class="accrual-group" [open]="accrualGroupOpen(month.accruals)">
+          <summary>{{ 'shareHistory.dailyAccruals' | translate }} · {{ month.accruals.length }}</summary>
+          <ng-container *ngTemplateOutlet="eventRows; context: { $implicit: month.accruals }"></ng-container>
+        </details>
+      </section>
+      <mat-paginator
+        [length]="page.total"
+        [pageSize]="query.limit"
+        [pageIndex]="query.offset / query.limit"
+        [pageSizeOptions]="[30, 50, 100]"
+        (page)="paginate($event)"
+        [attr.aria-label]="'shareHistory.pagination' | translate"
+      >
+      </mat-paginator>
+    </div>
+
+    <ng-template #eventRows let-events>
+      <ol>
+        <li *ngFor="let event of events">
+          <time [attr.datetime]="event.date">{{ event.date | dateFormat }}</time>
+          <button
+            type="button"
+            class="history-event"
+            [class.is-selected]="selectedId === event.id"
+            [class.is-reversed]="event.reversed || event.reversal"
+            [attr.aria-pressed]="selectedId === event.id"
+            (click)="select(event)"
+          >
+            <span class="event-copy">
+              <strong>{{ label(event) }}</strong>
+              <span class="event-meta"
+                >{{ event.id }}<span *ngIf="event.actor"> · {{ event.actor }}</span></span
+              >
+              <span *ngIf="event.details['is_active'] === 'false'" class="event-status">{{
+                'shareHistory.inactive' | translate
+              }}</span>
+              <span *ngIf="event.reversed || event.reversal" class="event-status">{{
+                (event.reversal ? 'shareHistory.reversal' : 'shareHistory.reversed') | translate
+              }}</span>
+            </span>
+            <span *ngIf="event.amount !== null" class="event-amount">
+              <span *ngIf="event.direction === 'credit'">+</span><span *ngIf="event.direction === 'debit'">−</span
+              >{{ event.amount | currency: page.currencyCode : 'symbol-narrow' }}
+              <small *ngIf="event.direction === 'availability'">{{ 'shareHistory.availability' | translate }}</small>
+            </span>
+          </button>
+        </li>
+      </ol>
+    </ng-template>
+
+    <aside
+      #detailPanel
+      tabindex="-1"
+      class="history-detail"
+      [attr.aria-label]="'shareHistory.eventDetail' | translate"
+      aria-live="polite"
+    >
+      <p *ngIf="detailLoading" role="status">{{ 'shareHistory.loadingEvidence' | translate }}</p>
+      <div *ngIf="detailError" role="alert">
+        <p>{{ detailError | translate }}</p>
+        <button mat-stroked-button type="button" (click)="loadDetail()">
+          {{ 'shareHistory.retry' | translate }}
+        </button>
+      </div>
+      <ng-container *ngIf="detail">
+        <h3>{{ label(detail.event) }}</h3>
+        <p class="event-meta">{{ detail.event.id }}</p>
+        <dl class="event-facts">
+          <ng-container *ngIf="detail.event.amount !== null">
+            <dt>{{ 'shareHistory.fields.amount' | translate }}</dt>
+            <dd>{{ detail.event.amount | currency: page.currencyCode : 'symbol-narrow' }}</dd>
+          </ng-container>
+          <dt>{{ 'shareHistory.effectiveDate' | translate }}</dt>
+          <dd>{{ detail.event.date | dateFormat }}</dd>
+          <ng-container *ngIf="detail.event.recordedAt"
+            ><dt>{{ 'shareHistory.recordedAt' | translate }}</dt>
+            <dd>{{ detail.event.recordedAt }}</dd></ng-container
+          >
+          <ng-container *ngIf="detail.event.actor"
+            ><dt>{{ 'shareHistory.actor' | translate }}</dt>
+            <dd>{{ detail.event.actor }}</dd></ng-container
+          >
+          <ng-container *ngIf="detail.event.balance !== null"
+            ><dt>{{ 'shareHistory.balance' | translate }}</dt>
+            <dd>{{ detail.event.balance | currency: page.currencyCode : 'symbol-narrow' }}</dd></ng-container
+          >
+          <ng-container *ngFor="let field of detail.event.details | keyvalue">
+            <dt>{{ 'shareHistory.fields.' + field.key | translate }}</dt>
+            <dd>{{ fieldValue(field.key, field.value) }}</dd>
+          </ng-container>
+        </dl>
+        <h4>{{ 'shareHistory.evidence' | translate }}</h4>
+        <section *ngFor="let evidence of detail.evidence" class="evidence-record">
+          <a
+            *ngIf="evidenceRoute(evidence) as link; else inlineEvidence"
+            [routerLink]="link"
+            [queryParams]="evidenceParams(evidence)"
+          >
+            {{ 'shareHistory.kinds.' + evidence.kind | translate }} #{{ evidence.details['ref_num'] || evidence.id }}
+          </a>
+          <ng-template #inlineEvidence
+            ><strong>{{ 'shareHistory.kinds.' + evidence.kind | translate }} #{{ evidence.id }}</strong></ng-template
+          >
+          <dl *ngIf="evidence.details | keyvalue as fields">
+            <ng-container *ngFor="let field of fields"
+              ><dt>{{ 'shareHistory.fields.' + field.key | translate }}</dt>
+              <dd>{{ fieldValue(field.key, field.value) }}</dd></ng-container
+            >
+          </dl>
+        </section>
+        <ul class="source-status evidence-sources">
+          <li *ngFor="let source of detail.sources">
+            {{ 'shareHistory.source.' + source.name | translate }}:
+            <strong>{{ 'shareHistory.status.' + source.status | translate }}</strong>
+          </li>
+        </ul>
+      </ng-container>
+    </aside>
+  </div>
+</section>

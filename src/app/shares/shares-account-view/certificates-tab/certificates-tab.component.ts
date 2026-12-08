@@ -1,6 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, DestroyRef, inject } from '@angular/core';
 import { canPrintShareCertificate } from 'app/shared/print-documents/certificate-print-eligibility';
 import { ActivatedRoute } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subject, of } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
 import {
   MatTable,
   MatColumnDef,
@@ -40,6 +43,9 @@ import { TranslateService } from '@ngx-translate/core';
   ]
 })
 export class CertificatesTabComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly selections = new Subject<any>();
+  private requestedCertificateId: string | null = null;
   certificates: any[] = [];
   selected: any;
   sharesAccountData: any;
@@ -73,12 +79,36 @@ export class CertificatesTabComponent implements OnInit {
     this.route.parent?.data.subscribe((data) => {
       this.sharesAccountData = data['sharesAccountData'];
     });
+    this.selections
+      .pipe(
+        switchMap((certificate) =>
+          certificate
+            ? this.sharesService.getShareCertificate(certificate.id).pipe(catchError(() => of(null)))
+            : of(null)
+        ),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((detail: any) => {
+        this.selected = detail && String(detail.shareAccountId) === String(this.shareAccountId) ? detail : null;
+      });
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      this.requestedCertificateId = params.get('certificateId');
+      this.selectRequestedCertificate();
+    });
     this.load();
+  }
+
+  private selectRequestedCertificate(): void {
+    if (!this.requestedCertificateId) return;
+    const certificate = this.certificates.find((row) => String(row.id) === this.requestedCertificateId);
+    this.selected = null;
+    this.selections.next(certificate || null);
   }
 
   load(): void {
     this.sharesService.getShareCertificates(this.shareAccountId).subscribe((certificates: any[]) => {
       this.certificates = certificates || [];
+      this.selectRequestedCertificate();
       if (this.selected) {
         this.selected = this.certificates.find((certificate) => certificate.id === this.selected.id) || null;
       }
@@ -86,9 +116,8 @@ export class CertificatesTabComponent implements OnInit {
   }
 
   select(certificate: any): void {
-    this.sharesService.getShareCertificate(certificate.id).subscribe((detail: any) => {
-      this.selected = detail;
-    });
+    if (!this.certificates.some((row) => row.id === certificate.id)) return;
+    this.selections.next(certificate);
   }
 
   emitCertificate(): void {
