@@ -10,102 +10,218 @@
   <div *ngIf="!loading && flow && displaySteps.length === 0 && hasStepIdQuery" class="error-message">
     {{ 'labels.text.Step not found' | translate }}
   </div>
-  <div *ngIf="!loading && flow && displaySteps.length > 0">
-    <mat-card *ngFor="let step of displaySteps" class="step-card">
-      <mat-card-header>
-        <mat-card-title class="step-title">{{ step.name }}</mat-card-title>
-        <mat-card-subtitle
-          >{{ step.status }} - {{ 'labels.text.Responsable' | translate }}:
-          {{ step.responsableUserName }}</mat-card-subtitle
-        >
-      </mat-card-header>
-      <mat-card-content *ngIf="step.description">
-        <p>{{ step.description }}</p>
-      </mat-card-content>
-      <ng-container *ngIf="getStepBlocks(step).length > 0">
-        <mat-card-content class="step-detail-blocks">
-          <h4 class="step-detail-blocks-title">{{ 'labels.pendientes.additionalInfo' | translate }}</h4>
-          <ng-container *ngFor="let block of getStepBlocks(step)">
+  <div *ngIf="!loading && flow && displaySteps.length > 0" class="item-stack">
+    <ng-container *ngFor="let step of displaySteps">
+      <mat-card class="step-card">
+        <div class="item-title-block">
+          <div class="status-row">
+            <span class="status-chip" [ngClass]="'status-' + (step.status || 'open')">
+              {{ statusLabelKey(step) | translate }}
+            </span>
+            <span class="item-category">{{ 'labels.text.Pending Task' | translate }}</span>
+          </div>
+          <h2 class="step-title">{{ step.name }}</h2>
+          <p class="item-description" *ngIf="step.description">{{ step.description }}</p>
+        </div>
+
+        <div class="fact-row">
+          <div class="fact fact-person-col">
+            <span class="fact-label">{{ 'labels.pendientes.startedBy' | translate }}</span>
+            <div class="fact-person" *ngIf="step.creatorName; else unknownPerson">
+              <mifosx-employee-badge
+                [firstName]="person(step.creatorName).firstName"
+                [lastName]="person(step.creatorName).lastName"
+                [displayName]="step.creatorName"
+                [staffId]="step.creatorId"
+              ></mifosx-employee-badge>
+              <span class="person-name">{{ step.creatorName }}</span>
+            </div>
+          </div>
+          <div class="fact fact-person-col">
+            <span class="fact-label">{{ 'labels.text.Assigned to' | translate }}</span>
+            <div class="assignee-editor" *ngIf="assigneeEditorStepId === step.id; else assigneeRead">
+              <mat-form-field class="assignee-field" *ngIf="!assigneeUsersLoading">
+                <mat-label>{{ 'labels.text.Assigned to' | translate }}</mat-label>
+                <mat-select [(ngModel)]="assigneeDraft">
+                  <mat-option *ngFor="let user of assigneeUsers" [value]="user.id">{{ user.displayName }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+              <p *ngIf="assigneeUsersLoading" role="status">{{ 'labels.pendientes.loadingAssignees' | translate }}</p>
+              <div class="assignee-actions">
+                <button mat-button type="button" (click)="cancelAssigneeEdit()">
+                  {{ 'labels.buttons.Cancel' | translate }}
+                </button>
+                <button
+                  mat-stroked-button
+                  color="primary"
+                  type="button"
+                  [disabled]="assigneeDraft == null || assigneeSaving"
+                  (click)="saveAssignee(step)"
+                >
+                  {{ 'labels.pendientes.saveAssignee' | translate }}
+                </button>
+              </div>
+            </div>
+            <ng-template #assigneeRead>
+              <div class="fact-person">
+                <ng-container *ngIf="step.responsableUserName; else unknownPerson">
+                  <mifosx-employee-badge
+                    [firstName]="person(step.responsableUserName).firstName"
+                    [lastName]="person(step.responsableUserName).lastName"
+                    [displayName]="step.responsableUserName"
+                    [staffId]="step.responsableUserId"
+                  ></mifosx-employee-badge>
+                  <span class="person-name">{{ step.responsableUserName }}</span>
+                </ng-container>
+                <button
+                  *ngIf="!isStepFinished(step)"
+                  mat-button
+                  type="button"
+                  class="edit-assignee"
+                  (click)="startAssigneeEdit(step)"
+                >
+                  {{ 'labels.pendientes.editAssignee' | translate }}
+                </button>
+              </div>
+            </ng-template>
+          </div>
+          <div class="fact">
+            <span class="fact-label">{{ 'labels.pendientes.created' | translate }}</span>
+            <span class="fact-value">{{ step.creationDate ? (step.creationDate | date: 'mediumDate') : '—' }}</span>
+          </div>
+          <div class="fact">
+            <span class="fact-label">{{ 'labels.inputs.Due' | translate }}</span>
+            <span class="fact-value" [class.is-today]="isDueToday(step.dueDate)">
+              {{ step.dueDate ? (step.dueDate | date: 'mediumDate') : '—' }}
+            </span>
+          </div>
+        </div>
+        <ng-template #unknownPerson>
+          <span class="fact-value">—</span>
+        </ng-template>
+
+        <div class="work-section" *ngIf="getStepBlocks(step).length > 0">
+          <h3>{{ 'labels.pendientes.additionalInfo' | translate }}</h3>
+          <div *ngFor="let block of getStepBlocks(step)" class="detail-block">
             <ng-container
               [ngComponentOutlet]="getBlockComponent(block.key)"
               [ngComponentOutletInputs]="{ block, blockData: getBlockData(step.id, block.key) }"
             >
             </ng-container>
-          </ng-container>
-        </mat-card-content>
-      </ng-container>
-      <mat-card-content *ngIf="step.note" class="step-note-block">
-        <h4 class="step-note-title">{{ 'labels.pendientes.stepNote' | translate }}</h4>
-        <p class="step-note-content">{{ step.note }}</p>
-      </mat-card-content>
-      <mat-card-content
-        *ngIf="step.name === 'transferencia_cheque_boveda' && !isStepFinished(step)"
-        class="treasury-bank-section"
-      >
-        <p>{{ 'labels.pendientes.fundingBankHelp' | translate }}</p>
-        <p *ngIf="treasuryBanksLoading" role="status">{{ 'labels.pendientes.loadingBanks' | translate }}</p>
-        <div *ngIf="!treasuryBanksLoading && treasuryBanksError" role="alert">
-          <p>{{ 'labels.pendientes.bankLoadFailed' | translate }}</p>
-          <button mat-button (click)="loadTreasuryBanks()">{{ 'labels.pendientes.retryBanks' | translate }}</button>
+          </div>
         </div>
-        <div *ngIf="!treasuryBanksLoading && !treasuryBanksError && banksForStep(step).length === 0" role="status">
-          <p>{{ 'labels.pendientes.noFundingBanks' | translate }}</p>
-          <a mat-button routerLink="/treasury">{{ 'labels.pendientes.configureBanks' | translate }}</a>
-          <button mat-button (click)="loadTreasuryBanks()">{{ 'labels.pendientes.retryBanks' | translate }}</button>
-        </div>
-        <mat-form-field
-          *ngIf="!treasuryBanksLoading && !treasuryBanksError && banksForStep(step).length > 0"
-          class="treasury-bank-field"
+
+        <div
+          *ngIf="step.name === 'transferencia_cheque_boveda' && !isStepFinished(step)"
+          class="work-section treasury-bank-section"
         >
-          <mat-label>{{ 'labels.text.treasury.chooseBank' | translate }}</mat-label>
-          <mat-select
-            [value]="treasuryBankSelections[step.id]"
-            (selectionChange)="treasuryBankSelections[step.id] = $event.value"
-            required
+          <p>{{ 'labels.pendientes.fundingBankHelp' | translate }}</p>
+          <p *ngIf="treasuryBanksLoading" role="status">{{ 'labels.pendientes.loadingBanks' | translate }}</p>
+          <div *ngIf="!treasuryBanksLoading && treasuryBanksError" role="alert">
+            <p>{{ 'labels.pendientes.bankLoadFailed' | translate }}</p>
+            <button mat-button type="button" (click)="loadTreasuryBanks()">
+              {{ 'labels.pendientes.retryBanks' | translate }}
+            </button>
+          </div>
+          <div *ngIf="!treasuryBanksLoading && !treasuryBanksError && banksForStep(step).length === 0" role="status">
+            <p>{{ 'labels.pendientes.noFundingBanks' | translate }}</p>
+            <a mat-button routerLink="/treasury">{{ 'labels.pendientes.configureBanks' | translate }}</a>
+            <button mat-button type="button" (click)="loadTreasuryBanks()">
+              {{ 'labels.pendientes.retryBanks' | translate }}
+            </button>
+          </div>
+          <mat-form-field
+            *ngIf="!treasuryBanksLoading && !treasuryBanksError && banksForStep(step).length > 0"
+            class="treasury-bank-field"
           >
-            <mat-option *ngFor="let bank of banksForStep(step)" [value]="bank.id">{{ bankLabel(bank) }}</mat-option>
-          </mat-select>
-          <mat-hint>{{ 'labels.pendientes.fundingBankDefault' | translate }}</mat-hint>
-        </mat-form-field>
-      </mat-card-content>
-      <mat-card-content *ngIf="isCashierReception(step) && !isStepFinished(step)" class="treasury-bank-section">
-        <p>{{ 'labels.pendientes.cashierReceiptHelp' | translate }}</p>
-        <p *ngIf="receivingCashierLoading" role="status">{{ 'labels.pendientes.loadingCashier' | translate }}</p>
-        <p *ngIf="!receivingCashierLoading && receivingCashier" role="status">
-          {{ 'labels.pendientes.receivingCashier' | translate }}: {{ receivingCashier.tellerName }} /
-          {{ receivingCashier.staffName }} (#{{ receivingCashier.cashierId }})
-        </p>
-        <div *ngIf="!receivingCashierLoading && !receivingCashier" role="alert">
-          <p>{{ 'labels.pendientes.cashierSessionRequired' | translate }}</p>
-          <button mat-button (click)="loadReceivingCashier()">
-            {{ 'labels.pendientes.retryCashier' | translate }}
+            <mat-label>{{ 'labels.text.treasury.chooseBank' | translate }}</mat-label>
+            <mat-select
+              [value]="treasuryBankSelections[step.id]"
+              (selectionChange)="treasuryBankSelections[step.id] = $event.value"
+              required
+            >
+              <mat-option *ngFor="let bank of banksForStep(step)" [value]="bank.id">{{ bankLabel(bank) }}</mat-option>
+            </mat-select>
+            <mat-hint>{{ 'labels.pendientes.fundingBankDefault' | translate }}</mat-hint>
+          </mat-form-field>
+        </div>
+
+        <div *ngIf="isCashierReception(step) && !isStepFinished(step)" class="work-section">
+          <p>{{ 'labels.pendientes.cashierReceiptHelp' | translate }}</p>
+          <p *ngIf="receivingCashierLoading" role="status">{{ 'labels.pendientes.loadingCashier' | translate }}</p>
+          <p *ngIf="!receivingCashierLoading && receivingCashier" role="status">
+            {{ 'labels.pendientes.receivingCashier' | translate }}: {{ receivingCashier.tellerName }} /
+            {{ receivingCashier.staffName }} (#{{ receivingCashier.cashierId }})
+          </p>
+          <div *ngIf="!receivingCashierLoading && !receivingCashier" role="alert">
+            <p>{{ 'labels.pendientes.cashierSessionRequired' | translate }}</p>
+            <button mat-button type="button" (click)="loadReceivingCashier()">
+              {{ 'labels.pendientes.retryCashier' | translate }}
+            </button>
+          </div>
+        </div>
+
+        <div class="notes-section">
+          <h3>{{ 'labels.pendientes.notes' | translate }}</h3>
+          <div class="note" *ngFor="let note of notesForStep(step)">
+            <mifosx-employee-badge
+              *ngIf="note.userName"
+              [firstName]="person(note.userName).firstName"
+              [lastName]="person(note.userName).lastName"
+              [displayName]="note.userName"
+              [staffId]="note.userId"
+            ></mifosx-employee-badge>
+            <div class="note-copy">
+              <div class="note-meta">
+                <span class="person-name">{{ note.userName || '—' }}</span>
+                <span *ngIf="note.createdAt">{{ note.createdAt | date: 'medium' }}</span>
+              </div>
+              <p>{{ note.text }}</p>
+            </div>
+          </div>
+          <div class="add-note">
+            <textarea
+              class="note-input"
+              rows="2"
+              [name]="'note-' + step.id"
+              [ngModel]="noteDrafts[step.id] || ''"
+              (ngModelChange)="noteDrafts[step.id] = $event"
+              [placeholder]="'labels.pendientes.writeNote' | translate"
+            ></textarea>
+            <button mat-stroked-button color="primary" type="button" [disabled]="noteSaving" (click)="addNote(step)">
+              {{ 'labels.pendientes.addNote' | translate }}
+            </button>
+          </div>
+        </div>
+
+        <div class="step-actions" *ngIf="!isStepFinished(step)">
+          <button mat-stroked-button color="warn" type="button" *ngIf="canCancel(step)" (click)="cancelStep(step)">
+            {{ 'labels.buttons.CancelarPendiente' | translate }}
+          </button>
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            *ngIf="canComplete(step)"
+            [disabled]="
+              !cashierReceptionReady(step) || (step.name === 'transferencia_cheque_boveda' && !bankSelectionReady(step))
+            "
+            (click)="completeStep(step)"
+          >
+            {{ 'labels.buttons.Complete' | translate }}
           </button>
         </div>
-      </mat-card-content>
-      <mat-card-actions class="step-actions">
-        <button
-          mat-raised-button
-          color="warn"
-          *ngIf="canCancel(step)"
-          [disabled]="isStepFinished(step)"
-          (click)="cancelStep(step)"
-        >
-          {{ 'labels.buttons.CancelarPendiente' | translate }}
-        </button>
-        <button
-          mat-raised-button
-          color="primary"
-          *ngIf="canComplete(step)"
-          [disabled]="
-            isStepFinished(step) ||
-            !cashierReceptionReady(step) ||
-            (step.name === 'transferencia_cheque_boveda' && !bankSelectionReady(step))
-          "
-          (click)="completeStep(step)"
-        >
-          {{ 'labels.buttons.Complete' | translate }}
-        </button>
-      </mat-card-actions>
-    </mat-card>
+        <div class="closed-line" *ngIf="isStepFinished(step)">
+          {{
+            (step.status === 'cancelado' ? 'labels.pendientes.cancelledOn' : 'labels.pendientes.completedOn')
+              | translate: { date: (step.completionDate | date: 'medium') }
+          }}
+        </div>
+      </mat-card>
+
+      <ng-container *ngFor="let block of referenceBlocksFor(step)">
+        <ng-container [ngComponentOutlet]="block.component" [ngComponentOutletInputs]="{ step: step }"> </ng-container>
+      </ng-container>
+    </ng-container>
   </div>
 </div>

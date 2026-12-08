@@ -1,5 +1,6 @@
 import { of, Subject, throwError } from 'rxjs';
 import { FlowDetailComponent } from './flow-detail.component';
+import { referenceBlocksFor } from './step-blocks/block-registry';
 
 describe('Comité pending withdrawal bank selection', () => {
   let component: FlowDetailComponent;
@@ -28,10 +29,14 @@ describe('Comité pending withdrawal bank selection', () => {
       { getApprovedLoansDisbursementSum: () => of({ currencyCode: 'USD', totalDisbursementAmount: 1152.54 }) } as any,
       treasury,
       { markForCheck: jest.fn(), detectChanges: jest.fn() } as any,
-      { getActiveSession: () => of({ cashierId: 6, tellerId: 1 }) } as any
+      { getActiveSession: () => of({ cashierId: 6, tellerId: 1 }) } as any,
+      { getUsers: () => of([]) } as any
     );
   }
   beforeEach(() => setup());
+  it('appends the comité session as a reference block', () => {
+    expect(referenceBlocksFor(step).map((block) => block.key)).toEqual(['comite_session']);
+  });
   it('selects the only matching account and submits it', () => {
     component.ngOnInit();
     expect(component.treasuryBankSelections[11]).toBe(2);

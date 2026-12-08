@@ -21,8 +21,13 @@ import { ComiteOtorgamientoService } from '../../comite-otorgamiento/comite-otor
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { TreasuryService } from '../../treasury/treasury.service';
-import { getBlockComponent } from './step-blocks/block-registry';
+import { FormsModule } from '@angular/forms';
+import { getBlockComponent, referenceBlocksFor } from './step-blocks/block-registry';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { EmployeeBadgeComponent } from 'app/shared/employee-badge/employee-badge.component';
+import { UsersService } from 'app/users/users.service';
+import { loggedUserDisplayName } from 'app/core/utils/logged-user-display-name';
+import { comiteSessionId, notesForStep, personFromDisplayName } from '../pending-item.logic';
 
 /** Step name -> list of detail blocks (key + i18n label key) to show in the step card. */
 const STEP_DETAIL_BLOCKS: Record<string, Array<{ key: string; labelKey: string; amountLabelKey?: string }>> = {
@@ -57,7 +62,9 @@ const STEP_DETAIL_BLOCKS: Record<string, Array<{ key: string; labelKey: string; 
     MatDialogModule,
     MatFormFieldModule,
     MatSelectModule,
+    FormsModule,
     RouterModule,
+    EmployeeBadgeComponent,
     ...STANDALONE_SHARED_IMPORTS
   ]
 })
@@ -77,6 +84,16 @@ export class FlowDetailComponent implements OnInit {
 
   /** Step id -> block key -> { value, loading, error } for step-specific detail blocks. */
   stepBlockData: Record<number, Record<string, { value?: unknown; loading?: boolean; error?: string }>> = {};
+  noteDrafts: Record<number, string> = {};
+  noteSaving = false;
+  assigneeEditorStepId: number | null = null;
+  assigneeDraft: number | null = null;
+  assigneeSaving = false;
+  assigneeUsers: Array<{ id: number; displayName: string }> = [];
+  assigneeUsersLoading = false;
+  readonly person = personFromDisplayName;
+  readonly notesForStep = notesForStep;
+  readonly referenceBlocksFor = referenceBlocksFor;
 
   constructor(
     private route: ActivatedRoute,
@@ -88,7 +105,8 @@ export class FlowDetailComponent implements OnInit {
     private comiteOtorgamientoService: ComiteOtorgamientoService,
     private treasuryService: TreasuryService,
     private cdr: ChangeDetectorRef,
-    private cashierSessionService: CashierSessionService
+    private cashierSessionService: CashierSessionService,
+    private usersService: UsersService
   ) {}
 
   ngOnInit(): void {
@@ -473,6 +491,115 @@ export class FlowDetailComponent implements OnInit {
     this.router.navigate(['/pendientes']);
   }
 
+  statusLabelKey(step: any): string {
+    if (step?.status === 'completed') {
+      return 'labels.text.Completed';
+    }
+    if (step?.status === 'cancelado') {
+      return 'labels.text.Cancelled';
+    }
+    return 'labels.pendientes.statusOpen';
+  }
+
+  isDueToday(value?: string | null): boolean {
+    if (!value) {
+      return false;
+    }
+    const due = new Date(value);
+    const today = new Date();
+    return (
+      due.getFullYear() === today.getFullYear() &&
+      due.getMonth() === today.getMonth() &&
+      due.getDate() === today.getDate()
+    );
+  }
+
+  startAssigneeEdit(step: any): void {
+    this.assigneeEditorStepId = step.id;
+    this.assigneeDraft = step.responsableUserId ?? null;
+    if (this.assigneeUsers.length || this.assigneeUsersLoading) {
+      return;
+    }
+    this.assigneeUsersLoading = true;
+    this.usersService.getUsers().subscribe({
+      next: (users) => {
+        const list = Array.isArray(users) ? users : (users?.pageItems ?? []);
+        this.assigneeUsers = list.map((user: any) => ({
+          id: user.id,
+          displayName: loggedUserDisplayName(user)
+        }));
+        this.assigneeUsersLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.assigneeUsersLoading = false;
+        this.error = this.translate.instant('labels.pendientes.assigneeLoadFailed');
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  cancelAssigneeEdit(): void {
+    this.assigneeEditorStepId = null;
+    this.assigneeDraft = null;
+  }
+
+  saveAssignee(step: any): void {
+    if (this.assigneeDraft == null || this.assigneeSaving) {
+      return;
+    }
+    this.assigneeSaving = true;
+    this.pendientesService.updateStep(step.id, { responsableUserId: this.assigneeDraft }).subscribe({
+      next: (updated) => {
+        this.replaceStep(updated);
+        this.assigneeSaving = false;
+        this.cancelAssigneeEdit();
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        this.assigneeSaving = false;
+        this.error =
+          err?.error?.errors?.[0]?.defaultUserMessage ||
+          err.message ||
+          this.translate.instant('labels.pendientes.assigneeSaveFailed');
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  addNote(step: any): void {
+    const text = (this.noteDrafts[step.id] || '').trim();
+    if (!text || this.noteSaving) {
+      return;
+    }
+    this.noteSaving = true;
+    this.pendientesService.updateStep(step.id, { addNote: text }).subscribe({
+      next: (updated) => {
+        this.replaceStep(updated);
+        this.noteDrafts[step.id] = '';
+        this.noteSaving = false;
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        this.noteSaving = false;
+        this.error =
+          err?.error?.errors?.[0]?.defaultUserMessage ||
+          err.message ||
+          this.translate.instant('labels.pendientes.noteSaveFailed');
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  private replaceStep(updated: any): void {
+    const steps = Array.isArray(this.flow?.steps) ? this.flow.steps : [];
+    this.flow = {
+      ...this.flow,
+      steps: steps.map((step: any) => (step.id === updated.id ? { ...step, ...updated } : step))
+    };
+    this.applyStepIdFilter();
+  }
+
   /** True when the URL had a stepId query (used to show "step not found" if filter returned empty). */
   get hasStepIdQuery(): boolean {
     const p = this.route.snapshot.queryParamMap.get('stepId');
@@ -524,7 +651,7 @@ export class FlowDetailComponent implements OnInit {
   }
 
   private loadComiteDisbursementSumBlock(step: any, stepId: number, blockKey: string): void {
-    const sessionId = this.parseSessionIdFromReferences(step.references);
+    const sessionId = comiteSessionId(step);
     if (sessionId == null || sessionId <= 0) {
       this.setBlockData(stepId, blockKey, {
         loading: false,
@@ -607,23 +734,5 @@ export class FlowDetailComponent implements OnInit {
     };
     const step = this.flow?.steps?.find((item: any) => item.id === stepId);
     if (step) this.selectDefaultBank(step);
-  }
-
-  private parseSessionIdFromReferences(references: string | null | undefined): number | null {
-    if (references == null || typeof references !== 'string' || references.trim() === '') return null;
-    try {
-      const root = JSON.parse(references) as Record<string, unknown>;
-      const sesion = root?.m_sesiones_comite as Record<string, unknown> | undefined;
-      if (sesion == null) return null;
-      const id = sesion.id;
-      if (typeof id === 'number' && !Number.isNaN(id)) return id;
-      if (typeof id === 'string') {
-        const n = parseInt(id, 10);
-        return !Number.isNaN(n) && n > 0 ? n : null;
-      }
-      return null;
-    } catch {
-      return null;
-    }
   }
 }

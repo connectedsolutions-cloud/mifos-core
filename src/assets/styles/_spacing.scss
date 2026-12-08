@@ -1,0 +1,23 @@
+// Vertical spacing tokens by content relationship. Usage rules: docs/surfaces-and-shapes.md
+
+:root {
+  --mifosx-space-pair: 4px;
+  --mifosx-space-group: 8px;
+  --mifosx-space-block: 16px;
+  --mifosx-space-related: 16px;
+  --mifosx-space-section: 32px;
+}
+
+.mifosx-stack-sections,
+.mifosx-stack-related {
+  display: flex;
+  flex-direction: column;
+}
+
+.mifosx-stack-sections {
+  gap: var(--mifosx-space-section);
+}
+
+.mifosx-stack-related {
+  gap: var(--mifosx-space-related);
+}

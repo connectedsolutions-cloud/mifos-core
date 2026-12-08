@@ -812,6 +812,18 @@ export class EditSesionComiteComponent implements OnInit {
     return ids.map((id) => this.personForUser(id));
   }
 
+  formatPrincipal(value: unknown): string {
+    const amount = Number(value);
+    if (!Number.isFinite(amount)) {
+      return value == null || value === '' ? '-' : String(value);
+    }
+    try {
+      return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+    } catch {
+      return `$${amount.toFixed(2)}`;
+    }
+  }
+
   loanMoney(loan: any, column: string): string {
     const value = column === 'interest' ? loan?.interestCharged : loan?.totalRepayment;
     const amount = Number(value);

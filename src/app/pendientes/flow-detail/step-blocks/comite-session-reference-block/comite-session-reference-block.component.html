@@ -1,0 +1,18 @@
+<a *ngIf="sessionId != null" class="reference" [routerLink]="['/comite-otorgamiento', sessionId, 'edit']">
+  <span class="reference-kicker">{{ 'labels.pendientes.reference' | translate }}</span>
+  <span class="reference-copy">
+    <span class="reference-title">
+      {{ title }}
+      <span *ngIf="sessionId">· {{ 'labels.pendientes.sessionNumber' | translate: { id: sessionId } }}</span>
+    </span>
+    <span class="reference-meta" *ngIf="loading">{{ 'labels.pendientes.loadingSession' | translate }}</span>
+    <span class="reference-meta" *ngIf="!loading && error">{{ error | translate }}</span>
+    <span class="reference-meta" *ngIf="!loading && !error && sessionDate">
+      {{ 'labels.pendientes.openedFromSession' | translate: { date: (sessionDate | date: 'mediumDate') } }}
+    </span>
+    <span class="reference-meta" *ngIf="!loading && !error && !sessionDate">
+      {{ 'labels.pendientes.openedFromSessionNoDate' | translate }}
+    </span>
+  </span>
+  <span class="reference-link">{{ 'labels.pendientes.viewSession' | translate }}</span>
+</a>

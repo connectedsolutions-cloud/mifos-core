@@ -9,13 +9,15 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatDrawer, MatDrawerContainer, MatDrawerContent } from '@angular/material/sidenav';
 import { CreateFlowComponent } from '../create-flow/create-flow.component';
 import { LoaderComponent } from 'app/shared/loader/loader.component';
-import { MatCardModule, MatCardContent } from '@angular/material/card';
+import { MatCardModule } from '@angular/material/card';
 import { PendientesService } from '../pendientes.service';
 import { ClientsService } from 'app/clients/clients.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from '../../standalone-shared.module';
 import { Observable, Subject, of } from 'rxjs';
 import { catchError, debounceTime, switchMap, takeUntil, tap } from 'rxjs/operators';
+import { EmployeeBadgeComponent } from 'app/shared/employee-badge/employee-badge.component';
+import { DueGroup, groupStepsByDueDate, localDateKey, personFromDisplayName } from '../pending-item.logic';
 
 @Component({
   selector: 'mifosx-pendientes-dashboard',
@@ -32,8 +34,8 @@ import { catchError, debounceTime, switchMap, takeUntil, tap } from 'rxjs/operat
     MatDrawerContent,
     LoaderComponent,
     MatCardModule,
-    MatCardContent,
     FaIconComponent,
+    EmployeeBadgeComponent,
     ...STANDALONE_SHARED_IMPORTS
   ]
 })
@@ -50,6 +52,8 @@ export class PendientesDashboardComponent implements OnInit, OnDestroy {
   loadingCompleted = false;
   error: string | null = null;
   private readonly destroy$ = new Subject<void>();
+  readonly person = personFromDisplayName;
+  readonly todayKey = localDateKey(new Date());
 
   constructor(
     private router: Router,
@@ -160,6 +164,10 @@ export class PendientesDashboardComponent implements OnInit, OnDestroy {
     this.reload();
   }
 
+  get dueGroups(): DueGroup[] {
+    return groupStepsByDueDate(this.mySteps);
+  }
+
   get visibleCount(): number {
     return this.viewMode === 'closed' ? this.completedSteps.length : this.mySteps.length;
   }
@@ -185,6 +193,14 @@ export class PendientesDashboardComponent implements OnInit, OnDestroy {
         })
       )
       .sort((a, b) => (a.date === 'unknown' ? 1 : b.date === 'unknown' ? -1 : b.date.localeCompare(a.date)));
+  }
+
+  isDueToday(value?: string | null): boolean {
+    return localDateKey(value) === this.todayKey;
+  }
+
+  trackByDueKey(_index: number, group: DueGroup): string {
+    return group?.key ?? String(_index);
   }
 
   trackByGroupDate(_index: number, group: { date: string }): string {

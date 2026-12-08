@@ -1,191 +1,35 @@
-<div class="session-page" *ngIf="session">
-  <header class="session-heading">
-    <span class="eyebrow">Sesión de comité</span>
-    <input
-      class="session-name"
-      [(ngModel)]="session.name"
-      (blur)="onSessionNameChange()"
-      [disabled]="session.status !== 'created'"
-      aria-label="Session name"
-    />
-    <ol class="stepper">
-      <li
-        *ngFor="let step of sessionSteps(); let index = index; let last = last"
-        class="step"
-        [class.current]="step.state === 'current'"
-        [class.done]="step.state === 'done'"
-      >
-        <span class="step-index">{{ index + 1 }}</span>
-        <span class="step-label">{{ step.label }}</span>
-        <span class="step-line" *ngIf="!last" [class.done]="step.state === 'done'"></span>
-      </li>
-    </ol>
-  </header>
-
-  <section class="next-action">
-    <div class="next-copy">
-      <h2>{{ nextActionTitle() }}</h2>
-      <p>{{ nextActionDetail() }}</p>
-      <div class="creator-line" *ngIf="creator() as person">
-        <span class="creator-label">Creator</span>
-        <mifosx-employee-badge
-          [firstName]="person.firstName"
-          [lastName]="person.lastName"
-          [displayName]="person.displayName"
-          [color]="person.color"
-          [staffId]="person.staffId"
-        ></mifosx-employee-badge>
-      </div>
-    </div>
-    <div class="next-actions">
-      <button
-        mat-flat-button
-        color="warn"
-        class="delete-session"
-        type="button"
-        (click)="confirmDeleteSession()"
-        *mifosxHasPermission="'start_loan_comittee'"
-        [disabled]="!canDeleteSession() || actionInProgress"
-        [title]="deleteDisabledReason()"
-      >
-        Delete
-      </button>
-      <ng-container *ngIf="session.status === 'started'">
-        <button
-          mat-stroked-button
-          class="undo-session"
-          type="button"
-          *mifosxHasPermission="'start_loan_comittee'"
-          [disabled]="actionInProgress"
-          (click)="confirmUndoSession()"
+<div class="session-page mifosx-stack-sections" *ngIf="session">
+  <div class="mifosx-stack-related">
+    <header class="session-heading">
+      <span class="eyebrow">Sesión de comité</span>
+      <input
+        class="session-name"
+        [(ngModel)]="session.name"
+        (blur)="onSessionNameChange()"
+        [disabled]="session.status !== 'created'"
+        aria-label="Session name"
+      />
+      <ol class="stepper">
+        <li
+          *ngFor="let step of sessionSteps(); let index = index; let last = last"
+          class="step"
+          [class.current]="step.state === 'current'"
+          [class.done]="step.state === 'done'"
         >
-          Undo Session
-        </button>
-      </ng-container>
-      <ng-container *ngIf="session.status === 'created'">
-        <button
-          mat-raised-button
-          color="primary"
-          type="button"
-          *mifosxHasPermission="'start_loan_comittee'"
-          [disabled]="actionInProgress"
-          (click)="startSession()"
-        >
-          Start Session
-        </button>
-      </ng-container>
-      <ng-container *ngIf="session.status === 'started'">
-        <button
-          mat-raised-button
-          color="primary"
-          type="button"
-          *mifosxHasPermission="'start_loan_comittee'"
-          [disabled]="actionInProgress"
-          (click)="applyApprovals()"
-        >
-          Apply Approvals
-        </button>
-      </ng-container>
-      <ng-container *ngIf="session.status === 'applied'">
-        <ng-container *ngIf="!fundingPendingFlowIds.length">
-          <button
-            mat-raised-button
-            color="primary"
-            type="button"
-            *mifosxHasPermission="'start_pending_flow'"
-            [disabled]="!canCreateCashFunding || actionInProgress"
-            (click)="openCrearPendienteTransferirFondosDialog()"
-          >
-            {{ 'disbursalFlow.createCashPending' | translate }}
-          </button>
-        </ng-container>
-      </ng-container>
-      <a
-        *ngFor="let flowId of fundingPendingFlowIds"
-        mat-raised-button
-        color="primary"
-        [routerLink]="['/pendientes/flows', flowId]"
-      >
-        {{ 'disbursalFlow.openPending' | translate }} #{{ flowId }}
-      </a>
-    </div>
-  </section>
+          <span class="step-index">{{ index + 1 }}</span>
+          <span class="step-label">{{ step.label }}</span>
+          <span class="step-line" *ngIf="!last" [class.done]="step.state === 'done'"></span>
+        </li>
+      </ol>
+    </header>
 
-  <section class="disbursal-overview" *ngIf="session.disbursalSummary?.length">
-    <h3>{{ 'disbursalFlow.summary' | translate }}</h3>
-    <div *ngFor="let summary of session.disbursalSummary" class="disbursal-overview__currency">
-      <dl>
-        <div>
-          <dt>{{ 'disbursalFlow.loanCount' | translate }}</dt>
-          <dd>{{ summary.loanCount }}</dd>
-        </div>
-        <div>
-          <dt>{{ 'labels.inputs.Net amount to deliver' | translate }}</dt>
-          <dd>
-            {{
-              summary.missingAmountCount
-                ? ('labels.teller.NetAmountUnavailable' | translate)
-                : (summary.totalNetAmount | currency: 'USD' : 'symbol-narrow' : '1.2-2')
-            }}
-          </dd>
-        </div>
-        <div>
-          <dt>{{ 'disbursalFlow.cash' | translate }}</dt>
-          <dd>
-            {{
-              summary.missingAmountCount
-                ? ('labels.teller.NetAmountUnavailable' | translate)
-                : (summary.cashAmount | currency: 'USD' : 'symbol-narrow' : '1.2-2')
-            }}
-          </dd>
-        </div>
-        <div>
-          <dt>{{ 'disbursalFlow.nonCash' | translate }}</dt>
-          <dd>
-            {{
-              summary.missingAmountCount
-                ? ('labels.teller.NetAmountUnavailable' | translate)
-                : (summary.nonCashAmount | currency: 'USD' : 'symbol-narrow' : '1.2-2')
-            }}
-          </dd>
-        </div>
-        <div *ngIf="summary.unknownMethodCount">
-          <dt>{{ 'disbursalFlow.methodMissing' | translate }} ({{ summary.unknownMethodCount }})</dt>
-          <dd>
-            {{
-              summary.missingAmountCount
-                ? ('labels.teller.NetAmountUnavailable' | translate)
-                : (summary.unknownAmount | currency: 'USD' : 'symbol-narrow' : '1.2-2')
-            }}
-          </dd>
-        </div>
-      </dl>
-      <p *ngIf="summary.unknownMethodCount || summary.missingAmountCount">
-        {{ 'disbursalFlow.incompleteSummary' | translate }}
-      </p>
-    </div>
-    <p>{{ 'disbursalFlow.summaryHelp' | translate }}</p>
-  </section>
-
-  <div class="apply-error" *ngIf="applyError">
-    <p>{{ applyError }}</p>
-    <button mat-button type="button" (click)="dismissApplyError()">Close</button>
-  </div>
-
-  <section class="selected-summary" *ngIf="showsReview()">
-    <div class="summary-head">
-      <h3>
-        Selected for approval
-        <span class="summary-figure">
-          {{ selectedCountLabel() }}
-          <ng-container *ngIf="selectedPrincipalTotal()"> · {{ selectedPrincipalTotal() }}</ng-container>
-        </span>
-      </h3>
-      <div class="participant-stack">
-        <span class="participant-count">{{ participantCount() }} participants</span>
-        <div class="participant-badges">
+    <section class="next-action">
+      <div class="next-copy">
+        <h2>{{ nextActionTitle() }}</h2>
+        <p>{{ nextActionDetail() }}</p>
+        <div class="creator-line" *ngIf="creator() as person">
+          <span class="creator-label">Creator</span>
           <mifosx-employee-badge
-            *ngFor="let person of participants()"
             [firstName]="person.firstName"
             [lastName]="person.lastName"
             [displayName]="person.displayName"
@@ -194,143 +38,311 @@
           ></mifosx-employee-badge>
         </div>
       </div>
-    </div>
-
-    <mat-form-field *ngIf="isParticipantsEditable()" class="participants-field" appearance="outline">
-      <mat-label>Participants</mat-label>
-      <mat-select
-        [value]="session.integrantes || []"
-        (selectionChange)="onParticipantsChange($event.value)"
-        panelClass="participants-dropdown-panel"
-        multiple
-      >
-        <mat-option *ngFor="let user of users" [value]="user.id">
-          {{ user.displayName }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
-    <p class="empty-note" *ngIf="!approvedLoansDataSource.data.length">No loan is unanimously approved yet.</p>
-    <div class="summary-row" *ngFor="let loan of approvedLoansDataSource.data">
-      <button type="button" class="account-link" (click)="openLoanDetails(loan)">{{ loan.accountNo }}</button>
-      <span class="client-name">{{ loan.clientName }}</span>
-      <span class="amount">{{ loan.principal }}</span>
-    </div>
-  </section>
-
-  <section class="panel" *ngIf="showsReview()">
-    <div class="panel-head">
-      <h3>Pending loans to review</h3>
-      <span class="panel-count">{{ pendingLoansDataSource.data.length }} waiting</span>
-    </div>
-    <table mat-table [dataSource]="pendingLoansDataSource" class="loan-table">
-      <ng-container matColumnDef="select">
-        <th mat-header-cell *matHeaderCellDef></th>
-        <td mat-cell *matCellDef="let loan">
-          <mat-checkbox [checked]="isLoanSelected(loan.id)" (change)="toggleLoanSelection(loan.id)"></mat-checkbox>
-        </td>
-      </ng-container>
-      <ng-container *ngFor="let col of pendingLoansColumns.slice(1)" [matColumnDef]="col">
-        <th mat-header-cell *matHeaderCellDef>
-          <span *ngIf="col !== 'pickedBy'">{{ columnLabel(col) }}</span>
-          <span *ngIf="col === 'pickedBy'" class="picked-head">
-            {{ columnLabel(col) }}
-            <button
-              type="button"
-              class="refresh-picks"
-              (click)="refreshPicks()"
-              [disabled]="refreshingPicks"
-              aria-label="Refresh who picked each loan"
-              title="Refresh picks from every participant"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true" [class.spinning]="refreshingPicks">
-                <path
-                  d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.1A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z"
-                />
-              </svg>
-            </button>
-          </span>
-        </th>
-        <td
-          mat-cell
-          *matCellDef="let loan"
-          [class.clickable]="col === 'accountNo'"
-          (click)="col === 'accountNo' ? openLoanDetails(loan) : null"
+      <div class="next-actions">
+        <button
+          mat-flat-button
+          color="warn"
+          class="delete-session"
+          type="button"
+          (click)="confirmDeleteSession()"
+          *mifosxHasPermission="'start_loan_comittee'"
+          [disabled]="!canDeleteSession() || actionInProgress"
+          [title]="deleteDisabledReason()"
         >
-          <span *ngIf="col !== 'staffName' && col !== 'interest' && col !== 'totalAmount' && col !== 'pickedBy'">{{
-            loan[col]
-          }}</span>
-          <span *ngIf="col === 'staffName'">{{ loan.clientStaffName || '-' }}</span>
-          <span *ngIf="col === 'interest' || col === 'totalAmount'" class="money">{{ loanMoney(loan, col) }}</span>
-          <span class="picker-badges" *ngIf="col === 'pickedBy' && loanPickers(loan.id).length">
+          Delete
+        </button>
+        <ng-container *ngIf="session.status === 'started'">
+          <button
+            mat-stroked-button
+            class="undo-session"
+            type="button"
+            *mifosxHasPermission="'start_loan_comittee'"
+            [disabled]="actionInProgress"
+            (click)="confirmUndoSession()"
+          >
+            Undo Session
+          </button>
+        </ng-container>
+        <ng-container *ngIf="session.status === 'created'">
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            *mifosxHasPermission="'start_loan_comittee'"
+            [disabled]="actionInProgress"
+            (click)="startSession()"
+          >
+            Start Session
+          </button>
+        </ng-container>
+        <ng-container *ngIf="session.status === 'started'">
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            *mifosxHasPermission="'start_loan_comittee'"
+            [disabled]="actionInProgress"
+            (click)="applyApprovals()"
+          >
+            Apply Approvals
+          </button>
+        </ng-container>
+        <ng-container *ngIf="session.status === 'applied'">
+          <ng-container *ngIf="!fundingPendingFlowIds.length">
+            <button
+              mat-raised-button
+              color="primary"
+              type="button"
+              *mifosxHasPermission="'start_pending_flow'"
+              [disabled]="!canCreateCashFunding || actionInProgress"
+              (click)="openCrearPendienteTransferirFondosDialog()"
+            >
+              {{ 'disbursalFlow.createCashPending' | translate }}
+            </button>
+          </ng-container>
+        </ng-container>
+        <a
+          *ngFor="let flowId of fundingPendingFlowIds"
+          mat-raised-button
+          color="primary"
+          [routerLink]="['/pendientes/flows', flowId]"
+        >
+          {{ 'disbursalFlow.openPending' | translate }} #{{ flowId }}
+        </a>
+      </div>
+    </section>
+
+    <div class="apply-error" *ngIf="applyError">
+      <p>{{ applyError }}</p>
+      <button mat-button type="button" (click)="dismissApplyError()">Close</button>
+    </div>
+  </div>
+
+  <div class="mifosx-stack-related">
+    <section class="disbursal-overview" *ngIf="session.disbursalSummary?.length">
+      <h3>{{ 'disbursalFlow.summary' | translate }}</h3>
+      <div *ngFor="let summary of session.disbursalSummary" class="disbursal-overview__currency">
+        <dl>
+          <div>
+            <dt>{{ 'disbursalFlow.loanCount' | translate }}</dt>
+            <dd>{{ summary.loanCount }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'labels.inputs.Net amount to deliver' | translate }}</dt>
+            <dd>
+              {{
+                summary.missingAmountCount
+                  ? ('labels.teller.NetAmountUnavailable' | translate)
+                  : (summary.totalNetAmount | currency: 'USD' : 'symbol-narrow' : '1.2-2')
+              }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'disbursalFlow.cash' | translate }}</dt>
+            <dd>
+              {{
+                summary.missingAmountCount
+                  ? ('labels.teller.NetAmountUnavailable' | translate)
+                  : (summary.cashAmount | currency: 'USD' : 'symbol-narrow' : '1.2-2')
+              }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'disbursalFlow.nonCash' | translate }}</dt>
+            <dd>
+              {{
+                summary.missingAmountCount
+                  ? ('labels.teller.NetAmountUnavailable' | translate)
+                  : (summary.nonCashAmount | currency: 'USD' : 'symbol-narrow' : '1.2-2')
+              }}
+            </dd>
+          </div>
+          <div *ngIf="summary.unknownMethodCount">
+            <dt>{{ 'disbursalFlow.methodMissing' | translate }} ({{ summary.unknownMethodCount }})</dt>
+            <dd>
+              {{
+                summary.missingAmountCount
+                  ? ('labels.teller.NetAmountUnavailable' | translate)
+                  : (summary.unknownAmount | currency: 'USD' : 'symbol-narrow' : '1.2-2')
+              }}
+            </dd>
+          </div>
+        </dl>
+        <p *ngIf="summary.unknownMethodCount || summary.missingAmountCount">
+          {{ 'disbursalFlow.incompleteSummary' | translate }}
+        </p>
+      </div>
+      <p>{{ 'disbursalFlow.summaryHelp' | translate }}</p>
+    </section>
+
+    <section class="selected-summary" *ngIf="showsReview()">
+      <div class="summary-head">
+        <h3>
+          Selected for approval
+          <span class="summary-figure">
+            {{ selectedCountLabel() }}
+            <ng-container *ngIf="selectedPrincipalTotal()"> · {{ selectedPrincipalTotal() }}</ng-container>
+          </span>
+        </h3>
+        <div class="participant-stack">
+          <span class="participant-count">{{ participantCount() }} participants</span>
+          <div class="participant-badges">
             <mifosx-employee-badge
-              *ngFor="let person of loanPickers(loan.id)"
+              *ngFor="let person of participants()"
               [firstName]="person.firstName"
               [lastName]="person.lastName"
               [displayName]="person.displayName"
               [color]="person.color"
               [staffId]="person.staffId"
             ></mifosx-employee-badge>
-          </span>
-          <span *ngIf="col === 'pickedBy' && !loanPickers(loan.id).length">-</span>
-        </td>
-      </ng-container>
-      <tr mat-header-row *matHeaderRowDef="pendingLoansColumns"></tr>
-      <tr
-        mat-row
-        *matRowDef="let row; columns: pendingLoansColumns"
-        [class.unanimously-approved]="isUnanimouslyApproved(row.id)"
-      ></tr>
-    </table>
-    <p class="legend"><span class="legend-swatch"></span> Green row means every participant already approved it.</p>
-  </section>
-
-  <section class="panel" *ngIf="!showsReview()">
-    <div class="panel-head">
-      <h3>Session selections</h3>
-      <div class="participant-stack">
-        <span class="participant-count">{{ participantCount() }} participants</span>
-        <div class="participant-badges">
-          <mifosx-employee-badge
-            *ngFor="let person of participants()"
-            [firstName]="person.firstName"
-            [lastName]="person.lastName"
-            [displayName]="person.displayName"
-            [color]="person.color"
-            [staffId]="person.staffId"
-          ></mifosx-employee-badge>
+          </div>
         </div>
       </div>
-    </div>
-    <table mat-table [dataSource]="finishedLoansDataSource" class="loan-table">
-      <ng-container matColumnDef="accountNo">
-        <th mat-header-cell *matHeaderCellDef>Account No</th>
-        <td
-          mat-cell
-          *matCellDef="let loan"
-          [class.clickable]="loan.clientId && loan.id"
-          (click)="loan.clientId && loan.id ? openLoanDetails(loan) : null"
+
+      <mat-form-field *ngIf="isParticipantsEditable()" class="participants-field" appearance="outline">
+        <mat-label>Participants</mat-label>
+        <mat-select
+          [value]="session.integrantes || []"
+          (selectionChange)="onParticipantsChange($event.value)"
+          panelClass="participants-dropdown-panel"
+          multiple
         >
-          {{ loan.accountNo }}
-        </td>
-      </ng-container>
-      <ng-container matColumnDef="clientName">
-        <th mat-header-cell *matHeaderCellDef>Client Name</th>
-        <td mat-cell *matCellDef="let loan">{{ loan.clientName }}</td>
-      </ng-container>
-      <ng-container matColumnDef="principal">
-        <th mat-header-cell *matHeaderCellDef>Principal</th>
-        <td mat-cell *matCellDef="let loan">{{ loan.principal }}</td>
-      </ng-container>
-      <ng-container matColumnDef="staffName">
-        <th mat-header-cell *matHeaderCellDef>Staff</th>
-        <td mat-cell *matCellDef="let loan">{{ loan.clientStaffName || '-' }}</td>
-      </ng-container>
-      <ng-container matColumnDef="selectedBy">
-        <th mat-header-cell *matHeaderCellDef>Selected By</th>
-        <td mat-cell *matCellDef="let loan">{{ loan.selectedBy }}</td>
-      </ng-container>
-      <tr mat-header-row *matHeaderRowDef="finishedLoansColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: finishedLoansColumns"></tr>
-    </table>
-  </section>
+          <mat-option *ngFor="let user of users" [value]="user.id">
+            {{ user.displayName }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+      <p class="empty-note" *ngIf="!approvedLoansDataSource.data.length">No loan is unanimously approved yet.</p>
+      <div class="summary-row" *ngFor="let loan of approvedLoansDataSource.data">
+        <button type="button" class="account-link" (click)="openLoanDetails(loan)">{{ loan.accountNo }}</button>
+        <span class="client-name">{{ loan.clientName }}</span>
+        <span class="amount">{{ formatPrincipal(loan.principal) }}</span>
+      </div>
+    </section>
+
+    <section class="panel" *ngIf="showsReview()">
+      <div class="panel-head">
+        <h3>Pending loans to review</h3>
+        <span class="panel-count">{{ pendingLoansDataSource.data.length }} waiting</span>
+      </div>
+      <table mat-table [dataSource]="pendingLoansDataSource" class="loan-table">
+        <ng-container matColumnDef="select">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let loan">
+            <mat-checkbox [checked]="isLoanSelected(loan.id)" (change)="toggleLoanSelection(loan.id)"></mat-checkbox>
+          </td>
+        </ng-container>
+        <ng-container *ngFor="let col of pendingLoansColumns.slice(1)" [matColumnDef]="col">
+          <th mat-header-cell *matHeaderCellDef>
+            <span *ngIf="col !== 'pickedBy'">{{ columnLabel(col) }}</span>
+            <span *ngIf="col === 'pickedBy'" class="picked-head">
+              <button
+                type="button"
+                class="refresh-picks"
+                (click)="refreshPicks()"
+                [disabled]="refreshingPicks"
+                aria-label="Refresh who picked each loan"
+                title="Refresh picks from every participant"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" [class.spinning]="refreshingPicks">
+                  <path
+                    d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.1A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z"
+                  />
+                </svg>
+              </button>
+              {{ columnLabel(col) }}
+            </span>
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let loan"
+            [class.clickable]="col === 'accountNo'"
+            (click)="col === 'accountNo' ? openLoanDetails(loan) : null"
+          >
+            <span
+              *ngIf="
+                col !== 'staffName' &&
+                col !== 'principal' &&
+                col !== 'interest' &&
+                col !== 'totalAmount' &&
+                col !== 'pickedBy'
+              "
+              >{{ loan[col] }}</span
+            >
+            <span *ngIf="col === 'staffName'">{{ loan.clientStaffName || '-' }}</span>
+            <span *ngIf="col === 'principal'" class="money">{{ formatPrincipal(loan.principal) }}</span>
+            <span *ngIf="col === 'interest' || col === 'totalAmount'" class="money">{{ loanMoney(loan, col) }}</span>
+            <span class="picker-badges" *ngIf="col === 'pickedBy' && loanPickers(loan.id).length">
+              <mifosx-employee-badge
+                *ngFor="let person of loanPickers(loan.id)"
+                [firstName]="person.firstName"
+                [lastName]="person.lastName"
+                [displayName]="person.displayName"
+                [color]="person.color"
+                [staffId]="person.staffId"
+              ></mifosx-employee-badge>
+            </span>
+            <span *ngIf="col === 'pickedBy' && !loanPickers(loan.id).length">-</span>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="pendingLoansColumns"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: pendingLoansColumns"
+          [class.unanimously-approved]="isUnanimouslyApproved(row.id)"
+        ></tr>
+      </table>
+      <p class="legend"><span class="legend-swatch"></span> Green row means every participant already approved it.</p>
+    </section>
+
+    <section class="panel" *ngIf="!showsReview()">
+      <div class="panel-head">
+        <h3>Session selections</h3>
+        <div class="participant-stack">
+          <span class="participant-count">{{ participantCount() }} participants</span>
+          <div class="participant-badges">
+            <mifosx-employee-badge
+              *ngFor="let person of participants()"
+              [firstName]="person.firstName"
+              [lastName]="person.lastName"
+              [displayName]="person.displayName"
+              [color]="person.color"
+              [staffId]="person.staffId"
+            ></mifosx-employee-badge>
+          </div>
+        </div>
+      </div>
+      <table mat-table [dataSource]="finishedLoansDataSource" class="loan-table">
+        <ng-container matColumnDef="accountNo">
+          <th mat-header-cell *matHeaderCellDef>Account No</th>
+          <td
+            mat-cell
+            *matCellDef="let loan"
+            [class.clickable]="loan.clientId && loan.id"
+            (click)="loan.clientId && loan.id ? openLoanDetails(loan) : null"
+          >
+            {{ loan.accountNo }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="clientName">
+          <th mat-header-cell *matHeaderCellDef>Client Name</th>
+          <td mat-cell *matCellDef="let loan">{{ loan.clientName }}</td>
+        </ng-container>
+        <ng-container matColumnDef="principal">
+          <th mat-header-cell *matHeaderCellDef>Principal</th>
+          <td mat-cell *matCellDef="let loan">{{ formatPrincipal(loan.principal) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="staffName">
+          <th mat-header-cell *matHeaderCellDef>Staff</th>
+          <td mat-cell *matCellDef="let loan">{{ loan.clientStaffName || '-' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="selectedBy">
+          <th mat-header-cell *matHeaderCellDef>Selected By</th>
+          <td mat-cell *matCellDef="let loan">{{ loan.selectedBy }}</td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="finishedLoansColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: finishedLoansColumns"></tr>
+      </table>
+    </section>
+  </div>
 </div>

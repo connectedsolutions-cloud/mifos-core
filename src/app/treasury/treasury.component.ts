@@ -166,7 +166,8 @@ export class TreasuryComponent implements OnInit {
       'recurring_deposit_contribution',
       'recurring_deposit_payout',
       'loan_customer_refund',
-      'loan_returned_funds'
+      'loan_returned_funds',
+      'share_purchase_funding'
     ].includes(type) ? `cashierRouting.bankMovement.${type}` : type;
   }
 
