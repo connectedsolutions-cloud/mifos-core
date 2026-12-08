@@ -5502,5 +5502,212 @@
         "700": "Cancelled"
       }
     }
+  },
+  "fixedDepositHistory": {
+    "title": "History",
+    "description": "Fixed-deposit activity and the records supporting each event.",
+    "refresh": "Refresh",
+    "category": "Event type",
+    "from": "From",
+    "to": "To",
+    "showAccruals": "Show accruals",
+    "dailyAccruals": "Daily accruals",
+    "reset": "Clear filters",
+    "coverage": "Includes transactions, recorded milestones and linked reinvestments. Maturity and displayed terms describe current information, not a complete change history. Missing interest/ISR or imported-accounting links are not reconstructed.",
+    "sources": "History coverage",
+    "loading": "Loading account history…",
+    "loadingEvidence": "Loading supporting records…",
+    "loadError": "History could not be loaded. Check the connection and try again.",
+    "restricted": "You do not have permission to view this record.",
+    "retry": "Try again",
+    "empty": "No events match these filters",
+    "emptyHelp": "Clear the date or event filters, or enable Show accruals to include routine daily interest.",
+    "pagination": "History pages",
+    "eventDetail": "Event details",
+    "unknownEvent": "Recorded event",
+    "reversal": "Reversal",
+    "reversed": "Reversed original",
+    "availability": "Available funds only",
+    "effectiveDate": "Effective date",
+    "recordedAt": "Recorded at",
+    "actor": "Recorded by",
+    "balance": "Recorded balance after transaction",
+    "evidence": "Supporting records",
+    "passbookMissing": "The requested passbook or event is not available in this account.",
+    "categories": {
+      "all": "All events",
+      "transaction": "Transactions",
+      "lifecycle": "Account milestones",
+      "renewal": "Reinvestments"
+    },
+    "source": {
+      "transactions": "Transactions",
+      "lifecycle": "Account lifecycle",
+      "transfers": "Internal transfers",
+      "journals": "GL journals",
+      "cashier": "Cashier custody",
+      "treasury": "Bank movements",
+      "charges": "Charges",
+      "tax": "Withholding tax",
+      "renewals": "Reinvestments",
+      "counterpart": "Counterpart transaction",
+      "renewal_origin": "Reinvestment origin"
+    },
+    "status": {
+      "available": "Available",
+      "milestones_only": "Milestones only",
+      "restricted": "Restricted",
+      "unavailable": "Could not load",
+      "not_recorded": "No linked record"
+    },
+    "kinds": {
+      "transaction": "Fixed-deposit transaction",
+      "transfer": "Internal transfer",
+      "journal": "GL journal",
+      "passbook": "Passbook",
+      "account": "Account details",
+      "cashier": "Cashier movement",
+      "treasury": "Bank movement",
+      "charge": "Charge",
+      "tax": "Withholding tax",
+      "fixed_deposit_transaction": "Fixed-deposit transaction",
+      "savings_transaction": "Savings transaction",
+      "fixed_deposit_account": "Related fixed deposit",
+      "terms": "Current terms (not historical)"
+    },
+    "events": {
+      "transaction": {
+        "1": "Deposit funded",
+        "2": "Withdrawal / deposit payout",
+        "3": "Interest posted / capitalized",
+        "4": "Withdrawal fee",
+        "5": "Annual fee",
+        "6": "Charge waived",
+        "7": "Charge paid",
+        "8": "Dividend / yield credit",
+        "10": "Interest accrued",
+        "12": "Office transfer initiated",
+        "13": "Office transfer approved",
+        "14": "Office transfer withdrawn",
+        "15": "Office transfer rejected",
+        "16": "Written off",
+        "17": "Overdraft interest",
+        "18": "ISR withheld",
+        "19": "Escheat",
+        "20": "Amount held",
+        "21": "Amount released"
+      },
+      "lifecycle": {
+        "submitted": "Application submitted",
+        "approved": "Application approved",
+        "activated": "Account activated",
+        "rejected": "Application rejected",
+        "withdrawn": "Application withdrawn",
+        "closed": "Account closed",
+        "premature_closed": "Deposit closed early"
+      },
+      "passbook": {
+        "IMPORT": "Passbook imported",
+        "ISSUE": "Passbook issued",
+        "PRINT": "Printing confirmed",
+        "MARK_FULL": "Passbook marked full",
+        "REPLACE": "Passbook replaced",
+        "MARK_LOST": "Passbook marked lost",
+        "MARK_DAMAGED": "Passbook marked damaged",
+        "DEACTIVATE": "Passbook deactivated",
+        "CANCEL_ON_ACCOUNT_CLOSE": "Passbook cancelled on closure",
+        "CORRECT_CURSOR": "Print cursor corrected"
+      },
+      "renewal": {
+        "completed": "Reinvestment activated"
+      }
+    },
+    "fields": {
+      "original_transaction_id": "Original transaction",
+      "release_id_of_hold_amount": "Release transaction",
+      "reason_for_block": "Reason",
+      "submitted_on_date": "Submission date",
+      "passbook_number": "Passbook number",
+      "reason_text": "Reason",
+      "prior_status_enum": "Previous status",
+      "new_status_enum": "New status",
+      "prior_page_number": "Previous page",
+      "new_page_number": "New page",
+      "prior_line_in_page": "Previous line",
+      "new_line_in_page": "New line",
+      "related_passbook_id": "Related passbook",
+      "relationship": "Relationship",
+      "eventId": "Event ID",
+      "ref_num": "Journal number",
+      "from_savings_transaction_id": "Source savings transaction",
+      "to_savings_transaction_id": "Destination savings transaction",
+      "from_loan_transaction_id": "Source loan transaction",
+      "to_loan_transaction_id": "Destination loan transaction",
+      "cashier_id": "Cashier session",
+      "teller_id": "Teller",
+      "instrument": "Instrument",
+      "direction": "Direction",
+      "amount": "Amount",
+      "movement_date": "Movement date",
+      "confirmed_at": "Confirmed at",
+      "confirmed_by": "Confirmed by",
+      "business_date": "Business date",
+      "movement_type": "Movement type",
+      "status": "Status",
+      "bank_reference": "Bank reference",
+      "journal_transaction_id": "Journal group ID",
+      "bank_name": "Bank",
+      "bank_account_id": "Bank account ID",
+      "tax_component_id": "Tax component",
+      "deposit_amount": "Current principal",
+      "annual_rate": "Current annual rate (%)",
+      "scheduled_maturity_date": "Scheduled maturity",
+      "deposit_period": "Current term",
+      "period_frequency": "Term unit",
+      "successor_account_id": "Successor account"
+    },
+    "itemsPerPage": "Events per page:",
+    "nextPage": "Next page",
+    "previousPage": "Previous page",
+    "firstPage": "First page",
+    "lastPage": "Last page",
+    "range": "{{start}}–{{end}} of {{total}}",
+    "values": {
+      "instrument": {
+        "CASH": "Cash",
+        "CHEQUE": "Cheque"
+      },
+      "direction": {
+        "IN": "Received",
+        "OUT": "Paid out",
+        "DEBIT": "Debit",
+        "CREDIT": "Credit"
+      },
+      "status": {
+        "POSTED": "Posted",
+        "REVERSED": "Reversed"
+      },
+      "relationship": {
+        "related_transaction": "Related transaction",
+        "successor": "Successor account",
+        "predecessor": "Predecessor account"
+      },
+      "passbookStatus": {
+        "0": "Unknown",
+        "100": "Active",
+        "200": "Inactive",
+        "300": "Full",
+        "400": "Replaced",
+        "500": "Lost",
+        "600": "Damaged",
+        "700": "Cancelled"
+      },
+      "period_frequency": {
+        "Days": "Days",
+        "Weeks": "Weeks",
+        "Months": "Months",
+        "Years": "Years"
+      }
+    }
   }
 }

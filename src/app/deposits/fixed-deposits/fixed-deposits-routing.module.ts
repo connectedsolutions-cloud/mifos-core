@@ -25,6 +25,8 @@ import { FixedDepositsAccountAndTemplateResolver } from './common-resolvers/fixe
 import { GeneralTabComponent } from './fixed-deposit-account-view/general-tab/general-tab.component';
 import { DepositAccountPrerequisiteGuard } from '../deposit-account-prerequisite/deposit-account-prerequisite.guard';
 
+import { FixedDepositHistoryTabComponent } from './fixed-deposit-account-view/history/fixed-deposit-history-tab.component';
+
 const routes: Routes = [
   {
     path: '',
@@ -63,6 +65,11 @@ const routes: Routes = [
                 path: 'general',
                 component: GeneralTabComponent,
                 data: { title: 'Fixed Deposit Account Details', breadcrumb: 'General', routeParamBreadcrumb: false }
+              },
+              {
+                path: 'history',
+                component: FixedDepositHistoryTabComponent,
+                data: { title: 'Fixed Deposit History', breadcrumb: 'History', routeParamBreadcrumb: false }
               },
               {
                 path: 'interest-rate-chart',
