@@ -122,6 +122,16 @@
       </a>
       <a
         mat-tab-link
+        [routerLink]="['./history']"
+        routerLinkActive
+        #history="routerLinkActive"
+        [active]="history.isActive"
+        *ngIf="fixedDepositsAccountData.clientId && !fixedDepositsAccountData.groupId"
+      >
+        {{ 'fixedDepositHistory.title' | translate }}
+      </a>
+      <a
+        mat-tab-link
         [routerLink]="['./interest-rate-chart']"
         routerLinkActive
         #IRC="routerLinkActive"

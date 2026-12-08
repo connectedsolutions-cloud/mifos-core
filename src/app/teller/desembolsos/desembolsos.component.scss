@@ -194,3 +194,18 @@
     width: auto;
   }
 }
+
+.payment-method-flag {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.payment-method-flag--cash {
+  background: #e8f2fa;
+  color: #0b4f80;
+}

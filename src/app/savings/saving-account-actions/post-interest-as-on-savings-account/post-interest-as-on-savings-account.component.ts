@@ -62,6 +62,7 @@ export class PostInterestAsOnSavingsAccountComponent implements OnInit {
    */
   createPostInterestSavingsAccountForm() {
     this.postInterestSavingsAccountForm = this.formBuilder.group({
+      paymentTypeId: [{ value: null, disabled: true }],
       transactionDate: [
         '',
         Validators.required
@@ -83,7 +84,7 @@ export class PostInterestAsOnSavingsAccountComponent implements OnInit {
     }
     const data = {
       ...postInterestSavingsAccountFormData,
-      IsPostInterestAsOn: true,
+      isPostInterestAsOn: true,
       dateFormat,
       locale
     };

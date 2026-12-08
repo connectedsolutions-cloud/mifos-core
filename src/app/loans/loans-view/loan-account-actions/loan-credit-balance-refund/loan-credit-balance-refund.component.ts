@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, Optional } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Dates } from 'app/core/utils/dates';
@@ -7,6 +7,8 @@ import { SettingsService } from 'app/settings/settings.service';
 import { Currency } from 'app/shared/models/general.model';
 import { InputAmountComponent } from '../../../../shared/input-amount/input-amount.component';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
+import { CashierSessionService } from 'app/teller/cashier-session.service';
+import { LoanCashierNoticeComponent } from 'app/teller/loan-cashier-notice.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 @Component({
@@ -15,6 +17,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   styleUrls: ['./loan-credit-balance-refund.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
+    LoanCashierNoticeComponent,
     InputAmountComponent,
     CdkTextareaAutosize
   ]
@@ -44,7 +47,8 @@ export class LoanCreditBalanceRefundComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private dateUtils: Dates,
-    private settingsService: SettingsService
+    private settingsService: SettingsService,
+    @Optional() private cashierSessions: CashierSessionService = null
   ) {
     this.loanId = this.route.snapshot.params['loanId'];
   }
@@ -67,6 +71,10 @@ export class LoanCreditBalanceRefundComponent implements OnInit {
    */
   createCreditBalanceLoanForm() {
     this.creditBalanceLoanForm = this.formBuilder.group({
+      paymentTypeId: [
+        '',
+        Validators.required
+      ],
       transactionDate: [
         new Date(),
         Validators.required
@@ -88,6 +96,10 @@ export class LoanCreditBalanceRefundComponent implements OnInit {
 
   /** Submits the Credit Balance form */
   submit() {
+    if (this.creditBalanceLoanForm.invalid) {
+      this.creditBalanceLoanForm.markAllAsTouched();
+      return;
+    }
     const creditBalanceLoanFormData = this.creditBalanceLoanForm.value;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -103,6 +115,7 @@ export class LoanCreditBalanceRefundComponent implements OnInit {
     const command = this.dataObject.type.code.split('.')[1];
     data['transactionAmount'] = data['transactionAmount'] * 1;
     this.loanService.submitLoanActionButton(this.loanId, data, command).subscribe((response: any) => {
+      this.cashierSessions?.refreshSession();
       this.router.navigate(['../../transactions'], { relativeTo: this.route });
     });
   }

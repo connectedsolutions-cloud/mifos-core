@@ -30,7 +30,8 @@ export class ApplyAnnualFeesSavingsAccountComponent implements OnInit {
   /** Savings Account Id */
   accountId: any;
   /** Annual Fees charge Id */
-  chargeId: any;
+  chargeId: number | null = null;
+  annualCharges: any[] = [];
   /** Savings Account Data */
   savingsAccountData: any;
 
@@ -70,11 +71,21 @@ export class ApplyAnnualFeesSavingsAccountComponent implements OnInit {
    */
   createApplyAnnualFeesForm() {
     this.applyAnnualFeesForm = this.formBuilder.group({
+      paymentTypeId: [{ value: null, disabled: true }],
       dueDate: [
         '',
         Validators.required
       ],
-      amount: ['']
+      chargeId: [
+        null,
+        Validators.required
+      ],
+      amount: [
+        '',
+        [
+          Validators.required,
+          Validators.min(0.01)]
+      ]
     });
   }
 
@@ -82,12 +93,18 @@ export class ApplyAnnualFeesSavingsAccountComponent implements OnInit {
    * Retireves apply annual fees charge for ID and amount.
    */
   applyCharge() {
-    const charges: any[] = this.savingsAccountData.charges;
-    charges.forEach((charge: any) => {
-      if (charge.name === 'Annual fee - INR') {
-        this.chargeId = charge.id;
-        this.applyAnnualFeesForm.get('amount').patchValue(charge.amount);
-      }
+    this.annualCharges = (this.savingsAccountData.charges ?? []).filter(
+      (charge: any) => charge.isActive !== false && charge.chargeTimeType?.id === 6
+    );
+    if (this.annualCharges.length === 1) this.selectCharge(this.annualCharges[0].id);
+  }
+
+  selectCharge(id: number) {
+    const charge = this.annualCharges.find((candidate) => candidate.id === id);
+    this.chargeId = charge?.id ?? null;
+    this.applyAnnualFeesForm.patchValue({
+      chargeId: this.chargeId,
+      amount: charge ? (charge.amountOutstanding ?? charge.amount) : ''
     });
   }
 
@@ -96,7 +113,8 @@ export class ApplyAnnualFeesSavingsAccountComponent implements OnInit {
    * if successful redirects to the saving account.
    */
   submit() {
-    const applyAnnualFeesFormData = this.applyAnnualFeesForm.value;
+    if (!this.applyAnnualFeesForm.valid || !this.chargeId) return;
+    const { chargeId: _chargeId, ...applyAnnualFeesFormData } = this.applyAnnualFeesForm.value;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const prevApprovedOnDate: Date = this.applyAnnualFeesForm.value.dueDate;

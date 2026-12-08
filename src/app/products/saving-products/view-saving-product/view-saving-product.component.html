@@ -27,5 +27,9 @@
     <mat-tab-nav-panel #tabPanel>
       <router-outlet></router-outlet>
     </mat-tab-nav-panel>
+    <mifosx-payment-default-settings
+      permission="UPDATE_SAVINGSPRODUCT"
+      [productId]="paymentDefaultsProductId"
+    ></mifosx-payment-default-settings>
   </mat-card-content>
 </mat-card>

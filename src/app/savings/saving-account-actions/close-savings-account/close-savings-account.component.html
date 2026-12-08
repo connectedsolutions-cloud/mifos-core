@@ -35,14 +35,10 @@
               <input type="number" required matInput formControlName="amount" />
             </mat-form-field>
 
-            <mat-form-field *ngIf="closeSavingsAccountForm.controls['paymentTypeId']">
-              <mat-label>{{ 'labels.inputs.Payment Type' | translate }}</mat-label>
-              <mat-select formControlName="paymentTypeId">
-                <mat-option *ngFor="let paymentType of paymentTypeOptions" [value]="paymentType.id">
-                  {{ paymentType.name }}
-                </mat-option>
-              </mat-select>
-            </mat-form-field>
+            <mifosx-payment-method-field
+              [form]="closeSavingsAccountForm"
+              [operation]="'WITHDRAWAL'"
+            ></mifosx-payment-method-field>
 
             <div class="flex-fill">
               <span class="expandcollapsebutton m-l-10 m-t-40 flex-75" (click)="addPaymentDetails()">

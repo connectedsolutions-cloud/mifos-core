@@ -137,7 +137,7 @@
   </div>
 
   <mat-card-content class="content">
-    <nav mat-tab-nav-bar class="navigation-tabs" *ngIf="isActive" [tabPanel]="tabPanel">
+    <nav mat-tab-nav-bar class="navigation-tabs" *ngIf="isActive || showHistoryTab" [tabPanel]="tabPanel">
       <a
         mat-tab-link
         [routerLink]="['./general']"
@@ -147,88 +147,102 @@
       >
         {{ 'labels.inputs.General' | translate }}
       </a>
-      <ng-container *ngIf="showPassbookTab">
+      <ng-container *ngIf="showHistoryTab">
         <a
           mat-tab-link
-          *mifosxHasPermission="'READ_SAVINGSPASSBOOK'"
-          [routerLink]="['./passbooks']"
+          *mifosxHasPermission="'READ_SAVINGSACCOUNT'"
+          [routerLink]="['./history']"
           routerLinkActive
-          #passbooks="routerLinkActive"
-          [active]="passbooks.isActive"
+          #savingsHistory="routerLinkActive"
+          [active]="savingsHistory.isActive"
         >
-          {{ 'labels.inputs.Passbook' | translate }}
+          {{ 'savingsHistory.title' | translate }}
         </a>
       </ng-container>
-      <a
-        mat-tab-link
-        [routerLink]="['./transactions']"
-        routerLinkActive
-        #transactions="routerLinkActive"
-        [active]="transactions.isActive"
-      >
-        {{ 'labels.inputs.Transactions' | translate }}
-      </a>
-      <a
-        mat-tab-link
-        [routerLink]="['./charges']"
-        routerLinkActive
-        #charges="routerLinkActive"
-        [active]="charges.isActive"
-      >
-        {{ 'labels.inputs.Charges' | translate }}
-      </a>
-      <a
-        mat-tab-link
-        *mifosxHasPermission="'READ_SAVINGSACCOUNT'"
-        [routerLink]="['./account-parties']"
-        routerLinkActive
-        #accountParties="routerLinkActive"
-        [active]="accountParties.isActive"
-      >
-        Beneficiaries &amp; Authorized Persons
-      </a>
-      <a
-        mat-tab-link
-        [routerLink]="['./documents']"
-        routerLinkActive
-        #savingsDocuments="routerLinkActive"
-        [active]="savingsDocuments.isActive"
-      >
-        {{ 'labels.inputs.Documents' | translate }}
-      </a>
-      <a
-        mat-tab-link
-        *mifosxHasPermission="'READ_SAVINGSNOTE'"
-        [routerLink]="['./notes']"
-        routerLinkActive
-        #notes="routerLinkActive"
-        [active]="notes.isActive"
-      >
-        {{ 'labels.inputs.Notes' | translate }}
-      </a>
-      <ng-container *mifosxHasPermission="'READ_SAVINGSACCOUNTCHARGE'">
+      <ng-container *ngIf="isActive">
+        <ng-container *ngIf="showPassbookTab">
+          <a
+            mat-tab-link
+            *mifosxHasPermission="'READ_SAVINGSPASSBOOK'"
+            [routerLink]="['./passbooks']"
+            routerLinkActive
+            #passbooks="routerLinkActive"
+            [active]="passbooks.isActive"
+          >
+            {{ 'labels.inputs.Passbook' | translate }}
+          </a>
+        </ng-container>
         <a
           mat-tab-link
-          [routerLink]="['./standing-instructions']"
+          [routerLink]="['./transactions']"
           routerLinkActive
-          #standingInstructions="routerLinkActive"
-          [active]="standingInstructions.isActive"
-          *ngIf="savingsAccountData.clientId"
+          #transactions="routerLinkActive"
+          [active]="transactions.isActive"
         >
-          {{ 'labels.inputs.Standing Instructions' | translate }}
+          {{ 'labels.inputs.Transactions' | translate }}
         </a>
-      </ng-container>
-      <ng-container *ngFor="let savingsDatatable of savingsDatatables">
         <a
           mat-tab-link
-          *mifosxHasPermission="'READ_' + savingsDatatable.registeredTableName"
-          [routerLink]="['./datatables', savingsDatatable.registeredTableName]"
+          [routerLink]="['./charges']"
           routerLinkActive
-          #datatable="routerLinkActive"
-          [active]="datatable.isActive"
+          #charges="routerLinkActive"
+          [active]="charges.isActive"
         >
-          {{ savingsDatatable.registeredTableName }}
+          {{ 'labels.inputs.Charges' | translate }}
         </a>
+        <a
+          mat-tab-link
+          *mifosxHasPermission="'READ_SAVINGSACCOUNT'"
+          [routerLink]="['./account-parties']"
+          routerLinkActive
+          #accountParties="routerLinkActive"
+          [active]="accountParties.isActive"
+        >
+          Beneficiaries &amp; Authorized Persons
+        </a>
+        <a
+          mat-tab-link
+          [routerLink]="['./documents']"
+          routerLinkActive
+          #savingsDocuments="routerLinkActive"
+          [active]="savingsDocuments.isActive"
+        >
+          {{ 'labels.inputs.Documents' | translate }}
+        </a>
+        <a
+          mat-tab-link
+          *mifosxHasPermission="'READ_SAVINGSNOTE'"
+          [routerLink]="['./notes']"
+          routerLinkActive
+          #notes="routerLinkActive"
+          [active]="notes.isActive"
+        >
+          {{ 'labels.inputs.Notes' | translate }}
+        </a>
+        <ng-container *mifosxHasPermission="'READ_SAVINGSACCOUNTCHARGE'">
+          <a
+            mat-tab-link
+            [routerLink]="['./standing-instructions']"
+            routerLinkActive
+            #standingInstructions="routerLinkActive"
+            [active]="standingInstructions.isActive"
+            *ngIf="savingsAccountData.clientId"
+          >
+            {{ 'labels.inputs.Standing Instructions' | translate }}
+          </a>
+        </ng-container>
+        <ng-container *ngFor="let savingsDatatable of savingsDatatables">
+          <a
+            mat-tab-link
+            *mifosxHasPermission="'READ_' + savingsDatatable.registeredTableName"
+            [routerLink]="['./datatables', savingsDatatable.registeredTableName]"
+            routerLinkActive
+            #datatable="routerLinkActive"
+            [active]="datatable.isActive"
+          >
+            {{ savingsDatatable.registeredTableName }}
+          </a>
+        </ng-container>
       </ng-container>
     </nav>
 

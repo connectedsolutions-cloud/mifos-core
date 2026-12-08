@@ -1,3 +1,4 @@
+import { CashierOperationDialogComponent } from 'app/shared/payment-defaults/cashier-operation-dialog.component';
 /** Angular Imports */
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -82,7 +83,7 @@ export class ViewChargeComponent {
       }),
       new DatepickerBase({
         controlName: 'dueDate',
-        label: 'Payment Date',
+        label: 'Transaction Date',
         value: '',
         type: 'date',
         required: true
@@ -90,13 +91,22 @@ export class ViewChargeComponent {
 
     ];
     const data = {
+      cashierRouting: {
+        accountId: this.chargeData.accountId,
+        operation:
+          this.chargeData?.chargeTimeType?.id === 6
+            ? 'ANNUAL_FEE'
+            : this.chargeData?.chargeTimeType?.id === 5
+              ? 'WITHDRAWAL_FEE'
+              : 'PAY_CHARGE'
+      },
       title: 'Pay Charge',
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
     const payChargeDialogRef = this.dialog.open(FormDialogComponent, { data });
     payChargeDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         const locale = this.settingsService.language.code;
         const dateFormat = this.settingsService.dateFormat;
         const dataObject = {
@@ -106,7 +116,7 @@ export class ViewChargeComponent {
           locale
         };
         this.savingsService
-          .executeSavingsAccountChargesCommand(this.chargeData.accountId, 'pay', dataObject, this.chargeData.id)
+          .executeSavingsAccountChargesCommand(this.chargeData.accountId, 'paycharge', dataObject, this.chargeData.id)
           .subscribe(() => {
             this.reload();
           });
@@ -118,11 +128,18 @@ export class ViewChargeComponent {
    * Waive's the charge
    */
   waiveCharge() {
-    const waiveChargeDialogRef = this.dialog.open(WaiveChargeDialogComponent, { data: { id: this.chargeData.id } });
+    const waiveChargeDialogRef = this.dialog.open(CashierOperationDialogComponent, {
+      data: { title: 'labels.buttons.Waive Charge', operation: 'WAIVE_CHARGES', accountId: this.chargeData.accountId }
+    });
     waiveChargeDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+      if (response?.confirm) {
         this.savingsService
-          .executeSavingsAccountChargesCommand(this.chargeData.accountId, 'waive', {}, this.chargeData.id)
+          .executeSavingsAccountChargesCommand(
+            this.chargeData.accountId,
+            'waive',
+            { cashierId: response.cashierId },
+            this.chargeData.id
+          )
           .subscribe(() => {
             this.reload();
           });
@@ -138,7 +155,7 @@ export class ViewChargeComponent {
       data: { id: this.chargeData.id }
     });
     inactivateChargeDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+      if (response?.confirm) {
         this.savingsService
           .executeSavingsAccountChargesCommand(this.chargeData.accountId, 'inactivate', {}, this.chargeData.id)
           .subscribe(() => {

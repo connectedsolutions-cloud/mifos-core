@@ -267,32 +267,23 @@
         </div>
 
         <ng-container *ngIf="viewMode === 'open'">
-          <div class="pending-list" *ngIf="mySteps.length">
-            <mat-card
-              *ngFor="let step of mySteps; trackBy: trackByStepId"
-              class="pending-item-card"
-              (click)="goToFlow(step.pendingFlowId, step.id)"
-            >
-              <mat-card-content>
-                <div class="item-row">
-                  <div class="item-main">
-                    <h3 class="item-title">{{ step.name }}</h3>
-                    <p class="item-description" *ngIf="step.description">{{ step.description }}</p>
-                  </div>
-                  <div class="item-meta">
-                    <span class="meta-item">
-                      {{ 'labels.inputs.Category' | translate }}: {{ 'labels.text.Pending Task' | translate }}
-                    </span>
-                    <span class="meta-item" *ngIf="step.dueDate">
-                      {{ 'labels.inputs.Due' | translate }}: {{ step.dueDate | date: 'shortDate' }}
-                    </span>
-                    <span class="meta-item" *ngIf="step.responsableUserName">
-                      {{ 'labels.text.Assigned to' | translate }}: {{ step.responsableUserName }}
-                    </span>
-                  </div>
-                </div>
-              </mat-card-content>
-            </mat-card>
+          <div class="due-groups" *ngIf="dueGroups.length">
+            <section *ngFor="let group of dueGroups; trackBy: trackByDueKey" class="due-group">
+              <h3 class="due-heading" [class.is-today]="group.key === todayKey">
+                <ng-container *ngIf="group.dueDate; else noDue">
+                  {{
+                    (group.key === todayKey ? 'labels.pendientes.dueToday' : 'labels.pendientes.dueOn')
+                      | translate: { date: (group.dueDate | date: 'mediumDate') }
+                  }}
+                </ng-container>
+                <ng-template #noDue>{{ 'labels.pendientes.noDueDate' | translate }}</ng-template>
+              </h3>
+              <div class="pending-list">
+                <ng-container *ngFor="let step of group.steps; trackBy: trackByStepId">
+                  <ng-container *ngTemplateOutlet="pendingCard; context: { step: step }"></ng-container>
+                </ng-container>
+              </div>
+            </section>
           </div>
 
           <div class="empty-state" *ngIf="!mySteps.length">
@@ -311,49 +302,16 @@
             <mifosx-loader diameter="40"></mifosx-loader>
           </div>
           <div *ngIf="!loadingCompleted && completedGroups.length" class="completed-list">
-            <div *ngFor="let group of completedGroups" class="date-group">
+            <div *ngFor="let group of completedGroups; trackBy: trackByGroupDate" class="date-group">
               <h3 class="date-group-header">
                 {{
                   group.dateDisplay ? (group.dateDisplay | date: 'longDate') : ('labels.text.Unknown date' | translate)
                 }}
               </h3>
               <div class="pending-list">
-                <mat-card
-                  *ngFor="let step of group.steps; trackBy: trackByStepId"
-                  class="pending-item-card completed-card"
-                  (click)="goToFlow(step.pendingFlowId, step.id)"
-                >
-                  <mat-card-content>
-                    <div class="item-row">
-                      <div class="item-main">
-                        <h3 class="item-title">{{ step.name }}</h3>
-                        <p class="item-description" *ngIf="step.description">{{ step.description }}</p>
-                        <span
-                          class="status-badge"
-                          [class.status-completed]="step.status === 'completed'"
-                          [class.status-cancelado]="step.status === 'cancelado'"
-                        >
-                          {{
-                            step.status === 'completed'
-                              ? ('labels.text.Completed' | translate)
-                              : ('labels.text.Cancelled' | translate)
-                          }}
-                        </span>
-                      </div>
-                      <div class="item-meta">
-                        <span class="meta-item">
-                          {{ 'labels.inputs.Category' | translate }}: {{ 'labels.text.Pending Task' | translate }}
-                        </span>
-                        <span class="meta-item" *ngIf="step.dueDate">
-                          {{ 'labels.inputs.Due' | translate }}: {{ step.dueDate | date: 'shortDate' }}
-                        </span>
-                        <span class="meta-item" *ngIf="step.responsableUserName">
-                          {{ 'labels.text.Assigned to' | translate }}: {{ step.responsableUserName }}
-                        </span>
-                      </div>
-                    </div>
-                  </mat-card-content>
-                </mat-card>
+                <ng-container *ngFor="let step of group.steps; trackBy: trackByStepId">
+                  <ng-container *ngTemplateOutlet="pendingCard; context: { step: step, closed: true }"></ng-container>
+                </ng-container>
               </div>
             </div>
           </div>
@@ -371,3 +329,59 @@
     </div>
   </mat-drawer-content>
 </mat-drawer-container>
+
+<ng-template #pendingCard let-step="step" let-closed="closed">
+  <article class="pending-item-card" (click)="goToFlow(step.pendingFlowId, step.id)">
+    <div class="item-main">
+      <h3 class="item-title">{{ step.name }}</h3>
+      <p class="item-description" *ngIf="step.description">{{ step.description }}</p>
+      <span
+        *ngIf="closed"
+        class="status-badge"
+        [class.status-completed]="step.status === 'completed'"
+        [class.status-cancelado]="step.status === 'cancelado'"
+      >
+        {{
+          step.status === 'completed' ? ('labels.text.Completed' | translate) : ('labels.text.Cancelled' | translate)
+        }}
+      </span>
+    </div>
+    <div class="fact-row">
+      <div class="fact fact-person-col">
+        <span class="fact-label">{{ 'labels.pendientes.startedBy' | translate }}</span>
+        <div class="fact-person" *ngIf="step.creatorName; else noPerson">
+          <mifosx-employee-badge
+            [firstName]="person(step.creatorName).firstName"
+            [lastName]="person(step.creatorName).lastName"
+            [displayName]="step.creatorName"
+            [staffId]="step.creatorId"
+          ></mifosx-employee-badge>
+          <span class="person-name">{{ step.creatorName }}</span>
+        </div>
+      </div>
+      <div class="fact">
+        <span class="fact-label">{{ 'labels.pendientes.created' | translate }}</span>
+        <span class="fact-value">{{ step.creationDate ? (step.creationDate | date: 'mediumDate') : '—' }}</span>
+      </div>
+      <div class="fact">
+        <span class="fact-label">{{ 'labels.inputs.Due' | translate }}</span>
+        <span class="fact-value" [class.is-today]="isDueToday(step.dueDate)">
+          {{ step.dueDate ? (step.dueDate | date: 'mediumDate') : '—' }}
+        </span>
+      </div>
+      <div class="fact fact-person-col">
+        <span class="fact-label">{{ 'labels.text.Assigned to' | translate }}</span>
+        <div class="fact-person" *ngIf="step.responsableUserName; else noPerson">
+          <mifosx-employee-badge
+            [firstName]="person(step.responsableUserName).firstName"
+            [lastName]="person(step.responsableUserName).lastName"
+            [displayName]="step.responsableUserName"
+            [staffId]="step.responsableUserId"
+          ></mifosx-employee-badge>
+          <span class="person-name">{{ step.responsableUserName }}</span>
+        </div>
+      </div>
+    </div>
+  </article>
+  <ng-template #noPerson><span class="fact-value">—</span></ng-template>
+</ng-template>

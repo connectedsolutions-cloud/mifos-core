@@ -1,3 +1,4 @@
+import { PaymentDefaultSettingsComponent } from 'app/shared/payment-defaults/payment-default-settings.component';
 /** Angular Imports */
 import { Component } from '@angular/core';
 import { ActivatedRoute, RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
@@ -12,6 +13,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   templateUrl: './view-fixed-deposit-product.component.html',
   styleUrls: ['./view-fixed-deposit-product.component.scss'],
   imports: [
+    PaymentDefaultSettingsComponent,
     ...STANDALONE_SHARED_IMPORTS,
     MatTabNav,
     MatTabLink,
@@ -23,7 +25,10 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 export class ViewFixedDepositProductComponent {
   fixedDepositDatatables: any = [];
 
+  paymentDefaultsProductId: number;
+
   constructor(private route: ActivatedRoute) {
+    this.paymentDefaultsProductId = Number(this.route.snapshot.params['productId']);
     this.route.data.subscribe((data: { fixedDepositDatatables: any }) => {
       this.fixedDepositDatatables = [];
       data.fixedDepositDatatables.forEach((datatable: any) => {

@@ -41,6 +41,10 @@
         <dt>{{ 'labels.teller.Salidas' | translate }}</dt>
         <dd class="is-out">{{ totalSalidas | formatNumber }}</dd>
       </div>
+      <div *ngIf="chequesEnCustodia !== 0">
+        <dt>{{ 'loanCashier.chequeBalance' | translate }}</dt>
+        <dd>{{ chequesEnCustodia | formatNumber }}</dd>
+      </div>
     </dl>
 
     <div class="caja-actions">
@@ -157,7 +161,13 @@
 
           <ng-container matColumnDef="transactions">
             <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.teller.TIPO' | translate }}</th>
-            <td mat-cell *matCellDef="let transaction">{{ transaction.txnType?.value || '—' }}</td>
+            <td mat-cell *matCellDef="let transaction">
+              {{
+                transaction.paymentInstrument === 'CHEQUE'
+                  ? ((isOutflow(transaction) ? 'loanCashier.chequeOut' : 'loanCashier.chequeIn') | translate)
+                  : transaction.txnType?.value || '—'
+              }}
+            </td>
           </ng-container>
 
           <ng-container matColumnDef="client">
@@ -168,6 +178,25 @@
           <ng-container matColumnDef="reference">
             <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.teller.REFERENCIA' | translate }}</th>
             <td mat-cell *matCellDef="let transaction">{{ transaction.txnNote || '—' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="cashierConfirmation">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'loanCashier.confirmedBy' | translate }}</th>
+            <td mat-cell *matCellDef="let transaction">
+              <ng-container *ngIf="transaction.confirmedByUserId; else noCashierConfirmation">
+                <div>{{ transaction.confirmedByUsername }} #{{ transaction.confirmedByUserId }}</div>
+                <div>
+                  {{ 'loanCashier.sessionEmployee' | translate }}: {{ transaction.sessionStaffName }} #{{
+                    transaction.sessionStaffId
+                  }}
+                </div>
+                <div>{{ 'loanCashier.' + transaction.paymentInstrument | translate }}</div>
+                <div *ngIf="transaction.confirmedByOtherOperator">
+                  {{ 'loanCashier.differentOperator' | translate }}
+                </div>
+              </ng-container>
+              <ng-template #noCashierConfirmation>—</ng-template>
+            </td>
           </ng-container>
 
           <ng-container matColumnDef="entrada">

@@ -408,10 +408,36 @@
   }
 }
 
+.due-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.due-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.due-heading {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 16px;
+  text-transform: uppercase;
+  color: #757575;
+
+  &.is-today {
+    color: #d32f2f;
+  }
+}
+
 .pending-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
 .date-group-header {
@@ -457,26 +483,69 @@
 }
 
 .pending-item-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  background: #fff;
   cursor: pointer;
-  border-radius: 8px;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 8%);
-  transition:
-    box-shadow 0.2s ease,
-    border-color 0.2s ease;
-  border: 1px solid rgb(0 0 0 / 8%);
 
   &:hover {
-    box-shadow: 0 4px 12px rgb(0 0 0 / 12%);
-    border-color: rgb(0 0 0 / 12%);
+    border-color: #1074b9;
   }
+}
 
-  mat-card-content {
-    padding: 20px;
-  }
+.fact-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding-top: 12px;
+  border-top: 1px solid #e0e0e0;
+}
 
-  &.completed-card {
-    opacity: 0.96;
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 140px;
+}
+
+.fact-person-col {
+  min-width: 200px;
+}
+
+.fact-label {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #757575;
+}
+
+.fact-value {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 14px;
+  line-height: 20px;
+
+  &.is-today {
+    font-weight: 500;
+    color: #d32f2f;
   }
+}
+
+.fact-person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+
+.person-name {
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .item-row {

@@ -1,3 +1,4 @@
+import { RecurringDepositHistoryTabComponent } from './recurring-deposits-account-view/history/recurring-deposit-history-tab.component';
 /** Angular Imports */
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
@@ -58,6 +59,11 @@ const routes: Routes = [
                 path: '',
                 redirectTo: 'general',
                 pathMatch: 'full'
+              },
+              {
+                path: 'history',
+                component: RecurringDepositHistoryTabComponent,
+                data: { title: 'Recurring Deposit History', breadcrumb: 'History', routeParamBreadcrumb: false }
               },
               {
                 path: 'general',

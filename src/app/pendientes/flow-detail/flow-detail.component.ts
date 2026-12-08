@@ -1,5 +1,7 @@
+import { take } from 'rxjs/operators';
+import { CashierSession, CashierSessionService } from '../../teller/cashier-session.service';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { CommonModule, NgComponentOutlet } from '@angular/common';
 import { TranslateService } from '@ngx-translate/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -19,11 +21,18 @@ import { ComiteOtorgamientoService } from '../../comite-otorgamiento/comite-otor
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { TreasuryService } from '../../treasury/treasury.service';
-import { getBlockComponent } from './step-blocks/block-registry';
+import { FormsModule } from '@angular/forms';
+import { getBlockComponent, referenceBlocksFor } from './step-blocks/block-registry';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { EmployeeBadgeComponent } from 'app/shared/employee-badge/employee-badge.component';
+import { UsersService } from 'app/users/users.service';
+import { loggedUserDisplayName } from 'app/core/utils/logged-user-display-name';
+import { comiteSessionId, notesForStep, personFromDisplayName } from '../pending-item.logic';
 
 /** Step name -> list of detail blocks (key + i18n label key) to show in the step card. */
 const STEP_DETAIL_BLOCKS: Record<string, Array<{ key: string; labelKey: string; amountLabelKey?: string }>> = {
+  recepcion_caja_cierre_cuentas_por_cobrar: [
+    { key: 'comite_disbursement_sum', labelKey: 'labels.pendientes.totalDisbursementComiteSession' }],
   transferencia_cheque_boveda: [
     { key: 'comite_disbursement_sum', labelKey: 'labels.pendientes.totalDisbursementComiteSession' }],
   approve_cash_transfer: [
@@ -53,6 +62,9 @@ const STEP_DETAIL_BLOCKS: Record<string, Array<{ key: string; labelKey: string; 
     MatDialogModule,
     MatFormFieldModule,
     MatSelectModule,
+    FormsModule,
+    RouterModule,
+    EmployeeBadgeComponent,
     ...STANDALONE_SHARED_IMPORTS
   ]
 })
@@ -63,11 +75,25 @@ export class FlowDetailComponent implements OnInit {
 
   /** When stepId query is present, only this step is shown; otherwise all flow.steps. */
   displaySteps: any[] = [];
+  receivingCashier: CashierSession | null = null;
+  receivingCashierLoading = false;
   treasuryBanks: any[] = [];
-  treasuryBankAccountId: number | null = null;
+  treasuryBankSelections: Record<number, number | null> = {};
+  treasuryBanksLoading = true;
+  treasuryBanksError = false;
 
   /** Step id -> block key -> { value, loading, error } for step-specific detail blocks. */
   stepBlockData: Record<number, Record<string, { value?: unknown; loading?: boolean; error?: string }>> = {};
+  noteDrafts: Record<number, string> = {};
+  noteSaving = false;
+  assigneeEditorStepId: number | null = null;
+  assigneeDraft: number | null = null;
+  assigneeSaving = false;
+  assigneeUsers: Array<{ id: number; displayName: string }> = [];
+  assigneeUsersLoading = false;
+  readonly person = personFromDisplayName;
+  readonly notesForStep = notesForStep;
+  readonly referenceBlocksFor = referenceBlocksFor;
 
   constructor(
     private route: ActivatedRoute,
@@ -78,39 +104,112 @@ export class FlowDetailComponent implements OnInit {
     private authenticationService: AuthenticationService,
     private comiteOtorgamientoService: ComiteOtorgamientoService,
     private treasuryService: TreasuryService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private cashierSessionService: CashierSessionService,
+    private usersService: UsersService
   ) {}
 
   ngOnInit(): void {
-    this.treasuryService.getBankPicker().subscribe({
-      next: (banks) => (this.treasuryBanks = banks || []),
-      error: () => (this.treasuryBanks = [])
-    });
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
-      this.pendientesService.getFlow(+id, true).subscribe({
-        next: (data) => {
-          this.flow = data;
-          this.stepBlockData = {};
-          const steps = Array.isArray(this.flow?.steps) ? this.flow.steps : [];
-          steps.forEach((step: any) => this.loadStepBlockData(step));
-          this.applyStepIdFilter();
-          this.loading = false;
+      this.loadFlow(+id);
+      return;
+    }
+    const stepId = this.route.snapshot.paramMap.get('stepId');
+    if (stepId) {
+      this.loadStandaloneStep(+stepId);
+      return;
+    }
+    this.loading = false;
+  }
+
+  private loadFlow(id: number, skipCache = false): void {
+    this.loading = true;
+    this.pendientesService.getFlow(id, true, skipCache).subscribe({
+      next: (data) => {
+        this.flow = data;
+        this.stepBlockData = {};
+        const steps = Array.isArray(this.flow?.steps) ? this.flow.steps : [];
+        steps.forEach((step: any) => this.loadStepBlockData(step));
+        this.applyStepIdFilter();
+        if (this.displaySteps.some((step) => this.isCashierReception(step) && !this.isStepFinished(step))) {
+          this.loadReceivingCashier();
+        }
+        this.loadTreasuryBanks();
+        this.error = null;
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.error =
+          err?.error?.errors?.[0]?.defaultUserMessage ||
+          err.message ||
+          this.translate.instant('labels.text.Error loading flow');
+        this.loading = false;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  private loadStandaloneStep(stepId: number): void {
+    this.loading = true;
+    this.pendientesService.getStep(stepId).subscribe({
+      next: (step) => {
+        this.flow = { steps: [step] };
+        this.stepBlockData = {};
+        this.loadStepBlockData(step);
+        this.displaySteps = [step];
+        if (this.isCashierReception(step) && !this.isStepFinished(step)) {
+          this.loadReceivingCashier();
+        }
+        this.loadTreasuryBanks();
+        this.error = null;
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.error =
+          err?.error?.errors?.[0]?.defaultUserMessage ||
+          err.message ||
+          this.translate.instant('labels.text.Error loading flow');
+        this.loading = false;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  isCashierReception(step: any): boolean {
+    return step?.name === 'recepcion_caja_cierre_cuentas_por_cobrar';
+  }
+
+  loadReceivingCashier(): void {
+    this.receivingCashierLoading = true;
+    this.receivingCashier = null;
+    this.cashierSessionService
+      .getActiveSession({ skipCache: true })
+      .pipe(take(1))
+      .subscribe({
+        next: (session) => {
+          this.receivingCashier = session;
+          this.receivingCashierLoading = false;
+          this.cdr.markForCheck();
         },
-        error: (err) => {
-          this.error =
-            err?.error?.errors?.[0]?.defaultUserMessage ||
-            err.message ||
-            this.translate.instant('labels.text.Error loading flow');
-          this.loading = false;
+        error: () => {
+          this.receivingCashierLoading = false;
+          this.cdr.markForCheck();
         }
       });
-    } else {
-      this.loading = false;
-    }
+  }
+
+  cashierReceptionReady(step: any): boolean {
+    return !this.isCashierReception(step) || (!this.receivingCashierLoading && this.receivingCashier != null);
   }
 
   completeStep(step: any): void {
+    if (!this.cashierReceptionReady(step)) {
+      this.error = this.translate.instant('labels.pendientes.cashierSessionRequired');
+      return;
+    }
     const treasury = this.treasuryPayload(step);
     if (treasury === null) {
       return;
@@ -154,6 +253,65 @@ export class FlowDetailComponent implements OnInit {
     });
   }
 
+  loadTreasuryBanks(): void {
+    if (
+      !this.flow?.steps?.some((step: any) => step.name === 'transferencia_cheque_boveda' && !this.isStepFinished(step))
+    ) {
+      this.treasuryBanksLoading = false;
+      return;
+    }
+    this.treasuryBanksLoading = true;
+    this.treasuryBanksError = false;
+    this.treasuryService.getBankPicker(true).subscribe({
+      next: (banks) => {
+        this.treasuryBanks = Array.isArray(banks) ? banks : [];
+        this.treasuryBanksLoading = false;
+        this.flow.steps.forEach((step: any) => this.selectDefaultBank(step));
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.treasuryBanks = [];
+        this.treasuryBanksLoading = false;
+        this.treasuryBanksError = true;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  banksForStep(step: any): any[] {
+    const amount = this.getBlockData(step.id, 'comite_disbursement_sum');
+    const currency = (amount?.value as any)?.currencyCode;
+    if (!currency || amount?.loading || amount?.error) return [];
+    return this.treasuryBanks.filter((bank) => bank.currencyCode === currency && bank.active !== false);
+  }
+
+  bankSelectionReady(step: any): boolean {
+    return (
+      !this.treasuryBanksLoading &&
+      !this.treasuryBanksError &&
+      this.banksForStep(step).some((bank) => Number(bank.id) === this.treasuryBankSelections[step.id])
+    );
+  }
+
+  private selectDefaultBank(step: any): void {
+    if (step.name !== 'transferencia_cheque_boveda' || this.isStepFinished(step)) return;
+    const options = this.banksForStep(step);
+    let savedId: number | null = null;
+    try {
+      const references = typeof step.references === 'string' ? JSON.parse(step.references) : step.references;
+      const id = Number(references?.treasuryBankAccountId);
+      if (Number.isSafeInteger(id) && id > 0) savedId = id;
+    } catch {
+      /* Invalid references cannot supply a bank default. */
+    }
+    const preferred = this.treasuryBankSelections[step.id] ?? savedId;
+    this.treasuryBankSelections[step.id] = options.some((bank) => Number(bank.id) === preferred)
+      ? preferred
+      : options.length === 1
+        ? Number(options[0].id)
+        : null;
+  }
+
   bankLabel(bank: any): string {
     return this.treasuryService.bankLabel(bank);
   }
@@ -162,11 +320,11 @@ export class FlowDetailComponent implements OnInit {
     if (step?.name !== 'transferencia_cheque_boveda') {
       return {};
     }
-    if (this.treasuryBankAccountId == null) {
+    if (!this.bankSelectionReady(step)) {
       this.error = this.translate.instant('labels.text.treasury.chooseBank');
       return null;
     }
-    return { treasuryBankAccountId: this.treasuryBankAccountId };
+    return { treasuryBankAccountId: this.treasuryBankSelections[step.id]! };
   }
 
   /** True when there is no next step in the blueprint (current step is the last). */
@@ -226,6 +384,8 @@ export class FlowDetailComponent implements OnInit {
       .afterClosed()
       .subscribe((result: { responsableUserId: number; dueDate: Date | null; description?: string } | undefined) => {
         if (result == null) return;
+        const treasury = this.treasuryPayload(step);
+        if (treasury === null) return;
         const nextStep: { responsableUserId: number; dueDate?: string | Date; officeId: number; description?: string } =
           {
             responsableUserId: result.responsableUserId,
@@ -236,9 +396,7 @@ export class FlowDetailComponent implements OnInit {
         this.pendientesService
           .completeStep(step.id, {
             nextStep,
-            ...(step?.name === 'transferencia_cheque_boveda'
-              ? { treasuryBankAccountId: this.treasuryBankAccountId }
-              : {})
+            ...treasury
           })
           .subscribe({
             next: () => this.refreshFlow(),
@@ -254,28 +412,14 @@ export class FlowDetailComponent implements OnInit {
 
   private refreshFlow(): void {
     const id = this.route.snapshot.paramMap.get('id');
-    if (!id) return;
-    this.loading = true;
-    this.pendientesService.getFlow(+id, true, true).subscribe({
-      next: (data) => {
-        this.flow = data;
-        this.stepBlockData = {};
-        const steps = Array.isArray(this.flow?.steps) ? this.flow.steps : [];
-        steps.forEach((step: any) => this.loadStepBlockData(step));
-        this.applyStepIdFilter();
-        this.error = null;
-        this.loading = false;
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        this.error =
-          err?.error?.errors?.[0]?.defaultUserMessage ||
-          err.message ||
-          this.translate.instant('labels.text.Error loading flow');
-        this.loading = false;
-        this.cdr.detectChanges();
-      }
-    });
+    if (id) {
+      this.loadFlow(+id, true);
+      return;
+    }
+    const stepId = this.route.snapshot.paramMap.get('stepId');
+    if (stepId) {
+      this.loadStandaloneStep(+stepId);
+    }
   }
 
   cancelStep(step: any): void {
@@ -347,6 +491,115 @@ export class FlowDetailComponent implements OnInit {
     this.router.navigate(['/pendientes']);
   }
 
+  statusLabelKey(step: any): string {
+    if (step?.status === 'completed') {
+      return 'labels.text.Completed';
+    }
+    if (step?.status === 'cancelado') {
+      return 'labels.text.Cancelled';
+    }
+    return 'labels.pendientes.statusOpen';
+  }
+
+  isDueToday(value?: string | null): boolean {
+    if (!value) {
+      return false;
+    }
+    const due = new Date(value);
+    const today = new Date();
+    return (
+      due.getFullYear() === today.getFullYear() &&
+      due.getMonth() === today.getMonth() &&
+      due.getDate() === today.getDate()
+    );
+  }
+
+  startAssigneeEdit(step: any): void {
+    this.assigneeEditorStepId = step.id;
+    this.assigneeDraft = step.responsableUserId ?? null;
+    if (this.assigneeUsers.length || this.assigneeUsersLoading) {
+      return;
+    }
+    this.assigneeUsersLoading = true;
+    this.usersService.getUsers().subscribe({
+      next: (users) => {
+        const list = Array.isArray(users) ? users : (users?.pageItems ?? []);
+        this.assigneeUsers = list.map((user: any) => ({
+          id: user.id,
+          displayName: loggedUserDisplayName(user)
+        }));
+        this.assigneeUsersLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.assigneeUsersLoading = false;
+        this.error = this.translate.instant('labels.pendientes.assigneeLoadFailed');
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  cancelAssigneeEdit(): void {
+    this.assigneeEditorStepId = null;
+    this.assigneeDraft = null;
+  }
+
+  saveAssignee(step: any): void {
+    if (this.assigneeDraft == null || this.assigneeSaving) {
+      return;
+    }
+    this.assigneeSaving = true;
+    this.pendientesService.updateStep(step.id, { responsableUserId: this.assigneeDraft }).subscribe({
+      next: (updated) => {
+        this.replaceStep(updated);
+        this.assigneeSaving = false;
+        this.cancelAssigneeEdit();
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        this.assigneeSaving = false;
+        this.error =
+          err?.error?.errors?.[0]?.defaultUserMessage ||
+          err.message ||
+          this.translate.instant('labels.pendientes.assigneeSaveFailed');
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  addNote(step: any): void {
+    const text = (this.noteDrafts[step.id] || '').trim();
+    if (!text || this.noteSaving) {
+      return;
+    }
+    this.noteSaving = true;
+    this.pendientesService.updateStep(step.id, { addNote: text }).subscribe({
+      next: (updated) => {
+        this.replaceStep(updated);
+        this.noteDrafts[step.id] = '';
+        this.noteSaving = false;
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        this.noteSaving = false;
+        this.error =
+          err?.error?.errors?.[0]?.defaultUserMessage ||
+          err.message ||
+          this.translate.instant('labels.pendientes.noteSaveFailed');
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  private replaceStep(updated: any): void {
+    const steps = Array.isArray(this.flow?.steps) ? this.flow.steps : [];
+    this.flow = {
+      ...this.flow,
+      steps: steps.map((step: any) => (step.id === updated.id ? { ...step, ...updated } : step))
+    };
+    this.applyStepIdFilter();
+  }
+
   /** True when the URL had a stepId query (used to show "step not found" if filter returned empty). */
   get hasStepIdQuery(): boolean {
     const p = this.route.snapshot.queryParamMap.get('stepId');
@@ -398,7 +651,7 @@ export class FlowDetailComponent implements OnInit {
   }
 
   private loadComiteDisbursementSumBlock(step: any, stepId: number, blockKey: string): void {
-    const sessionId = this.parseSessionIdFromReferences(step.references);
+    const sessionId = comiteSessionId(step);
     if (sessionId == null || sessionId <= 0) {
       this.setBlockData(stepId, blockKey, {
         loading: false,
@@ -479,23 +732,7 @@ export class FlowDetailComponent implements OnInit {
       ...this.stepBlockData,
       [stepId]: { ...this.stepBlockData[stepId], [blockKey]: data }
     };
-  }
-
-  private parseSessionIdFromReferences(references: string | null | undefined): number | null {
-    if (references == null || typeof references !== 'string' || references.trim() === '') return null;
-    try {
-      const root = JSON.parse(references) as Record<string, unknown>;
-      const sesion = root?.m_sesiones_comite as Record<string, unknown> | undefined;
-      if (sesion == null) return null;
-      const id = sesion.id;
-      if (typeof id === 'number' && !Number.isNaN(id)) return id;
-      if (typeof id === 'string') {
-        const n = parseInt(id, 10);
-        return !Number.isNaN(n) && n > 0 ? n : null;
-      }
-      return null;
-    } catch {
-      return null;
-    }
+    const step = this.flow?.steps?.find((item: any) => item.id === stepId);
+    if (step) this.selectDefaultBank(step);
   }
 }

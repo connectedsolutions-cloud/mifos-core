@@ -2,6 +2,23 @@
   <mat-card>
     <form [formGroup]="redeemSharesForm" (ngSubmit)="submit()">
       <mat-card-content>
+        <section class="m-b-20" aria-live="polite">
+          <p>{{ 'savingsBridge.shareRedemption' | translate }}</p>
+          <a
+            *ngIf="sharesAccountData?.savingsAccountId"
+            [routerLink]="[
+              '/clients',
+              sharesAccountData.clientId,
+              'savings-accounts',
+              sharesAccountData.savingsAccountId,
+              'general'
+            ]"
+            >{{ sharesAccountData.savingsAccountNumber || sharesAccountData.savingsAccountId }}</a
+          >
+          <p *ngIf="!sharesAccountData?.savingsAccountId" role="alert">
+            {{ 'savingsBridge.destinationRequired' | translate }}
+          </p>
+        </section>
         <div class="layout-column">
           <mat-form-field (click)="requestedDatePicker.open()">
             <mat-label>{{ 'labels.inputs.Request Date' | translate }}</mat-label>
@@ -41,7 +58,11 @@
         <button type="button" mat-raised-button [routerLink]="['../../']">
           {{ 'labels.buttons.Cancel' | translate }}
         </button>
-        <button mat-raised-button color="warn" [disabled]="!redeemSharesForm.valid">
+        <button
+          mat-raised-button
+          color="warn"
+          [disabled]="!redeemSharesForm.valid || !sharesAccountData?.savingsAccountId"
+        >
           {{ 'labels.buttons.Submit' | translate }}
         </button>
       </mat-card-actions>

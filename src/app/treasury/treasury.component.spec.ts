@@ -23,6 +23,12 @@ describe('Treasury historical cheque lookup', () => {
     expect(component.historicalCheques).toEqual(rows);
   });
 
+  it('labels native share funding with the translated bank movement name', () => {
+    expect(component.movementLabel('share_purchase_funding')).toBe(
+      'cashierRouting.bankMovement.share_purchase_funding'
+    );
+  });
+
   it('navigates only when an exact native target was resolved', () => {
     expect(component.linkRoute({ relationship: 'LOAN_MOVEMENT' })).toBeNull();
     expect(component.linkRoute({ targetType: 'loan_transaction', targetId: '2|3|4' })).toEqual([

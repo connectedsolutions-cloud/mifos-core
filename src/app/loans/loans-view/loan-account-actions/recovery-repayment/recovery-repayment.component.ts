@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, Optional } from '@angular/core';
 import {
   UntypedFormGroup,
   UntypedFormBuilder,
@@ -17,6 +17,8 @@ import { Currency } from 'app/shared/models/general.model';
 import { InputAmountComponent } from '../../../../shared/input-amount/input-amount.component';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
+import { CashierSessionService } from 'app/teller/cashier-session.service';
+import { LoanCashierNoticeComponent } from 'app/teller/loan-cashier-notice.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 /**
@@ -28,6 +30,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   styleUrls: ['./recovery-repayment.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
+    LoanCashierNoticeComponent,
     InputAmountComponent,
     MatSlideToggle,
     CdkTextareaAutosize
@@ -62,7 +65,8 @@ export class RecoveryRepaymentComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private dateUtils: Dates,
-    private settingsService: SettingsService
+    private settingsService: SettingsService,
+    @Optional() private cashierSessions: CashierSessionService = null
   ) {
     this.loanId = this.route.snapshot.params['loanId'];
   }
@@ -94,7 +98,10 @@ export class RecoveryRepaymentComponent implements OnInit {
         Validators.required
       ],
       externalId: [''],
-      paymentTypeId: [''],
+      paymentTypeId: [
+        '',
+        Validators.required
+      ],
       note: ['']
     });
   }
@@ -130,6 +137,10 @@ export class RecoveryRepaymentComponent implements OnInit {
 
   /** Submits the recovery payment form */
   submit() {
+    if (this.recoveryRepaymentLoanForm.invalid) {
+      this.recoveryRepaymentLoanForm.markAllAsTouched();
+      return;
+    }
     const recoveryRepaymentLoanFormData = this.recoveryRepaymentLoanForm.value;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -144,6 +155,7 @@ export class RecoveryRepaymentComponent implements OnInit {
     };
     data['transactionAmount'] = data['transactionAmount'] * 1;
     this.loanService.submitLoanActionButton(this.loanId, data, 'recoverypayment').subscribe((response: any) => {
+      this.cashierSessions?.refreshSession();
       this.router.navigate(['../../general'], { relativeTo: this.route });
     });
   }

@@ -2,6 +2,7 @@
   <mat-card>
     <form [formGroup]="closeSharesAccountForm" (ngSubmit)="submit()">
       <mat-card-content>
+        <p>{{ 'savingsBridge.shareRedemption' | translate }}</p>
         <div class="layout-column">
           <mat-form-field (click)="closedDatePicker.open()">
             <mat-label>{{ 'labels.inputs.Closed On Date' | translate }}</mat-label>

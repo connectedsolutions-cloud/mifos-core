@@ -62,6 +62,10 @@ export class ActivateSavingsAccountComponent implements OnInit {
    */
   createActivateSavingsAccountForm() {
     this.activateSavingsAccountForm = this.formBuilder.group({
+      paymentTypeId: [
+        null,
+        Validators.required
+      ],
       activatedOnDate: [
         '',
         Validators.required

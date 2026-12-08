@@ -79,6 +79,11 @@ Also keep in mind this general rules:
   - Limit this file to a reasonable length (~100 lines) and refactor hacks with proper solutions when the limit is
     reached.
 
+## Surfaces, borders, shapes, and tables
+
+Use the tokens and rules in [surfaces-and-shapes.md](../surfaces-and-shapes.md) for container backgrounds, borders,
+corner radius, and table styling.
+
 ## Pitfalls
 
 - Never use the `!important` keyword. Ever.

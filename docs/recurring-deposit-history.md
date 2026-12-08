@@ -1,0 +1,17 @@
+# Recurring-deposit History tab
+
+The individual recurring-deposit account has a **History / Historial** tab at `/clients/:clientId/recurring-deposits-accounts/:recurringDepositAccountId/history`, available alongside General even when the account is not active. It follows the [fixed-deposit viewer](fixed-deposit-history.md), savings and shares, reusing the savings timeline stylesheet and month/query helpers. The [backend contract](../../fineract-core/docs/project/recurring-deposit-history.md) defines evidence and coverage; the [global plan](../../docs/ACCOUNT_HISTORY_VIEWERS_PLAN.md) owns requirements.
+
+Query parameters are `event`, `accruals=1`, `category`, `fromDate`, `toDate`, `offset` and `limit`. Routine daily accruals start hidden, can be revealed in expandable monthly groups, and remain directly selectable by event URL. Posted interest, capitalization, payouts, negative adjustments and reversals stay visible. Combined filters/pagination do not alter account balances or totals. Refresh clears cached reads; filter/reset/page changes clear stale selections. Source errors, restriction and empty states are explicit. English, es-MX and es-CL copy and paginator labels are maintained.
+
+Native transaction evidence opens the exact recurring `transactions/:id` route. Transfers use `transfer-funds/account-transfers/:id`, matching the actual recurring route mount. VISTA, fixed and recurring counterparts use their own family, account and transaction IDs. GL links use persisted journal group IDs, displaying the journal business number. Related native reinvestment accounts link to their exact account page.
+
+Scheduled contribution rows show a visible current-schedule notice and do not show a signed posted amount. Exact schedule evidence is inline. Instruction attempts show outcome and attempted amount as metadata; they are not contributions or proof of a posted balance change. Exact run detail is inline and the instruction link is `standing-instructions/:instructionId/view`. No attempt-to-transfer relationship is guessed.
+
+Custody, Treasury, charge and tax records render exact whitelisted supporting metadata inline, following the incumbent viewers. Current terms remain explicitly current. The viewer adds no financial execution action and excludes group/GSIM accounts. Keyboard selection, stable month identity, narrow-screen detail focus and error/retry behavior follow the existing UI.
+
+Focused Angular tests cover default-hidden accruals, detail/deep links, input/cache behavior, filters, failed/restricted evidence, stable pointer selection and exact family/instruction routes. Application TypeScript and real-component Angular AOT compilation validate integration. Synthetic read-only desktop/mobile fixtures check actual rendering, default/toggled/direct accruals, schedule/attempt labels and support links. These are not deployed tenant acceptance; actual matching-release checks remain tracked separately.
+
+## Local runtime verification — 2026-12-07
+
+The refreshed backend passed administrative read-only API/native-record checks, including all existing individual recurring accounts. The actual local Chrome app was opened with sandbox selected, but it has no active sign-in session. Manual authentication was requested before account-history UI clickthrough can continue. No live browser filter/navigation result is claimed yet. Positive recurring-accrual, transfer and instruction-attempt cases also await suitable persisted records; automated fixtures remain separate evidence.

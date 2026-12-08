@@ -119,6 +119,16 @@
       </a>
       <a
         mat-tab-link
+        [routerLink]="['./history']"
+        routerLinkActive
+        #history="routerLinkActive"
+        [active]="history.isActive"
+        *mifosxHasPermission="'READ_SHAREACCOUNTPURCHASE'"
+      >
+        {{ 'shareHistory.title' | translate }}
+      </a>
+      <a
+        mat-tab-link
         [routerLink]="['./transactions']"
         routerLinkActive
         #transactions="routerLinkActive"

@@ -9,13 +9,15 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatDrawer, MatDrawerContainer, MatDrawerContent } from '@angular/material/sidenav';
 import { CreateFlowComponent } from '../create-flow/create-flow.component';
 import { LoaderComponent } from 'app/shared/loader/loader.component';
-import { MatCardModule, MatCardContent } from '@angular/material/card';
+import { MatCardModule } from '@angular/material/card';
 import { PendientesService } from '../pendientes.service';
 import { ClientsService } from 'app/clients/clients.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from '../../standalone-shared.module';
 import { Observable, Subject, of } from 'rxjs';
 import { catchError, debounceTime, switchMap, takeUntil, tap } from 'rxjs/operators';
+import { EmployeeBadgeComponent } from 'app/shared/employee-badge/employee-badge.component';
+import { DueGroup, groupStepsByDueDate, localDateKey, personFromDisplayName } from '../pending-item.logic';
 
 @Component({
   selector: 'mifosx-pendientes-dashboard',
@@ -32,14 +34,15 @@ import { catchError, debounceTime, switchMap, takeUntil, tap } from 'rxjs/operat
     MatDrawerContent,
     LoaderComponent,
     MatCardModule,
-    MatCardContent,
     FaIconComponent,
+    EmployeeBadgeComponent,
     ...STANDALONE_SHARED_IMPORTS
   ]
 })
 export class PendientesDashboardComponent implements OnInit, OnDestroy {
   mySteps: any[] = [];
   completedSteps: any[] = [];
+  completedGroups: { date: string; dateDisplay: string; steps: any[] }[] = [];
   viewMode: 'open' | 'closed' = 'open';
   listScope: 'assignedToMe' | 'myFlowsOthers' = 'assignedToMe';
   selectedClient: any = null;
@@ -49,6 +52,8 @@ export class PendientesDashboardComponent implements OnInit, OnDestroy {
   loadingCompleted = false;
   error: string | null = null;
   private readonly destroy$ = new Subject<void>();
+  readonly person = personFromDisplayName;
+  readonly todayKey = localDateKey(new Date());
 
   constructor(
     private router: Router,
@@ -128,13 +133,16 @@ export class PendientesDashboardComponent implements OnInit, OnDestroy {
   loadCompleted(): void {
     this.loadingCompleted = true;
     this.completedSteps = [];
+    this.completedGroups = [];
     this.requestForCurrentView().subscribe({
       next: (data: any) => {
         this.completedSteps = Array.isArray(data) ? data : (data?.pageItems ?? data ?? []);
+        this.completedGroups = this.groupCompletedSteps(this.completedSteps);
         this.loadingCompleted = false;
       },
       error: () => {
         this.completedSteps = [];
+        this.completedGroups = [];
         this.loadingCompleted = false;
       }
     });
@@ -156,13 +164,17 @@ export class PendientesDashboardComponent implements OnInit, OnDestroy {
     this.reload();
   }
 
+  get dueGroups(): DueGroup[] {
+    return groupStepsByDueDate(this.mySteps);
+  }
+
   get visibleCount(): number {
     return this.viewMode === 'closed' ? this.completedSteps.length : this.mySteps.length;
   }
 
-  get completedGroups(): { date: string; dateDisplay: string; steps: any[] }[] {
+  private groupCompletedSteps(steps: any[]): { date: string; dateDisplay: string; steps: any[] }[] {
     const map = new Map<string, any[]>();
-    for (const step of this.completedSteps) {
+    for (const step of steps) {
       const raw = step.completionDate ?? step.creationDate;
       const dateStr = raw ? String(raw).substring(0, 10) : '';
       const key = dateStr || 'unknown';
@@ -173,14 +185,26 @@ export class PendientesDashboardComponent implements OnInit, OnDestroy {
       .map(
         ([
           date,
-          steps
+          groupedSteps
         ]) => ({
           date,
           dateDisplay: date === 'unknown' ? '' : date + 'T12:00:00.000Z',
-          steps
+          steps: groupedSteps
         })
       )
       .sort((a, b) => (a.date === 'unknown' ? 1 : b.date === 'unknown' ? -1 : b.date.localeCompare(a.date)));
+  }
+
+  isDueToday(value?: string | null): boolean {
+    return localDateKey(value) === this.todayKey;
+  }
+
+  trackByDueKey(_index: number, group: DueGroup): string {
+    return group?.key ?? String(_index);
+  }
+
+  trackByGroupDate(_index: number, group: { date: string }): string {
+    return group?.date ?? String(_index);
   }
 
   trackByStepId(_index: number, step: any): number {
@@ -188,12 +212,23 @@ export class PendientesDashboardComponent implements OnInit, OnDestroy {
   }
 
   goToFlow(flowId: number, stepId?: number): void {
-    const nav = [
-      '/pendientes/flows',
-      flowId
-    ];
-    const options = stepId != null ? { queryParams: { stepId } } : {};
-    this.router.navigate(nav, options);
+    if (flowId != null) {
+      const options = stepId != null ? { queryParams: { stepId } } : {};
+      this.router.navigate(
+        [
+          '/pendientes/flows',
+          flowId
+        ],
+        options
+      );
+      return;
+    }
+    if (stepId != null) {
+      this.router.navigate([
+        '/pendientes/steps',
+        stepId
+      ]);
+    }
   }
 
   goToBlueprints(): void {

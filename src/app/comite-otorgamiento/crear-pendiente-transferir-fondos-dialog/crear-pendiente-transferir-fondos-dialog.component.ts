@@ -143,8 +143,8 @@ export class CrearPendienteTransferirFondosDialogComponent implements OnInit {
     }
 
     this.pendientesService.createFlow(this.blueprintId, payload).subscribe({
-      next: () => {
-        this.dialogRef.close(true);
+      next: (flow: any) => {
+        this.dialogRef.close(flow);
       },
       error: (err) => {
         this.submitting = false;

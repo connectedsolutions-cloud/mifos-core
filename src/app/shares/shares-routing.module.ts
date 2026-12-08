@@ -21,6 +21,8 @@ import { YieldTabComponent } from './shares-account-view/yield-tab/yield-tab.com
 import { CertificatesTabComponent } from './shares-account-view/certificates-tab/certificates-tab.component';
 import { ShareYieldResolver } from './common-resolvers/share-yield.resolver';
 
+import { ShareHistoryTabComponent } from './shares-account-view/history/share-history-tab.component';
+
 /** Shares Routes */
 const routes: Routes = [
   {
@@ -57,6 +59,21 @@ const routes: Routes = [
                 data: { title: 'Shares Account General', breadcrumb: 'General', routeParamBreadcrumb: false },
                 resolve: {
                   sharesAccountData: SharesAccountViewResolver
+                }
+              },
+              {
+                path: 'history',
+                component: ShareHistoryTabComponent,
+                data: { title: 'Share History', breadcrumb: 'History', routeParamBreadcrumb: false }
+              },
+              {
+                path: 'transactions/:transactionId',
+                component: ShareHistoryTabComponent,
+                data: {
+                  title: 'Share Transaction',
+                  breadcrumb: 'Transaction',
+                  routeParamBreadcrumb: false,
+                  recordOnly: true
                 }
               },
               {

@@ -88,6 +88,7 @@ export class PrematureCloseFixedDepositsAccountComponent implements OnInit {
    * Subscribes to value changes of parent control.
    */
   buildDependencies() {
+    this.prematureCloseAccountForm.removeControl('paymentTypeId');
     this.prematureCloseAccountForm.get('closedOnDate').valueChanges.subscribe((value: Date) => {
       if (!this.isSubmitted) {
         this.calculatePrematureAmount(value);
@@ -111,7 +112,7 @@ export class PrematureCloseFixedDepositsAccountComponent implements OnInit {
       .executeFixedDepositsAccountCommand(this.accountId, 'calculatePrematureAmount', data)
       .subscribe((response: any) => {
         this.savingsAccountsData = response.savingsAccounts;
-        this.onAccountClosureOptions = response.onAccountClosureOptions;
+        this.onAccountClosureOptions = response.onAccountClosureOptions.filter((option: any) => option.id !== 100);
         this.prematureCloseAccountForm.addControl(
           'maturityAmount',
           new UntypedFormControl({ value: '', disabled: true })
@@ -123,6 +124,7 @@ export class PrematureCloseFixedDepositsAccountComponent implements OnInit {
         this.prematureCloseAccountForm.addControl('note', new UntypedFormControl(''));
         this.prematureCloseAccountForm.get('maturityAmount').patchValue(response.maturityAmount);
         this.addTransferDetails();
+        this.prematureCloseAccountForm.get('onAccountClosureId').setValue(200);
       });
   }
 
@@ -149,6 +151,10 @@ export class PrematureCloseFixedDepositsAccountComponent implements OnInit {
    * if successful redirects to the fd account.
    */
   submit() {
+    if (this.prematureCloseAccountForm.invalid) {
+      this.prematureCloseAccountForm.markAllAsTouched();
+      return;
+    }
     const prematureCloseAccountFormData = this.prematureCloseAccountForm.value;
     this.isSubmitted = true;
     const locale = this.settingsService.language.code;

@@ -1,5 +1,18 @@
 .generate-button {
-  max-height: 2%;
-  padding: 1% 0 2% 6%;
+  padding: 1rem 0;
   align-self: center;
+
+  button {
+    white-space: nowrap;
+  }
+}
+
+@media (width <= 599px) {
+  form > .layout-row {
+    flex-wrap: wrap;
+  }
+
+  mat-form-field {
+    flex: 1 1 100%;
+  }
 }

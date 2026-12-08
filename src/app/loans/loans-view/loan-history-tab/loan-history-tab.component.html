@@ -10,6 +10,19 @@
       · {{ 'committeeFunding.readyOn' | translate }} {{ committeeFunding.readyDate }}</span
     >
   </p>
+  <p *ngIf="committeeFunding.cashierReceiptId">
+    {{ 'committeeFunding.cashierSession' | translate }} #{{ committeeFunding.cashierId }} ·
+    {{ 'committeeFunding.cashierReceipt' | translate }} #{{ committeeFunding.cashierReceiptId }}
+    <span *ngIf="committeeFunding.cashierReturnId">
+      · {{ 'committeeFunding.cashierReturn' | translate }} #{{ committeeFunding.cashierReturnId }}</span
+    >
+  </p>
+  <p *ngIf="committeeFunding.cashDisbursalTransactionIds?.length">
+    {{ 'committeeFunding.cashDisbursals' | translate }}:
+    <span *ngFor="let id of committeeFunding.cashDisbursalTransactionIds; let last = last"
+      >#{{ id }}{{ last ? '' : ', ' }}</span
+    >
+  </p>
   <p *ngIf="committeeFunding.reversalDate">
     {{ 'committeeFunding.reversedOn' | translate }} {{ committeeFunding.reversalDate }} ·
     {{ 'committeeFunding.destinations.' + committeeFunding.destination | translate }} ·
